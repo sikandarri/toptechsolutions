@@ -4978,40 +4978,6 @@ function QuoteSection({ id, data, preview }) {
     /* @__PURE__ */ jsx("div", { className: "cq-main", children: /* @__PURE__ */ jsx(QuoteForm, { submitLabel: data.submitLabel || "Get My Free Quote", preview }) })
   ] }) });
 }
-const SIZES = "(min-width: 64rem) 94rem, 160vw";
-function PhotoBanner({ media, photo, className = "", children }) {
-  return /* @__PURE__ */ jsxs("div", { className: `phb ${className}`, children: [
-    media ? /* @__PURE__ */ jsx(Picture, { media, alt: media.alt || photo.alt, priority: true, sizes: SIZES, className: "phb-photo" }) : /* @__PURE__ */ jsxs("picture", { className: "phb-photo", children: [
-      /* @__PURE__ */ jsx("source", { media: "(max-width: 47.99rem)", srcSet: photo.phone }),
-      /* @__PURE__ */ jsx(
-        "img",
-        {
-          src: photo.wide,
-          srcSet: `${photo.medium} ${photo.mediumWidth}w, ${photo.wide} ${photo.wideWidth}w`,
-          sizes: SIZES,
-          width: photo.wideWidth,
-          height: photo.wideHeight,
-          alt: photo.alt,
-          fetchPriority: "high",
-          decoding: "async"
-        }
-      )
-    ] }),
-    /* @__PURE__ */ jsx("div", { className: "phb-copy", children })
-  ] });
-}
-const quoteWide = "/assets/banner-1586-JzBQtyrv.webp";
-const quoteMedium = "/assets/banner-1100-PTT5qpAQ.webp";
-const quotePhone = "/assets/banner-phone-CugRvxjC.webp";
-const QUOTE_PHOTO = {
-  alt: "Developer explaining a business dashboard to a client in an office in the evening",
-  wide: quoteWide,
-  wideWidth: 1586,
-  wideHeight: 780,
-  medium: quoteMedium,
-  mediumWidth: 1100,
-  phone: quotePhone
-};
 function Quote({ id, data, preview }) {
   return /* @__PURE__ */ jsx(QuoteSection, { id, data, preview });
 }
@@ -5254,19 +5220,6 @@ function PageHeader({ id, data, headingTag: H = "h1", crumbs }) {
     return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(ArticleHero, { data, crumbs, H }) });
   if (design.kind === "editorial")
     return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(GuidesHeader, { data, crumbs, H }) });
-  if (design.kind === "contact")
-    return /* @__PURE__ */ jsx("header", { id, className: "tts-inner-hero is-photo", children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
-      crumbs?.length ? /* @__PURE__ */ jsx(Breadcrumbs, { items: crumbs }) : null,
-      /* @__PURE__ */ jsxs(PhotoBanner, { media: data.image?.media, photo: QUOTE_PHOTO, className: "is-quote", children: [
-        eyebrow ? /* @__PURE__ */ jsx("p", { className: "phb-eyebrow", children: eyebrow }) : null,
-        /* @__PURE__ */ jsx(H, { className: "phb-title", children: data.heading }),
-        data.intro ? /* @__PURE__ */ jsx("p", { className: "phb-lead", children: data.intro }) : null,
-        data.note ? /* @__PURE__ */ jsxs("p", { className: "phb-note", children: [
-          /* @__PURE__ */ jsx(Icon, { name: "handshake", size: 22 }),
-          /* @__PURE__ */ jsx("span", { children: data.note })
-        ] }) : null
-      ] })
-    ] }) });
   return /* @__PURE__ */ jsx("header", { id, className: `page-header tts-inner-hero ${reading ? "tts-reading-hero" : ""} ${compact ? "tts-compact-hero" : ""}`, children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
     crumbs?.length ? /* @__PURE__ */ jsx(Breadcrumbs, { items: crumbs }) : null,
     /* @__PURE__ */ jsxs("div", { className: `tts-inner-hero-grid ${compact ? "tts-hero-single" : ""}`, children: [
@@ -6079,42 +6032,27 @@ function ArticleList({ id, data }) {
     ] }) }) : null
   ] });
 }
-const banner = "/assets/banner-1930-6qmaXLar.webp";
-const bannerMedium = "/assets/banner-1280-BGaIiFqX.webp";
-const bannerPhone = "/assets/banner-phone-BzI87p1I.webp";
-const TEAM_PHOTO = {
-  alt: "Two web developers at a desk, one coding on a laptop and one sketching app screens for a customized solution",
-  wide: banner,
-  wideWidth: 1930,
-  wideHeight: 815,
-  medium: bannerMedium,
-  mediumWidth: 1280,
-  phone: bannerPhone
-};
 function Mission({ id, data = {}, headingTag = "h2", crumbs = null }) {
   const Title = headingTag;
   const points = (data.points || []).filter((p) => p.title || p.text);
   const paras = (data.statement || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
-  return /* @__PURE__ */ jsxs("section", { id, className: "wwa-mission", children: [
-    /* @__PURE__ */ jsx("span", { className: "wwa-glow", "aria-hidden": "true" }),
-    crumbs ? /* @__PURE__ */ jsx("div", { className: "page-container wwa-crumbs", children: /* @__PURE__ */ jsx(Breadcrumbs, { items: crumbs }) }) : null,
-    /* @__PURE__ */ jsxs("div", { className: `page-container wwa-mission-inner${points.length ? "" : " is-text"}`, children: [
-      /* @__PURE__ */ jsx("div", { className: "wwa-mission-copy", children: /* @__PURE__ */ jsxs(PhotoBanner, { media: data.image?.media, photo: TEAM_PHOTO, children: [
-        data.eyebrow ? /* @__PURE__ */ jsx("p", { className: "phb-eyebrow", children: data.eyebrow }) : null,
-        data.heading ? /* @__PURE__ */ jsx(Title, { className: "phb-title", children: data.heading }) : null,
-        paras.length ? /* @__PURE__ */ jsx("p", { className: "phb-lead", children: paras[0] }) : null,
-        paras.length > 1 ? /* @__PURE__ */ jsx("div", { className: "phb-text", children: paras.slice(1).map((para, i) => /* @__PURE__ */ jsx("p", { children: para }, i)) }) : null,
-        data.badges !== false ? /* @__PURE__ */ jsx(TopRatedBadges, { className: "phb-badges" }) : null
-      ] }) }),
-      points.length ? /* @__PURE__ */ jsx("ul", { className: "wwa-points", children: points.map((p) => /* @__PURE__ */ jsxs("li", { children: [
-        /* @__PURE__ */ jsx("span", { className: "wwa-point-ic", "aria-hidden": "true", children: /* @__PURE__ */ jsx(Icon, { name: p.icon || "code", size: 22 }) }),
-        /* @__PURE__ */ jsxs("span", { children: [
-          p.title ? /* @__PURE__ */ jsx("strong", { children: p.title }) : null,
-          p.text ? /* @__PURE__ */ jsx("span", { children: p.text }) : null
-        ] })
-      ] }, p.title || p.text)) }) : null
-    ] })
-  ] });
+  return /* @__PURE__ */ jsx("section", { id, className: "wwa-mission is-plain tts-inner-hero", children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
+    crumbs ? /* @__PURE__ */ jsx(Breadcrumbs, { items: crumbs }) : null,
+    /* @__PURE__ */ jsx("div", { className: "tts-inner-hero-grid tts-hero-single", children: /* @__PURE__ */ jsxs("div", { className: "tts-inner-hero-copy", children: [
+      data.eyebrow ? /* @__PURE__ */ jsx("p", { className: "eyebrow", children: data.eyebrow }) : null,
+      data.heading ? /* @__PURE__ */ jsx(Title, { className: "hero-title", children: data.heading }) : null,
+      /* @__PURE__ */ jsx("span", { className: "tts-brand-rule", "aria-hidden": "true" }),
+      paras.map((para, i) => /* @__PURE__ */ jsx("p", { className: `tts-inner-intro${i === 0 ? " wwa-plain-lead" : ""}`, children: para }, i)),
+      data.badges !== false ? /* @__PURE__ */ jsx(TopRatedBadges, { className: "wwa-plain-badges" }) : null
+    ] }) }),
+    points.length ? /* @__PURE__ */ jsx("ul", { className: "wwa-points", children: points.map((p) => /* @__PURE__ */ jsxs("li", { children: [
+      /* @__PURE__ */ jsx("span", { className: "wwa-point-ic", "aria-hidden": "true", children: /* @__PURE__ */ jsx(Icon, { name: p.icon || "code", size: 22 }) }),
+      /* @__PURE__ */ jsxs("span", { children: [
+        p.title ? /* @__PURE__ */ jsx("strong", { children: p.title }) : null,
+        p.text ? /* @__PURE__ */ jsx("span", { children: p.text }) : null
+      ] })
+    ] }, p.title || p.text)) }) : null
+  ] }) });
 }
 const initials = (name = "") => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 function TeamProfiles({ id, data = {} }) {

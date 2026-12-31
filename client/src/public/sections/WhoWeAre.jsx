@@ -3,22 +3,8 @@ import { useSite } from '../site.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { Picture } from '../ui/Picture.jsx';
 import { TopRatedBadges } from '../ui/TopRated.jsx';
-import { PhotoBanner } from '../ui/PhotoBanner.jsx';
 import { Breadcrumbs } from './more.jsx';
-import banner from '../../assets/who-we-are/banner-1930.webp';
-import bannerMedium from '../../assets/who-we-are/banner-1280.webp';
-import bannerPhone from '../../assets/who-we-are/banner-phone.webp';
 import './who-we-are.css';
-
-const TEAM_PHOTO = {
-  alt: 'Two web developers at a desk, one coding on a laptop and one sketching app screens for a customized solution',
-  wide: banner,
-  wideWidth: 1930,
-  wideHeight: 815,
-  medium: bannerMedium,
-  mediumWidth: 1280,
-  phone: bannerPhone,
-};
 
 // Mission statement block (top of the Who Are We page).
 export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {
@@ -29,28 +15,21 @@ export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {
     .map((x) => x.trim())
     .filter(Boolean);
   return (
-    <section id={id} className="wwa-mission">
-      <span className="wwa-glow" aria-hidden="true" />
-      {crumbs ? (
-        <div className="page-container wwa-crumbs">
-          <Breadcrumbs items={crumbs} />
-        </div>
-      ) : null}
-      <div className={`page-container wwa-mission-inner${points.length ? '' : ' is-text'}`}>
-        <div className="wwa-mission-copy">
-          <PhotoBanner media={data.image?.media} photo={TEAM_PHOTO}>
-            {data.eyebrow ? <p className="phb-eyebrow">{data.eyebrow}</p> : null}
-            {data.heading ? <Title className="phb-title">{data.heading}</Title> : null}
-            {paras.length ? <p className="phb-lead">{paras[0]}</p> : null}
-            {paras.length > 1 ? (
-              <div className="phb-text">
-                {paras.slice(1).map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
-              </div>
-            ) : null}
-            {data.badges !== false ? <TopRatedBadges className="phb-badges" /> : null}
-          </PhotoBanner>
+    <section id={id} className="wwa-mission is-plain tts-inner-hero">
+      <div className="page-container">
+        {crumbs ? <Breadcrumbs items={crumbs} /> : null}
+        <div className="tts-inner-hero-grid tts-hero-single">
+          <div className="tts-inner-hero-copy">
+            {data.eyebrow ? <p className="eyebrow">{data.eyebrow}</p> : null}
+            {data.heading ? <Title className="hero-title">{data.heading}</Title> : null}
+            <span className="tts-brand-rule" aria-hidden="true" />
+            {paras.map((para, i) => (
+              <p key={i} className={`tts-inner-intro${i === 0 ? ' wwa-plain-lead' : ''}`}>
+                {para}
+              </p>
+            ))}
+            {data.badges !== false ? <TopRatedBadges className="wwa-plain-badges" /> : null}
+          </div>
         </div>
         {points.length ? (
           <ul className="wwa-points">
