@@ -29,12 +29,17 @@ export function useInView(ref, { replay = true } = {}) {
       { threshold: 0, rootMargin: '0px 0px -22% 0px' },
     );
     const leave = new IntersectionObserver(
-      (entries) => { if (entries.every((e) => !e.isIntersecting)) setState('wait'); },
+      (entries) => {
+        if (entries.every((e) => !e.isIntersecting)) setState('wait');
+      },
       { threshold: 0 },
     );
     enter.observe(el);
     if (replay) leave.observe(el);
-    return () => { enter.disconnect(); leave.disconnect(); };
+    return () => {
+      enter.disconnect();
+      leave.disconnect();
+    };
   }, [ref, replay]);
   return state;
 }
@@ -63,9 +68,22 @@ function WebsiteMock({ anim, replay }) {
   return (
     <div className="tcc-visual" aria-hidden="true">
       <div className="tcc-browser">
-        <div className="tcc-browser-bar"><i /><i /><i /><span /></div>
-        <div className="tcc-browser-hero"><b /><em /><em className="short" /></div>
-        <div className="tcc-browser-boxes"><span /><span /><span /></div>
+        <div className="tcc-browser-bar">
+          <i />
+          <i />
+          <i />
+          <span />
+        </div>
+        <div className="tcc-browser-hero">
+          <b />
+          <em />
+          <em className="short" />
+        </div>
+        <div className="tcc-browser-boxes">
+          <span />
+          <span />
+          <span />
+        </div>
         <span className="tcc-cursor" />
       </div>
       <div className="tcc-progress">
@@ -74,7 +92,9 @@ function WebsiteMock({ anim, replay }) {
           <span className="tcc-progress-value">{percent}%</span>
         </div>
         <div className="tcc-progress-track">
-          <div className="tcc-progress-fill" style={{ width: `${percent}%` }}><span className="tcc-progress-thumb" /></div>
+          <div className="tcc-progress-fill" style={{ width: `${percent}%` }}>
+            <span className="tcc-progress-thumb" />
+          </div>
         </div>
       </div>
     </div>
@@ -90,19 +110,33 @@ function SystemsMock() {
   return (
     <div className="tcc-visual tcc-stack" aria-hidden="true">
       <div className="tcc-pills">
-        <span><Globe size={12} />Website</span>
-        <span><Database size={12} />Database</span>
-        <span><Users size={12} />CRM</span>
+        <span>
+          <Globe size={12} />
+          Website
+        </span>
+        <span>
+          <Database size={12} />
+          Database
+        </span>
+        <span>
+          <Users size={12} />
+          CRM
+        </span>
       </div>
       <div className="tcc-flow">
         <div className="tcc-flow-head">
           <span>Workflow automation</span>
-          <span className="tcc-live"><i />Running</span>
+          <span className="tcc-live">
+            <i />
+            Running
+          </span>
         </div>
         <ol>
           {steps.map(([Icon, label], i) => (
             <li key={label} style={{ '--i': i }}>
-              <span className="tcc-node"><Icon size={14} /></span>
+              <span className="tcc-node">
+                <Icon size={14} />
+              </span>
               <span className="tcc-node-label">{label}</span>
               <Check className="tcc-node-check" size={14} />
             </li>
@@ -117,17 +151,32 @@ function ControlMock() {
   return (
     <div className="tcc-visual tcc-stack" aria-hidden="true">
       <div className="tcc-event tcc-left">
-        <span className="tcc-event-icon tcc-ice"><ShieldCheck size={16} /></span>
-        <span className="tcc-event-text"><b>Access roles set</b><small>Admin panel</small></span>
+        <span className="tcc-event-icon tcc-ice">
+          <ShieldCheck size={16} />
+        </span>
+        <span className="tcc-event-text">
+          <b>Access roles set</b>
+          <small>Admin panel</small>
+        </span>
       </div>
       <div className="tcc-event tcc-main">
         <BarChart3 size={16} />
         <b>Live dashboard</b>
-        <span className="tcc-mini-bars"><i /><i /><i /><i /></span>
+        <span className="tcc-mini-bars">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
       </div>
       <div className="tcc-event tcc-right">
-        <span className="tcc-event-icon tcc-mint"><Database size={16} /></span>
-        <span className="tcc-event-text"><b>Backup completed</b><small>Secure storage</small></span>
+        <span className="tcc-event-icon tcc-mint">
+          <Database size={16} />
+        </span>
+        <span className="tcc-event-text">
+          <b>Backup completed</b>
+          <small>Secure storage</small>
+        </span>
       </div>
     </div>
   );
@@ -145,36 +194,56 @@ export function CompanyCards({ points }) {
     <ul ref={ref} className={`tcc-grid tcc-co tcc-${anim}`}>
       {points.map((point, i) => {
         const Mock = MOCKS[i % MOCKS.length];
-        const checks = String(point.checks || '').split('\n').map((c) => c.trim()).filter(Boolean);
+        const checks = String(point.checks || '')
+          .split('\n')
+          .map((c) => c.trim())
+          .filter(Boolean);
         // A photo set for this card (see CardGallery) replaces the drawn demo and plays on hover.
         const photos = sectionGallery(point.title);
-        if (photos) return (
-          <li key={i} className="tgc-li" style={{ '--card': i }}>
-            <div className="tgc tgc-static">
-              <span className="tgc-media"><CardGallery images={photos} alt={point.title} host=".tgc" /></span>
-              <span className="tgc-body">
-                {point.label && <span className="tgc-kicker">{point.label}</span>}
-                <h3 className="tgc-title">{point.title}</h3>
-                {checks.length ? (
-                  <ul className="tgc-checks">
-                    {checks.map((c) => <li key={c}><Check size={15} aria-hidden="true" /><span>{c}</span></li>)}
-                  </ul>
-                ) : point.text && <span className="tgc-sum">{point.text}</span>}
-              </span>
-            </div>
-          </li>
-        );
+        if (photos)
+          return (
+            <li key={i} className="tgc-li" style={{ '--card': i }}>
+              <div className="tgc tgc-static">
+                <span className="tgc-media">
+                  <CardGallery images={photos} alt={point.title} host=".tgc" />
+                </span>
+                <span className="tgc-body">
+                  {point.label && <span className="tgc-kicker">{point.label}</span>}
+                  <h3 className="tgc-title">{point.title}</h3>
+                  {checks.length ? (
+                    <ul className="tgc-checks">
+                      {checks.map((c) => (
+                        <li key={c}>
+                          <Check size={15} aria-hidden="true" />
+                          <span>{c}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    point.text && <span className="tgc-sum">{point.text}</span>
+                  )}
+                </span>
+              </div>
+            </li>
+          );
         return (
           <li key={i} className="tcc-card" style={{ '--card': i }} onMouseEnter={() => replay(i)}>
             <div className="tcc-card-head">
-              {point.label && <div className="tcc-label"><span>{point.label}</span></div>}
+              {point.label && (
+                <div className="tcc-label">
+                  <span>{point.label}</span>
+                </div>
+              )}
               {point.title && <h3>{point.title}</h3>}
             </div>
             <Mock anim={anim} replay={replays[i] || 0} />
             {checks.length ? (
               <ul className="tcc-checks">
                 {checks.map((c) => (
-                  <li key={c}><Check size={15} aria-hidden="true" /><span>{c}</span></li>
+                  <li key={c}>
+                    <Check size={15} aria-hidden="true" />
+                    <span>{c}</span>
+                  </li>
                 ))}
               </ul>
             ) : (

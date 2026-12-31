@@ -48,7 +48,9 @@ function ToolMark({ tool, size = 28 }) {
 function useAutoplay(ref, count, delay, onTick) {
   const [stopped, setStopped] = useState(false);
   const tick = useRef(onTick);
-  useEffect(() => { tick.current = onTick; });
+  useEffect(() => {
+    tick.current = onTick;
+  });
   useEffect(() => {
     const el = ref.current;
     if (!el || stopped || count < 2) return undefined;
@@ -59,7 +61,13 @@ function useAutoplay(ref, count, delay, onTick) {
       window.clearInterval(timer);
       if (visible && !document.hidden) timer = window.setInterval(() => tick.current(), delay);
     };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: 0.35 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        run();
+      },
+      { threshold: 0.35 },
+    );
     io.observe(el);
     document.addEventListener('visibilitychange', run);
     const stop = () => setStopped(true);
@@ -79,12 +87,24 @@ function useAutoplay(ref, count, delay, onTick) {
 function MiniCard({ to, photos, icon, title, host = '.mh-mini', badge }) {
   const inner = (
     <>
-      {photos ? <CardGallery images={photos} alt={title} host={host} /> : <span className="mh-mini-ic"><Icon name={icon} size={24} /></span>}
+      {photos ? (
+        <CardGallery images={photos} alt={title} host={host} />
+      ) : (
+        <span className="mh-mini-ic">
+          <Icon name={icon} size={24} />
+        </span>
+      )}
       {badge ? <span className="mh-mini-badge">{badge}</span> : null}
       <span className="mh-mini-title">{title}</span>
     </>
   );
-  return to ? <SmartLink to={to} className="mh-mini">{inner}</SmartLink> : <div className="mh-mini">{inner}</div>;
+  return to ? (
+    <SmartLink to={to} className="mh-mini">
+      {inner}
+    </SmartLink>
+  ) : (
+    <div className="mh-mini">{inner}</div>
+  );
 }
 
 export function MobileExperts() {
@@ -93,12 +113,15 @@ export function MobileExperts() {
   const row = [...tools, ...tools];
   return (
     <section className="mh-experts" aria-label="Technologies we work with">
-      <p className="mh-experts-label"><span>Experts in</span></p>
+      <p className="mh-experts-label">
+        <span>Experts in</span>
+      </p>
       <div className="mh-marquee">
         <ul>
           {row.map((t, i) => (
             <li key={`${t.id}-${i}`} aria-hidden={i >= tools.length ? 'true' : undefined}>
-              <ToolMark tool={t} size={22} /><span>{t.label}</span>
+              <ToolMark tool={t} size={22} />
+              <span>{t.label}</span>
             </li>
           ))}
         </ul>
@@ -115,7 +138,9 @@ function Challenges({ data }) {
     <section className="mh-sec">
       <Head title={data.heading || 'What’s holding your business back?'} intro={data.intro} />
       <Paged label="Business challenges">
-        {items.map((it) => <MiniCard key={it.title + it.url} to={it.url} photos={challengeGallery(challengeSymbol(it))} icon={it.icon} title={it.title} />)}
+        {items.map((it) => (
+          <MiniCard key={it.title + it.url} to={it.url} photos={challengeGallery(challengeSymbol(it))} icon={it.icon} title={it.title} />
+        ))}
       </Paged>
     </section>
   );
@@ -129,9 +154,15 @@ function Solutions({ data }) {
     <section className="mh-sec mh-solutions">
       <Head title={data?.heading || 'Our Services'} intro={data?.intro} />
       <Paged label="Services">
-        {top.map((s) => <MiniCard key={s.id} to={`/services/${s.slug}`} photos={serviceGallery(s.slug)} icon={s.icon} title={s.title} />)}
+        {top.map((s) => (
+          <MiniCard key={s.id} to={`/services/${s.slug}`} photos={serviceGallery(s.slug)} icon={s.icon} title={s.title} />
+        ))}
       </Paged>
-      <p className="mh-more"><SmartLink to="/solutions" className="mh-btn is-outline">View all services <ArrowRight size={16} aria-hidden="true" /></SmartLink></p>
+      <p className="mh-more">
+        <SmartLink to="/solutions" className="mh-btn is-outline">
+          View all services <ArrowRight size={16} aria-hidden="true" />
+        </SmartLink>
+      </p>
     </section>
   );
 }
@@ -146,9 +177,43 @@ function Industries({ data }) {
       <ul className="mh-wall">
         {items.map((it) => {
           const photos = industryGallery(it.title);
-          const own = !photos && it.image?.media ? <span className="mh-wall-photo"><Picture media={it.image.media} alt={it.image.alt || ''} sizes="45vw" imgClassName="mh-wall-img" /></span> : null;
-          const inner = photos ? <><span className="mh-wall-photo"><CardGallery images={photos} alt={it.title} host=".mh-wall-tile" /></span><strong>{it.title}</strong></> : own ? <>{own}<strong>{it.title}</strong></> : <><span className="mh-wall-ic"><Icon name={it.icon} size={22} /></span><strong>{it.title}</strong></>;
-          return <li key={it.title}>{it.url ? <SmartLink to={it.url} className="mh-wall-tile">{inner}</SmartLink> : <span className="mh-wall-tile">{inner}</span>}</li>;
+          const own =
+            !photos && it.image?.media ? (
+              <span className="mh-wall-photo">
+                <Picture media={it.image.media} alt={it.image.alt || ''} sizes="45vw" imgClassName="mh-wall-img" />
+              </span>
+            ) : null;
+          const inner = photos ? (
+            <>
+              <span className="mh-wall-photo">
+                <CardGallery images={photos} alt={it.title} host=".mh-wall-tile" />
+              </span>
+              <strong>{it.title}</strong>
+            </>
+          ) : own ? (
+            <>
+              {own}
+              <strong>{it.title}</strong>
+            </>
+          ) : (
+            <>
+              <span className="mh-wall-ic">
+                <Icon name={it.icon} size={22} />
+              </span>
+              <strong>{it.title}</strong>
+            </>
+          );
+          return (
+            <li key={it.title}>
+              {it.url ? (
+                <SmartLink to={it.url} className="mh-wall-tile">
+                  {inner}
+                </SmartLink>
+              ) : (
+                <span className="mh-wall-tile">{inner}</span>
+              )}
+            </li>
+          );
         })}
       </ul>
     </section>
@@ -162,12 +227,24 @@ function CaseSlides({ project, active }) {
   const [seen, setSeen] = useState(0);
   useEffect(() => {
     if (!active || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setInterval(() => setIdx((i) => { const n = (i + 1) % slides.length; setSeen((v) => Math.max(v, n)); return n; }), 2600);
+    const t = setInterval(
+      () =>
+        setIdx((i) => {
+          const n = (i + 1) % slides.length;
+          setSeen((v) => Math.max(v, n));
+          return n;
+        }),
+      2600,
+    );
     return () => clearInterval(t);
   }, [active, slides.length]);
   return (
     <div className="mh-case-media mh-case-slides">
-      {slides.map((s, i) => (i <= seen + 1 ? <Picture key={i} media={s.media} alt={i === idx ? s.alt || `${project.name} website screenshot ${i + 1}` : ''} sizes="92vw" className={i === idx ? 'is-on' : undefined} /> : null))}
+      {slides.map((s, i) =>
+        i <= seen + 1 ? (
+          <Picture key={i} media={s.media} alt={i === idx ? s.alt || `${project.name} website screenshot ${i + 1}` : ''} sizes="92vw" className={i === idx ? 'is-on' : undefined} />
+        ) : null,
+      )}
     </div>
   );
 }
@@ -186,23 +263,50 @@ function CaseStudy({ data }) {
       <PageFlip at={at} onChange={setAt} label="Projects" dark>
         {list.map((p, pi) => (
           <article key={p.id} className="mh-case-card">
-            {p.slides?.length > 1 ? <CaseSlides project={p} active={pi === at} /> : <div className="mh-case-media">
-              {p.cover ? <Picture media={p.cover} alt={p.coverAlt || `Preview of the ${p.name} website`} sizes="92vw" imgClassName="mh-case-img" /> : <span className="mh-case-initial">{p.name.slice(0, 1)}</span>}
-            </div>}
+            {p.slides?.length > 1 ? (
+              <CaseSlides project={p} active={pi === at} />
+            ) : (
+              <div className="mh-case-media">
+                {p.cover ? (
+                  <Picture media={p.cover} alt={p.coverAlt || `Preview of the ${p.name} website`} sizes="92vw" imgClassName="mh-case-img" />
+                ) : (
+                  <span className="mh-case-initial">{p.name.slice(0, 1)}</span>
+                )}
+              </div>
+            )}
             <div className="mh-case-body">
               <h3>{p.name}</h3>
               {p.category ? <p className="mh-case-cat">{p.category}</p> : null}
-              {p.tags?.length ? <ul className="mh-case-tags">{p.tags.slice(0, 5).map((t) => <li key={t}>{t}</li>)}</ul> : null}
+              {p.tags?.length ? (
+                <ul className="mh-case-tags">
+                  {p.tags.slice(0, 5).map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              ) : null}
               {p.summary ? <p className="mh-case-text">{p.summary}</p> : null}
               <div className="mh-case-actions">
-                <SmartLink to={`/portfolio/${p.slug}`} className="mh-btn is-light">View case study <ArrowRight size={15} aria-hidden="true" /></SmartLink>
-                {p.liveUrl ? <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="mh-btn is-ghost">Launch website <ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a> : null}
+                <SmartLink to={`/portfolio/${p.slug}`} className="mh-btn is-light">
+                  View case study <ArrowRight size={15} aria-hidden="true" />
+                </SmartLink>
+                {p.liveUrl ? (
+                  <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="mh-btn is-ghost">
+                    Launch website <ArrowUpRight size={15} aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : null}
               </div>
             </div>
           </article>
         ))}
       </PageFlip>
-      {isPublicLink(site, '/portfolio') ? <p className="mh-more"><SmartLink to={data?.cta?.url || '/portfolio'} className="mh-btn is-light-outline">{data?.cta?.label || 'View all work'} <ArrowRight size={16} aria-hidden="true" /></SmartLink></p> : null}
+      {isPublicLink(site, '/portfolio') ? (
+        <p className="mh-more">
+          <SmartLink to={data?.cta?.url || '/portfolio'} className="mh-btn is-light-outline">
+            {data?.cta?.label || 'View all work'} <ArrowRight size={16} aria-hidden="true" />
+          </SmartLink>
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -230,18 +334,33 @@ function Expertise({ data }) {
       <Head title={data?.heading || 'Our Technology Stack'} intro={data?.intro} dark />
       <div className="mh-tabs" role="tablist" aria-label="Technology groups" ref={strip}>
         {groups.map(([label], i) => (
-          <button key={label} type="button" role="tab" aria-selected={i === tab} className={i === tab ? 'is-on' : ''} onClick={() => show(i)}>{label}</button>
+          <button key={label} type="button" role="tab" aria-selected={i === tab} className={i === tab ? 'is-on' : ''} onClick={() => show(i)}>
+            {label}
+          </button>
         ))}
       </div>
       <Paged perPage={1} at={tab} onChange={show} pager={false} fit label="Technology groups" className="mh-groups">
         {groups.map(([label, list]) => (
           <ul key={label} className="mh-logos" aria-label={label}>
-            {list.map((t) => <li key={t.id}><ToolMark tool={t} size={30} /><span>{t.label}</span></li>)}
+            {list.map((t) => (
+              <li key={t.id}>
+                <ToolMark tool={t} size={30} />
+                <span>{t.label}</span>
+              </li>
+            ))}
           </ul>
         ))}
       </Paged>
-      <p className="mh-swipe-hint" aria-hidden="true">Swipe for {groups[(tab + 1) % groups.length][0]} →</p>
-      {isPublicLink(site, '/technology') ? <p className="mh-more"><SmartLink to="/technology" className="mh-btn is-light">View our expertise <ArrowRight size={16} aria-hidden="true" /></SmartLink></p> : null}
+      <p className="mh-swipe-hint" aria-hidden="true">
+        Swipe for {groups[(tab + 1) % groups.length][0]} →
+      </p>
+      {isPublicLink(site, '/technology') ? (
+        <p className="mh-more">
+          <SmartLink to="/technology" className="mh-btn is-light">
+            View our expertise <ArrowRight size={16} aria-hidden="true" />
+          </SmartLink>
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -255,7 +374,13 @@ function Process({ data }) {
       <Paged label="Process steps">
         {steps.map((s, i) => (
           <div key={s.title} className="mh-mini mh-step">
-            {s.image?.media ? <Picture media={s.image.media} alt="" sizes="32vw" imgClassName="mh-step-img" /> : <span className="mh-mini-ic"><Icon name={s.icon} size={24} /></span>}
+            {s.image?.media ? (
+              <Picture media={s.image.media} alt="" sizes="32vw" imgClassName="mh-step-img" />
+            ) : (
+              <span className="mh-mini-ic">
+                <Icon name={s.icon} size={24} />
+              </span>
+            )}
             <span className="mh-mini-badge">{String(i + 1).padStart(2, '0')}</span>
             <span className="mh-mini-title">{s.title}</span>
             {s.text ? <span className="mh-step-text">{s.text}</span> : null}
@@ -274,7 +399,9 @@ function About({ data }) {
       <Head title={data.heading} intro={data.body} />
       {cards.length ? (
         <Paged label="What we focus on">
-          {cards.map((pt) => <MiniCard key={pt.title} photos={sectionGallery(pt.title)} title={pt.title} />)}
+          {cards.map((pt) => (
+            <MiniCard key={pt.title} photos={sectionGallery(pt.title)} title={pt.title} />
+          ))}
         </Paged>
       ) : null}
     </section>
@@ -291,13 +418,24 @@ function Articles({ data }) {
       <Paged label="Articles">
         {articles.map((a, i) => (
           <SmartLink key={a.slug} to={`/${a.slug}`} className="mh-mini mh-article">
-            <span className="mh-article-cover"><ArticleCover article={a} index={i} size="sm" /></span>
+            <span className="mh-article-cover">
+              <ArticleCover article={a} index={i} size="sm" />
+            </span>
             <span className="mh-mini-title">{a.title}</span>
-            <span className="mh-article-meta"><Clock size={11} aria-hidden="true" />{a.readingMinutes} min</span>
+            <span className="mh-article-meta">
+              <Clock size={11} aria-hidden="true" />
+              {a.readingMinutes} min
+            </span>
           </SmartLink>
         ))}
       </Paged>
-      {data?.cta?.label && isPublicLink(site, data.cta.url) ? <p className="mh-more"><SmartLink to={data.cta.url} className="mh-btn is-outline">{data.cta.label} <ArrowRight size={16} aria-hidden="true" /></SmartLink></p> : null}
+      {data?.cta?.label && isPublicLink(site, data.cta.url) ? (
+        <p className="mh-more">
+          <SmartLink to={data.cta.url} className="mh-btn is-outline">
+            {data.cta.label} <ArrowRight size={16} aria-hidden="true" />
+          </SmartLink>
+        </p>
+      ) : null}
     </section>
   );
 }

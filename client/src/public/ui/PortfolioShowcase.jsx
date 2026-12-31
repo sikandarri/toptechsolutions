@@ -17,7 +17,13 @@ import './portfolio.css';
 
 const EASE = [0.22, 1, 0.36, 1];
 const pad = (n) => String(n).padStart(2, '0');
-const hostOf = (url) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; } };
+const hostOf = (url) => {
+  try {
+    return new URL(url).host.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
 
 // Filters come from the data: live sites, then the technologies used on two or more projects.
 function buildFilters(projects) {
@@ -38,22 +44,47 @@ function buildFilters(projects) {
 const TONES = ['#1565c0', '#0d2946', '#0f766e', '#7c3aed', '#b45309'];
 function CodedPreview({ project, index }) {
   const tone = TONES[index % TONES.length];
-  const initials = project.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials = project.name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
   return (
     <div className="pw-coded" style={{ '--tone': tone }} aria-hidden="true">
-      <div className="pw-coded-bar"><i /><i /><i /><span>{project.slug}.example</span></div>
+      <div className="pw-coded-bar">
+        <i />
+        <i />
+        <i />
+        <span>{project.slug}.example</span>
+      </div>
       <div className="pw-coded-page">
-        <div className="pw-coded-nav"><b>{initials}</b><span>{project.name}</span><em /><em /><em /></div>
+        <div className="pw-coded-nav">
+          <b>{initials}</b>
+          <span>{project.name}</span>
+          <em />
+          <em />
+          <em />
+        </div>
         <div className="pw-coded-hero">
           <div>
             <small>{project.category || 'Website'}</small>
             <strong>{project.name}</strong>
-            <p /><p className="short" />
+            <p />
+            <p className="short" />
             <span className="pw-coded-btn" />
           </div>
-          <div className="pw-coded-art"><span /><span /><span /></div>
+          <div className="pw-coded-art">
+            <span />
+            <span />
+            <span />
+          </div>
         </div>
-        <div className="pw-coded-cards"><span /><span /><span /></div>
+        <div className="pw-coded-cards">
+          <span />
+          <span />
+          <span />
+        </div>
       </div>
     </div>
   );
@@ -63,11 +94,22 @@ function Stage({ project, index, priority = false, sizes }) {
   return (
     <div className="pw-stage">
       {project.cover ? (
-        <Picture media={project.cover} alt={project.coverAlt || project.cover.alt || `Preview of the ${project.name} website`} priority={priority} sizes={sizes} imgClassName="pw-stage-img" />
+        <Picture
+          media={project.cover}
+          alt={project.coverAlt || project.cover.alt || `Preview of the ${project.name} website`}
+          priority={priority}
+          sizes={sizes}
+          imgClassName="pw-stage-img"
+        />
       ) : (
         <CodedPreview project={project} index={index} />
       )}
-      {project.liveUrl ? <span className="pw-live"><i aria-hidden="true" />Live</span> : null}
+      {project.liveUrl ? (
+        <span className="pw-live">
+          <i aria-hidden="true" />
+          Live
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -77,7 +119,9 @@ function Tags({ tags = [], max = 5 }) {
   const shown = tags.slice(0, max);
   return (
     <ul className="pw-tags" aria-label="Built with">
-      {shown.map((t) => <li key={t}>{t}</li>)}
+      {shown.map((t) => (
+        <li key={t}>{t}</li>
+      ))}
       {tags.length > max ? <li className="more">+{tags.length - max}</li> : null}
     </ul>
   );
@@ -87,7 +131,8 @@ function LiveLink({ project }) {
   if (!project.liveUrl) return null;
   return (
     <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="pw-livelink" aria-label={`Visit the live ${project.name} website (opens in a new tab)`}>
-      {hostOf(project.liveUrl)}<ArrowUpRight size={15} aria-hidden="true" />
+      {hostOf(project.liveUrl)}
+      <ArrowUpRight size={15} aria-hidden="true" />
     </a>
   );
 }
@@ -103,15 +148,22 @@ function Spotlight({ project, number }) {
     >
       <Stage project={project} index={0} priority sizes="(min-width: 64rem) 46vw, 92vw" />
       <div className="pw-spot-body">
-        <p className="pw-kicker"><span>Featured project</span><b>{pad(number)}</b></p>
+        <p className="pw-kicker">
+          <span>Featured project</span>
+          <b>{pad(number)}</b>
+        </p>
         {project.category ? <p className="pw-cat">{project.category}</p> : null}
         <h2 className="pw-spot-title">
-          <SmartLink to={`/portfolio/${project.slug}`} className="pw-cover-link">{project.name}</SmartLink>
+          <SmartLink to={`/portfolio/${project.slug}`} className="pw-cover-link">
+            {project.name}
+          </SmartLink>
         </h2>
         {project.summary ? <p className="pw-spot-text">{project.summary}</p> : null}
         <Tags tags={project.tags} max={6} />
         <div className="pw-spot-actions">
-          <span className="btn btn-primary pw-fake-btn" aria-hidden="true">View case study <ArrowRight size={17} /></span>
+          <span className="btn btn-primary pw-fake-btn" aria-hidden="true">
+            View case study <ArrowRight size={17} />
+          </span>
           <LiveLink project={project} />
         </div>
       </div>
@@ -132,14 +184,21 @@ function ProjectCard({ project, number, index, reduce, ref }) {
     >
       <Stage project={project} index={number} sizes="(min-width: 64rem) 40vw, (min-width: 40rem) 46vw, 92vw" />
       <div className="pw-card-body">
-        <p className="pw-kicker"><span>{project.category || 'Project'}</span><b>{pad(number)}</b></p>
+        <p className="pw-kicker">
+          <span>{project.category || 'Project'}</span>
+          <b>{pad(number)}</b>
+        </p>
         <h3 className="pw-card-title">
-          <SmartLink to={`/portfolio/${project.slug}`} className="pw-cover-link">{project.name}</SmartLink>
+          <SmartLink to={`/portfolio/${project.slug}`} className="pw-cover-link">
+            {project.name}
+          </SmartLink>
         </h3>
         {project.summary ? <p className="pw-card-text">{project.summary}</p> : null}
         <Tags tags={project.tags} max={4} />
         <div className="pw-card-foot">
-          <span className="pw-more" aria-hidden="true">View case study <ArrowRight size={16} /></span>
+          <span className="pw-more" aria-hidden="true">
+            View case study <ArrowRight size={16} />
+          </span>
           <LiveLink project={project} />
         </div>
       </div>
@@ -164,7 +223,10 @@ export function PortfolioShowcase({ id, projects, data = {} }) {
         <div className="page-container">
           <div className="pw-head">
             <div>
-              <p className="pw-eyebrow"><Layers size={15} aria-hidden="true" />{data.eyebrow || 'Case studies'}</p>
+              <p className="pw-eyebrow">
+                <Layers size={15} aria-hidden="true" />
+                {data.eyebrow || 'Case studies'}
+              </p>
               <h2 className="pw-heading">{data.heading || 'Projects we have designed and built'}</h2>
               {data.intro ? <p className="pw-intro">{data.intro}</p> : null}
             </div>
@@ -186,12 +248,17 @@ export function PortfolioShowcase({ id, projects, data = {} }) {
 
           <m.ul layout={!reduce} className="pw-grid">
             <AnimatePresence mode="popLayout" initial={false}>
-              {list.map(({ p, n }, i) => <ProjectCard key={p.id} project={p} number={n} index={i} reduce={reduce} />)}
+              {list.map(({ p, n }, i) => (
+                <ProjectCard key={p.id} project={p} number={n} index={i} reduce={reduce} />
+              ))}
             </AnimatePresence>
           </m.ul>
           {data.cta?.label && data.cta?.url ? (
             <p className="mt-10 text-center">
-              <SmartLink to={data.cta.url} className="btn btn-outline">{data.cta.label}<ArrowRight size={18} aria-hidden="true" /></SmartLink>
+              <SmartLink to={data.cta.url} className="btn btn-outline">
+                {data.cta.label}
+                <ArrowRight size={18} aria-hidden="true" />
+              </SmartLink>
             </p>
           ) : null}
         </div>
@@ -225,7 +292,12 @@ export function PortfolioHeroVisual() {
                 animate={{ opacity: 1, y: 0, x: pose.x, rotate: pose.r }}
                 transition={{ duration: 0.9, ease: EASE, delay: pose.d }}
               >
-                <div className="pwh-shot-bar"><i /><i /><i /><span>{p.name}</span></div>
+                <div className="pwh-shot-bar">
+                  <i />
+                  <i />
+                  <i />
+                  <span>{p.name}</span>
+                </div>
                 <Picture media={p.cover} alt="" priority={i === covers.length - 1} sizes="(min-width: 64rem) 22vw, 60vw" imgClassName="pwh-shot-img" />
               </m.div>
             );
@@ -244,7 +316,10 @@ export function PortfolioHeroList() {
   if (!projects.length) return null;
   const counts = new Map();
   (site.projects || []).forEach((p) => (p.tags || []).forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
-  const stack = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).map(([t]) => t);
+  const stack = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 6)
+    .map(([t]) => t);
   const anim = (d) => (reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease: EASE, delay: d } });
   return (
     <div className="pwl">
@@ -254,15 +329,28 @@ export function PortfolioHeroList() {
           <m.li key={p.id} {...anim(0.5 + i * 0.08)}>
             <SmartLink to={`/portfolio/${p.slug}`} className="pwl-item">
               <span className="pwl-thumb">{p.cover ? <Picture media={p.cover} alt="" sizes="64px" imgClassName="pwl-img" /> : <b>{p.name.slice(0, 1)}</b>}</span>
-              <span className="pwl-text"><strong>{p.name}</strong><small>{p.category || 'Website'}</small></span>
-              {p.liveUrl ? <span className="pwl-live" title="Live website"><i />Live</span> : null}
+              <span className="pwl-text">
+                <strong>{p.name}</strong>
+                <small>{p.category || 'Website'}</small>
+              </span>
+              {p.liveUrl ? (
+                <span className="pwl-live" title="Live website">
+                  <i />
+                  Live
+                </span>
+              ) : null}
               <ArrowRight size={16} className="pwl-arrow" aria-hidden="true" />
             </SmartLink>
           </m.li>
         ))}
       </ul>
       {stack.length ? (
-        <m.p className="pwl-stack" {...anim(0.9)}><span>Built with</span>{stack.map((t) => <em key={t}>{t}</em>)}</m.p>
+        <m.p className="pwl-stack" {...anim(0.9)}>
+          <span>Built with</span>
+          {stack.map((t) => (
+            <em key={t}>{t}</em>
+          ))}
+        </m.p>
       ) : null}
     </div>
   );

@@ -7,10 +7,13 @@ import { BrandMark } from '../../public/layout/Header.jsx';
 import { cachedMedia } from '../components/MediaPicker.jsx';
 import { DEFAULT_THEME, FONT_OPTIONS, contrastRatio, isHexColor, validateTheme } from '../../../../shared/contrast.js';
 
-const fontOptions = Object.keys(FONT_OPTIONS).map((k) => ({ value: k, label: k === 'system' ? 'System font' : k === 'schibsted' ? 'Schibsted Grotesk' : k[0].toUpperCase() + k.slice(1) }));
+const fontOptions = Object.keys(FONT_OPTIONS).map((k) => ({
+  value: k,
+  label: k === 'system' ? 'System font' : k === 'schibsted' ? 'Schibsted Grotesk' : k[0].toUpperCase() + k.slice(1),
+}));
 
 function ThemePreview({ value }) {
-  const ok = ['navy', 'blue', 'blueStrong', 'ice','red'].every((k) => isHexColor(value[k]));
+  const ok = ['navy', 'blue', 'blueStrong', 'ice', 'red'].every((k) => isHexColor(value[k]));
   if (!ok) return null;
   const pairs = [
     ['Text on white', value.navy, '#FFFFFF'],
@@ -18,7 +21,7 @@ function ThemePreview({ value }) {
     ['Button label', '#FFFFFF', value.blueStrong],
     ['Link on white', value.blueStrong, '#FFFFFF'],
     ['Accent on white', value.blue, '#FFFFFF'],
-    ['Red on white',value.red,'#FFFFFF'],
+    ['Red on white', value.red, '#FFFFFF'],
   ];
   return (
     <div className="mt-4">
@@ -123,7 +126,12 @@ const GROUPS = [
       },
       { key: 'logoHeight', label: 'Logo height — header (computer)', type: 'range', min: 24, max: 140, step: 2, unit: 'px', default: 44 },
       { key: 'logoHeightMobile', label: 'Logo height — header (phone)', type: 'range', min: 24, max: 90, step: 2, unit: 'px', default: 40 },
-      { key: 'footerLogoMediaId', label: 'Footer logo (optional)', type: 'mediaId', help: 'Upload a separate footer logo. Clear this field to use the navbar logo. Transparent PNG or WebP works best; use a light logo for a dark footer.' },
+      {
+        key: 'footerLogoMediaId',
+        label: 'Footer logo (optional)',
+        type: 'mediaId',
+        help: 'Upload a separate footer logo. Clear this field to use the navbar logo. Transparent PNG or WebP works best; use a light logo for a dark footer.',
+      },
       { key: 'footerLogoHeight', label: 'Logo height — footer', type: 'range', min: 24, max: 140, step: 2, unit: 'px', default: 44 },
       { key: 'showName', label: 'Show the site name next to the logo', type: 'toggle', default: true, help: 'Switch off if your logo image already contains the name.' },
       { key: 'showTagline', label: 'Show the tagline under the name', type: 'toggle', default: true },
@@ -171,7 +179,8 @@ const GROUPS = [
     key: 'quoteForm',
     label: 'Quote form',
     title: 'Quote form options',
-    intro: 'Choices offered in the public form. The service checkboxes are filled automatically from your published Services, so add, rename or unpublish a service under Services to change them. Budget ranges are intake options, not published prices.',
+    intro:
+      'Choices offered in the public form. The service checkboxes are filled automatically from your published Services, so add, rename or unpublish a service under Services to change them. Budget ranges are intake options, not published prices.',
     fields: [
       {
         key: 'projectTypes',

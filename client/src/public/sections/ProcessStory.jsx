@@ -7,16 +7,49 @@
 // - Pins below the sticky site header.
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
-  MessageSquare, Check, UserRound, ShieldCheck, Database, GitBranch, LayoutGrid, Settings, Play,
-  Target, ClipboardList, Code2, Rocket, Wrench, Search, Layers, Server, LifeBuoy, PenTool, FlaskConical, Plug,
+  MessageSquare,
+  Check,
+  UserRound,
+  ShieldCheck,
+  Database,
+  GitBranch,
+  LayoutGrid,
+  Settings,
+  Play,
+  Target,
+  ClipboardList,
+  Code2,
+  Rocket,
+  Wrench,
+  Search,
+  Layers,
+  Server,
+  LifeBuoy,
+  PenTool,
+  FlaskConical,
+  Plug,
 } from 'lucide-react';
 import { SmartLink } from '../ui/SmartLink.jsx';
 import './process-story.css';
 
 const icons = {
-  'message-square': MessageSquare, check: Check, 'user-round': UserRound, 'shield-check': ShieldCheck,
-  database: Database, target: Target, clipboard: ClipboardList, code: Code2, rocket: Rocket, wrench: Wrench,
-  search: Search, layers: Layers, server: Server, lifebuoy: LifeBuoy, pen: PenTool, flask: FlaskConical, plug: Plug,
+  'message-square': MessageSquare,
+  check: Check,
+  'user-round': UserRound,
+  'shield-check': ShieldCheck,
+  database: Database,
+  target: Target,
+  clipboard: ClipboardList,
+  code: Code2,
+  rocket: Rocket,
+  wrench: Wrench,
+  search: Search,
+  layers: Layers,
+  server: Server,
+  lifebuoy: LifeBuoy,
+  pen: PenTool,
+  flask: FlaskConical,
+  plug: Plug,
 };
 
 // Server render + first client render use the same markup; layout effects only run in the browser.
@@ -35,7 +68,15 @@ function RichLines({ text }) {
     return (
       <Fragment key={i}>
         {i > 0 && <br />}
-        {at < 0 ? line : <>{line.slice(0, at)}<em>{text.emphasis}</em>{line.slice(at + text.emphasis.length)}</>}
+        {at < 0 ? (
+          line
+        ) : (
+          <>
+            {line.slice(0, at)}
+            <em>{text.emphasis}</em>
+            {line.slice(at + text.emphasis.length)}
+          </>
+        )}
       </Fragment>
     );
   });
@@ -60,14 +101,14 @@ function WorkflowPanel({ chapter }) {
           y: n.offsetTop + (side === 'bottom' ? n.offsetHeight : side === 'top' ? 0 : n.offsetHeight / 2),
         };
       };
-      const parts = diagram.edges
-        .map(({ from, to, out = 'right', in: input = 'left' }) => {
-          if (!nodes[from] || !nodes[to]) return '';
-          const a = point(from, out), b = point(to, input);
-          return out === 'bottom'
-            ? `M${a.x} ${a.y} C${a.x} ${(a.y + b.y) / 2},${b.x} ${(a.y + b.y) / 2},${b.x} ${b.y}`
-            : `M${a.x} ${a.y} C${(a.x + b.x) / 2} ${a.y},${(a.x + b.x) / 2} ${b.y},${b.x} ${b.y}`;
-        });
+      const parts = diagram.edges.map(({ from, to, out = 'right', in: input = 'left' }) => {
+        if (!nodes[from] || !nodes[to]) return '';
+        const a = point(from, out),
+          b = point(to, input);
+        return out === 'bottom'
+          ? `M${a.x} ${a.y} C${a.x} ${(a.y + b.y) / 2},${b.x} ${(a.y + b.y) / 2},${b.x} ${b.y}`
+          : `M${a.x} ${a.y} C${(a.x + b.x) / 2} ${a.y},${(a.x + b.x) / 2} ${b.y},${b.x} ${b.y}`;
+      });
       const d = parts.filter(Boolean).join(' ');
       wires.current?.querySelectorAll('path[data-wire]').forEach((path) => path.setAttribute('d', d));
       wires.current?.querySelectorAll('path[data-edge]').forEach((path) => path.setAttribute('d', parts[Number(path.dataset.edge)] || 'M0 0'));
@@ -81,27 +122,56 @@ function WorkflowPanel({ chapter }) {
   return (
     <>
       <div className="panel-top">
-        <span className="panel-mark"><GitBranch /></span>
+        <span className="panel-mark">
+          <GitBranch />
+        </span>
         <strong>{chapter.name}</strong>
-        <span className="panel-tabs" aria-hidden="true"><span className="on">Flow</span><span>Brief</span><span>Timeline</span></span>
-        <span className="panel-status"><b />{chapter.panelLabel ?? chapter.status}</span>
+        <span className="panel-tabs" aria-hidden="true">
+          <span className="on">Flow</span>
+          <span>Brief</span>
+          <span>Timeline</span>
+        </span>
+        <span className="panel-status">
+          <b />
+          {chapter.panelLabel ?? chapter.status}
+        </span>
         <span className="panel-menu">···</span>
       </div>
       <div className="panel-body">
-        <aside className="rail"><LayoutGrid /><GitBranch /><MessageSquare /><span /><Settings /></aside>
+        <aside className="rail">
+          <LayoutGrid />
+          <GitBranch />
+          <MessageSquare />
+          <span />
+          <Settings />
+        </aside>
         <div className="canvas" ref={canvas}>
-          <div className="canvas-caption"><GitBranch />{chapter.tag}</div>
-          <div className="canvas-tools" aria-hidden="true"><span>Auto-layout</span><span className="zoom"><i>−</i>100%<i>+</i></span></div>
+          <div className="canvas-caption">
+            <GitBranch />
+            {chapter.tag}
+          </div>
+          <div className="canvas-tools" aria-hidden="true">
+            <span>Auto-layout</span>
+            <span className="zoom">
+              <i>−</i>100%<i>+</i>
+            </span>
+          </div>
           <svg className="connections" ref={wires} shapeRendering="geometricPrecision">
             <defs>
               <linearGradient id={gradientId}>
-                <stop stopColor={g0} /><stop offset=".5" stopColor={g1} /><stop offset="1" stopColor={g2} />
+                <stop stopColor={g0} />
+                <stop offset=".5" stopColor={g1} />
+                <stop offset="1" stopColor={g2} />
               </linearGradient>
               {/* soft bloom around the travelling dots */}
               <filter id={`${gradientId}-glow`} x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b1" />
                 <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b2" />
-                <feMerge><feMergeNode in="b2" /><feMergeNode in="b1" /><feMergeNode in="SourceGraphic" /></feMerge>
+                <feMerge>
+                  <feMergeNode in="b2" />
+                  <feMergeNode in="b1" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
               </filter>
             </defs>
             <path data-wire className="wire-shadow" />
@@ -122,20 +192,23 @@ function WorkflowPanel({ chapter }) {
             {diagram.nodes.map((node, i) => {
               const Icon = icons[node.icon] ?? GitBranch;
               return (
-                <div className={`node node-${i}`} data-step={node.step} key={`${node.label}-${i}`}
-                  style={{ left: `${node.x}%`, top: `${node.y}%`, '--node-color': node.color }}>
+                <div className={`node node-${i}`} data-step={node.step} key={`${node.label}-${i}`} style={{ left: `${node.x}%`, top: `${node.y}%`, '--node-color': node.color }}>
                   <span className="node-plate" />
                   <div className="node-face">
                     <span className="node-glow" />
                     <span className="node-shine" />
-                    <div className="node-icon"><Icon /></div>
+                    <div className="node-icon">
+                      <Icon />
+                    </div>
                     <strong>{node.label}</strong>
                     <small>{node.caption}</small>
                   </div>
                   {['left', 'right', 'top', 'bottom'].map((side) => (
-                    <span key={side} className={`port ${side}`}
-                      hidden={!diagram.edges.some(({ from, to, out = 'right', in: input = 'left' }) =>
-                        (from === i && out === side) || (to === i && input === side))} />
+                    <span
+                      key={side}
+                      className={`port ${side}`}
+                      hidden={!diagram.edges.some(({ from, to, out = 'right', in: input = 'left' }) => (from === i && out === side) || (to === i && input === side))}
+                    />
                   ))}
                 </div>
               );
@@ -145,9 +218,14 @@ function WorkflowPanel({ chapter }) {
         </div>
       </div>
       <div className="panel-bottom">
-        <span><ShieldCheck />{chapter.status}</span>
+        <span>
+          <ShieldCheck />
+          {chapter.status}
+        </span>
         <span>{chapter.footerLabel}</span>
-        <span className="run-mark"><Play /></span>
+        <span className="run-mark">
+          <Play />
+        </span>
       </div>
     </>
   );
@@ -171,42 +249,107 @@ function DevelopmentPanel({ chapter }) {
   const site = chapter.finishedSite;
   return (
     <>
-      <div className="panel-top"><span className="panel-mark"><Code2 /></span><strong>{chapter.name}</strong><span className="panel-status"><b />{chapter.status}</span></div>
+      <div className="panel-top">
+        <span className="panel-mark">
+          <Code2 />
+        </span>
+        <strong>{chapter.name}</strong>
+        <span className="panel-status">
+          <b />
+          {chapter.status}
+        </span>
+      </div>
       <div className="build-scenes">
         <section className="build-scene data-scene">
-          <div className="build-label">DESIGN <span>{chapter.tag}</span></div>
+          <div className="build-label">
+            DESIGN <span>{chapter.tag}</span>
+          </div>
           <h3>{chapter.title.join(' ')}</h3>
-          <div className="db-toolbar"><b>{chapter.name}</b><span>{chapter.status}</span></div>
+          <div className="db-toolbar">
+            <b>{chapter.name}</b>
+            <span>{chapter.status}</span>
+          </div>
           <table>
-            <thead><tr><th>Step</th><th>What happens</th></tr></thead>
-            <tbody>{chapter.steps.map((step, index) => <tr key={`${step.title}-${index}`}><td>{step.title}</td><td>{step.body}</td></tr>)}</tbody>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>What happens</th>
+              </tr>
+            </thead>
+            <tbody>
+              {chapter.steps.map((step, index) => (
+                <tr key={`${step.title}-${index}`}>
+                  <td>{step.title}</td>
+                  <td>{step.body}</td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </section>
         <section className="build-scene code-scene">
-          <div className="build-label">DEVELOPMENT <span>Illustrative code</span></div>
-          <div className="code-tab">HomePage.jsx <span>React</span></div>
-          <pre className="code-editor"><code>
-            {CODE_LINES.map((line, n) => (
-              <span className="code-line" key={n}>
-                <span className="ln" aria-hidden="true">{n + 1}</span>
-                {line.map(([text, cls], k) => (
-                  <span key={k} className={cls ? `code-${cls}` : undefined}>
-                    {[...text].map((ch, c) => <span className="ch" key={c}>{ch}</span>)}
+          <div className="build-label">
+            DEVELOPMENT <span>Illustrative code</span>
+          </div>
+          <div className="code-tab">
+            HomePage.jsx <span>React</span>
+          </div>
+          <pre className="code-editor">
+            <code>
+              {CODE_LINES.map((line, n) => (
+                <span className="code-line" key={n}>
+                  <span className="ln" aria-hidden="true">
+                    {n + 1}
                   </span>
-                ))}
-                {'\n'}
-              </span>
-            ))}
-          </code></pre>
+                  {line.map(([text, cls], k) => (
+                    <span key={k} className={cls ? `code-${cls}` : undefined}>
+                      {[...text].map((ch, c) => (
+                        <span className="ch" key={c}>
+                          {ch}
+                        </span>
+                      ))}
+                    </span>
+                  ))}
+                  {'\n'}
+                </span>
+              ))}
+            </code>
+          </pre>
         </section>
         <section className="build-scene frontend-scene">
-          <div className="build-label">FINISHED WEBSITE <span>{site?.label ?? 'Your finished site'}</span></div>
-          {site ? <img src={site.src} alt={site.alt} width={site.width} height={site.height} loading="lazy" decoding="async" /> : (
-            <div className="site-mock"><div className="site-mock-nav"><i /><span /><span /><span /></div><div className="site-mock-hero"><span /><span /><span /><b /></div><div className="site-mock-cards"><span /><span /><span /></div></div>
+          <div className="build-label">
+            FINISHED WEBSITE <span>{site?.label ?? 'Your finished site'}</span>
+          </div>
+          {site ? (
+            <img src={site.src} alt={site.alt} width={site.width} height={site.height} loading="lazy" decoding="async" />
+          ) : (
+            <div className="site-mock">
+              <div className="site-mock-nav">
+                <i />
+                <span />
+                <span />
+                <span />
+              </div>
+              <div className="site-mock-hero">
+                <span />
+                <span />
+                <span />
+                <b />
+              </div>
+              <div className="site-mock-cards">
+                <span />
+                <span />
+                <span />
+              </div>
+            </div>
           )}
         </section>
       </div>
-      <div className="panel-bottom"><span><ShieldCheck />{chapter.footer}</span></div>
+      <div className="panel-bottom">
+        <span>
+          <ShieldCheck />
+          {chapter.footer}
+        </span>
+      </div>
     </>
   );
 }
@@ -228,8 +371,15 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
   const viewport = element.querySelector('.viewport');
   const scene = element.querySelector('.scene');
   const headerOffset = () => Math.round(document.querySelector('.site-header')?.getBoundingClientRect().height || 0);
-  let panelFit = 0.85, stageY = 0.45, layout = 'desktop';
-  let fittedWidth = 0, fittedHeight = 0, fittedCopyBottom = 0, fittedWindowWidth = 0, fittedWindowHeight = 0, fittedHeader = 0;
+  let panelFit = 0.85,
+    stageY = 0.45,
+    layout = 'desktop';
+  let fittedWidth = 0,
+    fittedHeight = 0,
+    fittedCopyBottom = 0,
+    fittedWindowWidth = 0,
+    fittedWindowHeight = 0,
+    fittedHeader = 0;
   // In hero mode the intro is gone before any panel is centred, so only chapter copy limits the panel size.
   const copySelector = element.classList.contains('is-hero') ? '.flow-copy' : '.intro,.flow-copy';
   const copyBottom = () => Math.max(...Array.from(element.querySelectorAll(copySelector), (copy) => copy.offsetTop + copy.offsetHeight));
@@ -242,8 +392,10 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
     layout = height < 500 ? 'short' : width <= 900 ? 'phone' : 'desktop';
     element.dataset.layout = layout;
     const sceneHeight = viewport.clientHeight;
-    fittedWidth = width; fittedHeight = sceneHeight;
-    fittedWindowWidth = window.innerWidth; fittedWindowHeight = window.innerHeight;
+    fittedWidth = width;
+    fittedHeight = sceneHeight;
+    fittedWindowWidth = window.innerWidth;
+    fittedWindowHeight = window.innerHeight;
     fittedCopyBottom = copyBottom();
     if (layout === 'phone') {
       const top = fittedCopyBottom + 35;
@@ -297,16 +449,22 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
 
     gsap.set(stages, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
     gsap.set(panels, { xPercent: -50, yPercent: -50, transformPerspective: 1500, transformOrigin: '50% 50%' });
-    panels.forEach((p, i) => gsap.set(p, {
-      x: layout === 'desktop' ? 60 + (i - mid) * (scene.clientWidth < 1100 ? 120 : 230) : (i - mid) * Math.min(40, scene.clientWidth * 0.08),
-      y: layout === 'desktop' ? 35 + (i === midIndex ? -10 : 35) : (i === midIndex ? -6 : 10),
-      z: -i * 100, rotationY: -32, rotationX: 12, rotationZ: -3,
-      scale: layout === 'desktop' ? (scene.clientWidth < 1100 ? 0.52 : 0.68) : panelFit * 0.8,
-      autoAlpha: i === 0 ? 1 : 0.9, zIndex: count - i,
-    }));
+    panels.forEach((p, i) =>
+      gsap.set(p, {
+        x: layout === 'desktop' ? 60 + (i - mid) * (scene.clientWidth < 1100 ? 120 : 230) : (i - mid) * Math.min(40, scene.clientWidth * 0.08),
+        y: layout === 'desktop' ? 35 + (i === midIndex ? -10 : 35) : i === midIndex ? -6 : 10,
+        z: -i * 100,
+        rotationY: -32,
+        rotationX: 12,
+        rotationZ: -3,
+        scale: layout === 'desktop' ? (scene.clientWidth < 1100 ? 0.52 : 0.68) : panelFit * 0.8,
+        autoAlpha: i === 0 ? 1 : 0.9,
+        zIndex: count - i,
+      }),
+    );
     // Keep the fanned deck inside the viewport.
     for (let pass = 0; pass < 3 && count > 1; pass++) {
-      const overflow = (panels[count - 1].getBoundingClientRect().right - viewport.getBoundingClientRect().right) + (layout === 'desktop' ? 40 : 12);
+      const overflow = panels[count - 1].getBoundingClientRect().right - viewport.getBoundingClientRect().right + (layout === 'desktop' ? 40 : 12);
       if (overflow <= 1) break;
       panels.forEach((p, i) => gsap.set(p, { x: `-=${(overflow * i) / (count - 1)}` }));
     }
@@ -349,8 +507,7 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
 
     const deckAfterIntro = element.classList.contains('is-hero') && layout === 'phone';
     if (deckAfterIntro) gsap.set(stages, { autoAlpha: 0 });
-    tl.to('.intro', { autoAlpha: 0, y: -40, duration: 0.65 }, 0)
-      .to(stages, { ...stageAt(layout === 'phone' ? 0.5 : layout === 'short' ? 0.75 : 0.67, stageY), duration: 1 }, 0);
+    tl.to('.intro', { autoAlpha: 0, y: -40, duration: 0.65 }, 0).to(stages, { ...stageAt(layout === 'phone' ? 0.5 : layout === 'short' ? 0.75 : 0.67, stageY), duration: 1 }, 0);
     if (deckAfterIntro) tl.to(stages, { autoAlpha: 1, duration: 0.6 }, 0.35);
     if (element.classList.contains('is-hero')) {
       // Hero intro owns the screen; the chapter tabs arrive with the first chapter.
@@ -361,18 +518,24 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
     chapters.forEach((chapter, i) => {
       const t = INTRO + i * CHAPTER;
       tl.addLabel(`flow-${i}`, t + 0.6);
-      panels.forEach((panel, j) => tl.to(panel, {
-        x: j === i ? 0 : j < i ? -580 : 530,
-        y: j === i ? 0 : 40,
-        z: j === i ? 50 : -500,
-        rotationY: j === i ? -8 : j < i ? 35 : -35,
-        rotationX: j === i ? 5 : 12,
-        rotationZ: 0,
-        scale: () => (j === i ? panelFit : panelFit * 0.74),
-        autoAlpha: j === i ? 1 : 0,
-        zIndex: j === i ? 10 : 1,
-        duration: 1,
-      }, t - 0.7));
+      panels.forEach((panel, j) =>
+        tl.to(
+          panel,
+          {
+            x: j === i ? 0 : j < i ? -580 : 530,
+            y: j === i ? 0 : 40,
+            z: j === i ? 50 : -500,
+            rotationY: j === i ? -8 : j < i ? 35 : -35,
+            rotationX: j === i ? 5 : 12,
+            rotationZ: 0,
+            scale: () => (j === i ? panelFit : panelFit * 0.74),
+            autoAlpha: j === i ? 1 : 0,
+            zIndex: j === i ? 10 : 1,
+            duration: 1,
+          },
+          t - 0.7,
+        ),
+      );
       tl.to(copies[i], { autoAlpha: 1, y: 0, duration: 0.55 }, t);
       const items = copies[i].querySelectorAll('li');
 
@@ -392,7 +555,10 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
           const reveal = (count) => {
             const n = Math.round(count);
             if (n === shown) return;
-            chars.forEach((ch, k) => { ch.classList.toggle('on', k < n); ch.classList.toggle('caret', k === n - 1 || (n === 0 && k === 0)); });
+            chars.forEach((ch, k) => {
+              ch.classList.toggle('on', k < n);
+              ch.classList.toggle('caret', k === n - 1 || (n === 0 && k === 0));
+            });
             shown = n;
           };
           const typing = { n: 0 };
@@ -404,10 +570,12 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
         // into the next card, which lifts as they arrive — and so on through the board.
         const sets = [...panels[i].querySelectorAll('.signal-set')];
         gsap.set(sets, { opacity: 0 });
-        const nodes = [...panels[i].querySelectorAll('.node')]
-          .map((node, k) => ({ node, k, step: Number(node.dataset.step) || 0 }))
-          .sort((a, b) => a.step - b.step || a.k - b.k);
-        const RISE = 0.42, HOLD = 0.08, SETTLE = 0.42, DOT = 0.5, GAP = 0.06;
+        const nodes = [...panels[i].querySelectorAll('.node')].map((node, k) => ({ node, k, step: Number(node.dataset.step) || 0 })).sort((a, b) => a.step - b.step || a.k - b.k);
+        const RISE = 0.42,
+          HOLD = 0.08,
+          SETTLE = 0.42,
+          DOT = 0.5,
+          GAP = 0.06;
         const firstOfStep = new Map();
         let at = t + 0.4;
         nodes.forEach(({ node, k, step }, n) => {
@@ -415,8 +583,18 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
           if (n > 0 && incoming.length) {
             const go = at;
             tl.set(incoming, { opacity: 1 }, go)
-              .fromTo(incoming.flatMap((set) => [...set.querySelectorAll('.signal,.signal-halo')]), { strokeDashoffset: 0 }, { strokeDashoffset: -100, duration: DOT, ease: 'sine.inOut', immediateRender: false }, go)
-              .fromTo(incoming.map((set) => set.querySelector('.signal-trail')), { strokeDashoffset: 16 }, { strokeDashoffset: -84, duration: DOT, ease: 'sine.inOut', immediateRender: false }, go)
+              .fromTo(
+                incoming.flatMap((set) => [...set.querySelectorAll('.signal,.signal-halo')]),
+                { strokeDashoffset: 0 },
+                { strokeDashoffset: -100, duration: DOT, ease: 'sine.inOut', immediateRender: false },
+                go,
+              )
+              .fromTo(
+                incoming.map((set) => set.querySelector('.signal-trail')),
+                { strokeDashoffset: 16 },
+                { strokeDashoffset: -84, duration: DOT, ease: 'sine.inOut', immediateRender: false },
+                go,
+              )
               .set(incoming, { opacity: 0 }, go + DOT);
             at += DOT - 0.04;
           }
@@ -442,16 +620,24 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
       tl.to(copies[i], { autoAlpha: 0, y: -20, duration: 0.4 }, t + CHAPTER - 0.85);
     });
 
-    tl.to(stages, { ...stageAt(0.5, 0.48), duration: 1.1 }, finaleAt)
-      .to('.chapter-nav,.scroll-hint', { autoAlpha: 0, duration: 0.5 }, finaleAt);
-    panels.forEach((p, i) => tl.to(p, {
-      x: () => (i - mid) * Math.min(320, scene.clientWidth * 0.25),
-      y: i === midIndex ? 145 : -95,
-      z: -200,
-      scale: () => (layout === 'desktop' ? 0.57 : panelFit * 0.8),
-      rotationY: (i - mid) * -12, rotationX: 5, rotationZ: (i - mid) * 2,
-      autoAlpha: 0.16, duration: 1.1,
-    }, finaleAt));
+    tl.to(stages, { ...stageAt(0.5, 0.48), duration: 1.1 }, finaleAt).to('.chapter-nav,.scroll-hint', { autoAlpha: 0, duration: 0.5 }, finaleAt);
+    panels.forEach((p, i) =>
+      tl.to(
+        p,
+        {
+          x: () => (i - mid) * Math.min(320, scene.clientWidth * 0.25),
+          y: i === midIndex ? 145 : -95,
+          z: -200,
+          scale: () => (layout === 'desktop' ? 0.57 : panelFit * 0.8),
+          rotationY: (i - mid) * -12,
+          rotationX: 5,
+          rotationZ: (i - mid) * 2,
+          autoAlpha: 0.16,
+          duration: 1.1,
+        },
+        finaleAt,
+      ),
+    );
     tl.to('.flow-finale', { autoAlpha: 1, y: 0, duration: 0.85 }, finaleAt + 0.55).to({}, { duration: FINALE_HOLD });
 
     const trigger = tl.scrollTrigger;
@@ -474,7 +660,10 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
       ScrollTrigger.removeEventListener('refresh', restoreProgress);
       timeline.current = null;
       copies.forEach((c) => c.removeAttribute('aria-hidden'));
-      nav.forEach((n) => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
+      nav.forEach((n) => {
+        n.classList.remove('active');
+        n.removeAttribute('aria-current');
+      });
     };
   });
 
@@ -485,7 +674,9 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
     if (!rebuilding.current) resizeProgress.current = stableActive.current ? stableProgress.current : null;
     rebuilding.current = true;
     clearTimeout(rebuildTimer);
-    rebuildTimer = setTimeout(() => { if (mounted) setGeometryRevision((r) => r + 1); }, 120);
+    rebuildTimer = setTimeout(() => {
+      if (mounted) setGeometryRevision((r) => r + 1);
+    }, 120);
   };
   const viewportResize = new ResizeObserver(() => {
     if (Math.abs(element.clientWidth - fittedWidth) > 1 || Math.abs(viewport.clientHeight - fittedHeight) > 1) scheduleRebuild();
@@ -495,7 +686,8 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
   // Phone browsers resize the window when the address bar slides; only react to real changes
   // in width, or height changes big enough to be a rotation / split screen.
   const browserResize = () => {
-    if (Math.abs(window.innerWidth - fittedWindowWidth) > 1 || Math.abs(window.innerHeight - fittedWindowHeight) > 140 || Math.abs(headerOffset() - fittedHeader) > 1) scheduleRebuild();
+    if (Math.abs(window.innerWidth - fittedWindowWidth) > 1 || Math.abs(window.innerHeight - fittedWindowHeight) > 140 || Math.abs(headerOffset() - fittedHeader) > 1)
+      scheduleRebuild();
   };
   window.addEventListener('resize', browserResize);
   window.addEventListener('orientationchange', scheduleRebuild);
@@ -524,7 +716,8 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
     frame = requestAnimationFrame(() => {
       if (!mounted) return;
       ScrollTrigger.refresh();
-      const tl = timeline.current, trigger = tl?.scrollTrigger;
+      const tl = timeline.current,
+        trigger = tl?.scrollTrigger;
       if (tl && trigger) window.scrollTo({ top: trigger.start + (timeFor(tl, at) / tl.duration()) * (trigger.end - trigger.start), behavior: 'instant' });
       rebuilding.current = false;
     });
@@ -552,9 +745,7 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion, refs, setGe
 
 // Smooth wheel scrolling (desktop / precise pointers only; touch keeps native momentum).
 let lenis = null;
-const wantsSmoothWheel = () => typeof window !== 'undefined'
-  && window.matchMedia('(pointer: fine)').matches
-  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wantsSmoothWheel = () => typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function startLenis(gsap, ScrollTrigger) {
   if (lenis || !wantsSmoothWheel()) return null;
   const { default: Lenis } = await import('lenis');
@@ -574,12 +765,13 @@ async function startLenis(gsap, ScrollTrigger) {
 }
 
 let gsapPromise = null;
-const loadGsap = () => (gsapPromise ??= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([g, st]) => {
-  const gsap = g.gsap || g.default;
-  const ScrollTrigger = st.ScrollTrigger || st.default;
-  gsap.registerPlugin(ScrollTrigger);
-  return { gsap, ScrollTrigger };
-}));
+const loadGsap = () =>
+  (gsapPromise ??= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([g, st]) => {
+    const gsap = g.gsap || g.default;
+    const ScrollTrigger = st.ScrollTrigger || st.default;
+    gsap.registerPlugin(ScrollTrigger);
+    return { gsap, ScrollTrigger };
+  }));
 
 /**
  * @param {{ id?: string, content: object, motion?: object, className?: string }} props
@@ -610,16 +802,31 @@ export function ProcessStory({ id, content, motion: motionProp, className = '', 
   const [geometryRevision, setGeometryRevision] = useState(0);
   const [near, setNear] = useState(hero);
   const stopLenis = useRef(null);
-  useEffect(() => () => { stopLenis.current?.(); stopLenis.current = null; }, []);
+  useEffect(
+    () => () => {
+      stopLenis.current?.();
+      stopLenis.current = null;
+    },
+    [],
+  );
 
   // Only fetch GSAP once the section is within ~1.5 screens.
   useEffect(() => {
     const el = root.current;
     if (!el || near) return undefined;
-    if (!('IntersectionObserver' in window)) { setNear(true); return undefined; }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); }
-    }, { rootMargin: '150% 0px 150% 0px' });
+    if (!('IntersectionObserver' in window)) {
+      setNear(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '150% 0px 150% 0px' },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
@@ -631,7 +838,11 @@ export function ProcessStory({ id, content, motion: motionProp, className = '', 
     const element = root.current;
     loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return;
-      startLenis(gsap, ScrollTrigger).then((stop) => { if (!stop) return; if (cancelled) stop(); else stopLenis.current = stop; });
+      startLenis(gsap, ScrollTrigger).then((stop) => {
+        if (!stop) return;
+        if (cancelled) stop();
+        else stopLenis.current = stop;
+      });
       // Switching from the reading layout to the pinned one changes the page height. If the
       // visitor is already below the section (e.g. jumped to #faq), keep what they see in place.
       const anchor = element.nextElementSibling;
@@ -643,11 +854,15 @@ export function ProcessStory({ id, content, motion: motionProp, className = '', 
         if (Math.abs(after - before) > 1) window.scrollBy({ top: after - before, behavior: 'instant' });
       }
     });
-    return () => { cancelled = true; ctx?.revert(); };
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, [near, content, geometryRevision]);
 
   const scrollToPosition = (at, behavior) => {
-    const tl = refs.timeline.current, trigger = tl?.scrollTrigger;
+    const tl = refs.timeline.current,
+      trigger = tl?.scrollTrigger;
     if (tl && trigger) {
       const time = at < 0 ? 0 : at >= count ? finaleAt + 0.85 : tl.labels[`flow-${at}`];
       const top = trigger.start + (time / tl.duration()) * (trigger.end - trigger.start);
@@ -665,14 +880,23 @@ export function ProcessStory({ id, content, motion: motionProp, className = '', 
   return (
     <>
       <div ref={root} id={id} className={`af-experience ${hero ? 'is-hero booting' : 'simple'} tts-process-story ${className}`}>
-        <a className="skip" href={`#${endId}`}>{content.skip}</a>
+        <a className="skip" href={`#${endId}`}>
+          {content.skip}
+        </a>
         <section className="experience-section" id={instanceId} aria-label={content.ariaLabel}>
           <div className="viewport">
             <div className="scene">
               <div className="ambient" />
               <div className="intro">
-                {content.intro.eyebrow && <p className="eyebrow"><span />{content.intro.eyebrow}</p>}
-                <TitleTag className="story-title"><RichLines text={content.intro.title} /></TitleTag>
+                {content.intro.eyebrow && (
+                  <p className="eyebrow">
+                    <span />
+                    {content.intro.eyebrow}
+                  </p>
+                )}
+                <TitleTag className="story-title">
+                  <RichLines text={content.intro.title} />
+                </TitleTag>
                 {content.intro.description && <p className="intro-description">{content.intro.description}</p>}
                 <div className="story-links story-intro-links">
                   {(content.intro.actions || []).map((a, i) => (
@@ -693,13 +917,25 @@ export function ProcessStory({ id, content, motion: motionProp, className = '', 
                   <section className="service-chapter" id={`${instanceId}-flow-${i}`} data-chapter={i} key={chapter.name} style={{ '--accent': chapter.color }}>
                     <article className="flow-copy">
                       <p className="eyebrow">{chapter.tag}</p>
-                      <h2>{chapter.title.map((line, j) => <span key={line}>{j > 0 && <br />}{line}</span>)}</h2>
+                      <h2>
+                        {chapter.title.map((line, j) => (
+                          <span key={line}>
+                            {j > 0 && <br />}
+                            {line}
+                          </span>
+                        ))}
+                      </h2>
                       <p className="flow-description">{chapter.description}</p>
                       <ol>
                         {chapter.steps.map((step) => (
                           <li key={step.title}>
-                            <span aria-hidden="true" className="step-no">{step.no}</span>
-                            <div><h3>{step.title}</h3><p>{step.body}</p></div>
+                            <span aria-hidden="true" className="step-no">
+                              {step.no}
+                            </span>
+                            <div>
+                              <h3>{step.title}</h3>
+                              <p>{step.body}</p>
+                            </div>
                           </li>
                         ))}
                       </ol>
@@ -716,23 +952,34 @@ export function ProcessStory({ id, content, motion: motionProp, className = '', 
               </div>
               <div className="flow-finale">
                 <p className="eyebrow">{content.finale.eyebrow}</p>
-                <h2><RichLines text={content.finale.title} /></h2>
+                <h2>
+                  <RichLines text={content.finale.title} />
+                </h2>
                 {content.finale.description && <p className="finale-description">{content.finale.description}</p>}
                 <div className="story-links">
-                  <SmartLink className="primary" to={content.finale.cta.href}>{content.finale.cta.label} <span aria-hidden="true">→</span></SmartLink>
-                  {content.finale.secondary && <SmartLink className="secondary" to={content.finale.secondary.href}>{content.finale.secondary.label}</SmartLink>}
+                  <SmartLink className="primary" to={content.finale.cta.href}>
+                    {content.finale.cta.label} <span aria-hidden="true">→</span>
+                  </SmartLink>
+                  {content.finale.secondary && (
+                    <SmartLink className="secondary" to={content.finale.secondary.href}>
+                      {content.finale.secondary.label}
+                    </SmartLink>
+                  )}
                 </div>
               </div>
               <nav className="chapter-nav" aria-label={content.navLabel}>
                 {chapters.map((chapter, i) => (
                   <button type="button" aria-controls={`${instanceId}-flow-${i}`} key={chapter.name} onClick={() => scrollToPosition(i, 'smooth')}>
-                    {chapter.name}<i />
+                    {chapter.name}
+                    <i />
                   </button>
                 ))}
               </nav>
               <div className="experience-footer">
                 <span className="demo-label">{content.footer.disclaimer}</span>
-                <span className="scroll-hint">{content.footer.scrollHint} <b aria-hidden="true">↓</b></span>
+                <span className="scroll-hint">
+                  {content.footer.scrollHint} <b aria-hidden="true">↓</b>
+                </span>
               </div>
             </div>
           </div>

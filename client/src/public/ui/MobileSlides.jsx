@@ -15,7 +15,9 @@ const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia
 // The drag only starts once the finger has moved further sideways than down.
 export function useSwipe(ref, { onMove, onEnd }) {
   const handlers = useRef({ onMove, onEnd });
-  useEffect(() => { handlers.current = { onMove, onEnd }; });
+  useEffect(() => {
+    handlers.current = { onMove, onEnd };
+  });
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
@@ -48,7 +50,13 @@ export function useSwipe(ref, { onMove, onEnd }) {
       dragging = false;
     };
     // A drag that ends on a link must not also follow the link.
-    const click = (e) => { if (el.dataset.dragged === '1') { e.preventDefault(); e.stopPropagation(); el.dataset.dragged = ''; } };
+    const click = (e) => {
+      if (el.dataset.dragged === '1') {
+        e.preventDefault();
+        e.stopPropagation();
+        el.dataset.dragged = '';
+      }
+    };
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
@@ -68,11 +76,24 @@ export function Pager({ count, at, go, label = 'Page', dark = false }) {
   if (count < 2) return null;
   return (
     <nav className={`mh-pager${dark ? ' is-dark' : ''}`} aria-label={`${label} pages`}>
-      <button type="button" className="mh-pager-arrow" aria-label="Previous page" disabled={at === 0} onClick={() => go(at - 1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+      <button type="button" className="mh-pager-arrow" aria-label="Previous page" disabled={at === 0} onClick={() => go(at - 1)}>
+        <ChevronLeft size={18} aria-hidden="true" />
+      </button>
       {Array.from({ length: count }, (_, i) => (
-        <button key={i} type="button" className={`mh-pager-num${i === at ? ' is-current' : ''}`} aria-label={`${label} page ${i + 1}`} aria-current={i === at ? 'true' : undefined} onClick={() => go(i)}>{i + 1}</button>
+        <button
+          key={i}
+          type="button"
+          className={`mh-pager-num${i === at ? ' is-current' : ''}`}
+          aria-label={`${label} page ${i + 1}`}
+          aria-current={i === at ? 'true' : undefined}
+          onClick={() => go(i)}
+        >
+          {i + 1}
+        </button>
       ))}
-      <button type="button" className="mh-pager-arrow" aria-label="Next page" disabled={at === count - 1} onClick={() => go(at + 1)}><ChevronRight size={18} aria-hidden="true" /></button>
+      <button type="button" className="mh-pager-arrow" aria-label="Next page" disabled={at === count - 1} onClick={() => go(at + 1)}>
+        <ChevronRight size={18} aria-hidden="true" />
+      </button>
     </nav>
   );
 }
@@ -86,7 +107,8 @@ export function Paged({ children, perPage = 3, label, dark = false, className = 
   const at = Math.min(controlled ?? own, Math.max(0, pages.length - 1));
   const go = (i) => {
     const next = Math.max(0, Math.min(pages.length - 1, i));
-    if (onChange) onChange(next); else setOwn(next);
+    if (onChange) onChange(next);
+    else setOwn(next);
   };
   const viewport = useRef(null);
   const track = useRef(null);
@@ -109,9 +131,14 @@ export function Paged({ children, perPage = 3, label, dark = false, className = 
     onEnd: (dx, w) => {
       const target = Math.abs(dx) > w * 0.18 ? Math.max(0, Math.min(pages.length - 1, at + (dx < 0 ? 1 : -1))) : at;
       const el = track.current;
-      if (el) { el.style.transition = ''; el.style.transform = `translate3d(${-target * 100}%,0,0)`; }
+      if (el) {
+        el.style.transition = '';
+        el.style.transform = `translate3d(${-target * 100}%,0,0)`;
+      }
       if (target !== at) go(target);
-      setTimeout(() => { if (viewport.current) viewport.current.dataset.dragged = ''; }, 0);
+      setTimeout(() => {
+        if (viewport.current) viewport.current.dataset.dragged = '';
+      }, 0);
     },
   });
   return (
@@ -119,8 +146,18 @@ export function Paged({ children, perPage = 3, label, dark = false, className = 
       <div className="mh-paged-viewport" ref={viewport}>
         <div className={`mh-paged-track${fit ? ' is-fit' : ''}`} ref={track} style={{ transform: `translate3d(${-at * 100}%,0,0)`, height: fit && height ? height : undefined }}>
           {pages.map((page, pi) => (
-            <ul key={pi} className={`mh-paged-page${pi === at ? ' is-current' : ''}`} style={{ '--per': perPage }} aria-hidden={pi === at ? undefined : 'true'} inert={pi !== at || undefined}>
-              {page.map((child, ci) => <li key={ci} style={{ '--i': ci }}>{child}</li>)}
+            <ul
+              key={pi}
+              className={`mh-paged-page${pi === at ? ' is-current' : ''}`}
+              style={{ '--per': perPage }}
+              aria-hidden={pi === at ? undefined : 'true'}
+              inert={pi !== at || undefined}
+            >
+              {page.map((child, ci) => (
+                <li key={ci} style={{ '--i': ci }}>
+                  {child}
+                </li>
+              ))}
             </ul>
           ))}
         </div>
@@ -150,7 +187,9 @@ export function PageFlip({ children, at, onChange, label, dark = false }) {
     onEnd: (dx, w) => {
       setDrag(0);
       if (Math.abs(dx) > w * 0.2) go(at + (dx < 0 ? 1 : -1));
-      setTimeout(() => { if (box.current) box.current.dataset.dragged = ''; }, 0);
+      setTimeout(() => {
+        if (box.current) box.current.dataset.dragged = '';
+      }, 0);
     },
   });
   const still = reducedMotion();
@@ -163,14 +202,22 @@ export function PageFlip({ children, at, onChange, label, dark = false }) {
           if (drag < 0 && i === at) turned = -drag;
           if (drag > 0 && i === at - 1) turned = 1 - drag;
           const depth = i - at; // cards further down the stack sit slightly lower and smaller
-          const style = still ? undefined : {
-            '--turn': turned,
-            '--depth': Math.max(0, Math.min(depth, 3)),
-            zIndex: i < at ? 40 + i : 30 - i,
-          };
+          const style = still
+            ? undefined
+            : {
+                '--turn': turned,
+                '--depth': Math.max(0, Math.min(depth, 3)),
+                zIndex: i < at ? 40 + i : 30 - i,
+              };
           const hidden = i !== at;
           return (
-            <div key={i} className={`mh-flip-page${turned > 0 ? ' is-turning' : ''}${i < at ? ' is-turned' : ''}${hidden ? ' is-back' : ''}`} style={style} aria-hidden={hidden ? 'true' : undefined} inert={hidden || undefined}>
+            <div
+              key={i}
+              className={`mh-flip-page${turned > 0 ? ' is-turning' : ''}${i < at ? ' is-turned' : ''}${hidden ? ' is-back' : ''}`}
+              style={style}
+              aria-hidden={hidden ? 'true' : undefined}
+              inert={hidden || undefined}
+            >
               {card}
               <span className="mh-flip-shade" aria-hidden="true" />
             </div>

@@ -16,7 +16,9 @@ function LinkColumn({ title, items, twoCol = false }) {
       <ul className={`ft-links${twoCol ? ' is-two' : ''}`}>
         {items.map((item) => (
           <li key={item.id}>
-            <SmartLink to={item.url} newTab={item.newTab} className="ft-link">{item.label}</SmartLink>
+            <SmartLink to={item.url} newTab={item.newTab} className="ft-link">
+              {item.label}
+            </SmartLink>
           </li>
         ))}
       </ul>
@@ -33,16 +35,26 @@ function Wordmark({ name }) {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { el.classList.add('is-up'); return undefined; }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      el.classList.add('is-up');
+      return undefined;
+    }
     el.classList.add('is-armed');
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) el.classList.add('is-up');
-      else el.classList.remove('is-up');
-    }, { threshold: 0, rootMargin: '0px 0px 60px 0px' });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.classList.add('is-up');
+        else el.classList.remove('is-up');
+      },
+      { threshold: 0, rootMargin: '0px 0px 60px 0px' },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return <div ref={ref} className="ft-wordmark" aria-hidden="true"><span>{name}</span></div>;
+  return (
+    <div ref={ref} className="ft-wordmark" aria-hidden="true">
+      <span>{name}</span>
+    </div>
+  );
 }
 
 export function Footer() {
@@ -89,16 +101,29 @@ export function Footer() {
               <ul className="ft-contact">
                 {contactItems.map(({ icon: Icon, label, value, href, external }) => (
                   <li key={label}>
-                    <span className="ft-contact-icon" aria-hidden="true"><Icon size={16} /></span>
+                    <span className="ft-contact-icon" aria-hidden="true">
+                      <Icon size={16} />
+                    </span>
                     <span>
                       <span className="ft-contact-label">{label}</span>
-                      {href ? <a href={href} className="ft-contact-value" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{value}</a> : <span className="ft-contact-value">{value}</span>}
+                      {href ? (
+                        <a href={href} className="ft-contact-value" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                          {value}
+                        </a>
+                      ) : (
+                        <span className="ft-contact-value">{value}</span>
+                      )}
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="ft-card-text">Tell us about your project and we’ll reply with a tailored proposal. <SmartLink to="/contact" className="ft-card-link">Contact us <ArrowRight size={15} aria-hidden="true" /></SmartLink></p>
+              <p className="ft-card-text">
+                Tell us about your project and we’ll reply with a tailored proposal.{' '}
+                <SmartLink to="/contact" className="ft-card-link">
+                  Contact us <ArrowRight size={15} aria-hidden="true" />
+                </SmartLink>
+              </p>
             )}
             <TopRatedBadges compact className="ft-toprated" />
           </div>
@@ -111,7 +136,11 @@ export function Footer() {
           {navigation.footer_legal.length ? (
             <ul>
               {navigation.footer_legal.map((item) => (
-                <li key={item.id}><SmartLink to={item.url} newTab={item.newTab} className="ft-link">{item.label}</SmartLink></li>
+                <li key={item.id}>
+                  <SmartLink to={item.url} newTab={item.newTab} className="ft-link">
+                    {item.label}
+                  </SmartLink>
+                </li>
               ))}
             </ul>
           ) : null}
@@ -126,7 +155,10 @@ export function Footer() {
               }
             }}
           >
-            Back to top <span aria-hidden="true"><ArrowUp size={15} /></span>
+            Back to top{' '}
+            <span aria-hidden="true">
+              <ArrowUp size={15} />
+            </span>
           </a>
         </div>
       </div>

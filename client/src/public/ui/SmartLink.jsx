@@ -13,18 +13,27 @@ export function SmartLink({ to, newTab = false, children, ...rest }) {
   const site = useContext(SiteContext);
   if (/(^|\s)btn(\s|$)/.test(rest.className || '')) {
     let arrowFound = false;
-    children = Children.toArray(children).map(child => {
+    children = Children.toArray(children).map((child) => {
       if (isValidElement(child) && child.type === ArrowRight) {
         arrowFound = true;
-        return <span className="tts-fluent-arrow" aria-hidden="true" key="fluent-arrow"><ArrowRight size={17}/></span>;
+        return (
+          <span className="tts-fluent-arrow" aria-hidden="true" key="fluent-arrow">
+            <ArrowRight size={17} />
+          </span>
+        );
       }
       return child;
     });
-    if (!arrowFound) children.push(<span className="tts-fluent-arrow" aria-hidden="true" key="fluent-arrow"><ArrowRight size={17}/></span>);
+    if (!arrowFound)
+      children.push(
+        <span className="tts-fluent-arrow" aria-hidden="true" key="fluent-arrow">
+          <ArrowRight size={17} />
+        </span>,
+      );
   }
-  const url = publicDestination(legacyHomeDestination(String(to || '')),site?.publicRedirects,site?.seo?.baseUrl);
+  const url = publicDestination(legacyHomeDestination(String(to || '')), site?.publicRedirects, site?.seo?.baseUrl);
   if (to && !url) return null;
-  if (url && !isPublicLink(site,url)) return null;
+  if (url && !isPublicLink(site, url)) return null;
   if (!url) return <span {...rest}>{children}</span>;
   if (url.startsWith('/') || url.startsWith('#')) {
     return (

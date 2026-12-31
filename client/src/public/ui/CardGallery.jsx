@@ -83,7 +83,7 @@ const FIRST = 900;
   a sideways swipe on the photo shows the next or previous one. Reduced motion: no autoplay.
   `host` is the selector of the card element that the hover is read from.
 */
-export function CardGallery({ images, alt = '', host = 'li', className = "" }) {
+export function CardGallery({ images, alt = '', host = 'li', className = '' }) {
   const ref = useRef(null);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -100,24 +100,39 @@ export function CardGallery({ images, alt = '', host = 'li', className = "" }) {
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     // Swipe (any pointer that is a finger or pen): left = next photo, right = previous.
     let start = null;
-    const down = (e) => { setArmed(true); if (e.pointerType !== 'mouse') start = { x: e.clientX, y: e.clientY }; };
+    const down = (e) => {
+      setArmed(true);
+      if (e.pointerType !== 'mouse') start = { x: e.clientX, y: e.clientY };
+    };
     const up = (e) => {
       if (!start) return;
-      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      const dx = e.clientX - start.x,
+        dy = e.clientY - start.y;
       start = null;
       if (Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       setAt((i) => (i + (dx < 0 ? 1 : count - 1)) % count);
       // A swipe is not a tap: stop the click that may follow from opening the card's link.
-      const block = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+      const block = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
       frame.addEventListener('click', block, { capture: true, once: true });
       window.setTimeout(() => frame.removeEventListener('click', block, { capture: true }), 400);
     };
-    const cancel = () => { start = null; };
+    const cancel = () => {
+      start = null;
+    };
     frame.addEventListener('pointerdown', down);
     frame.addEventListener('pointerup', up);
     frame.addEventListener('pointercancel', cancel);
-    const on = () => { setArmed(true); setPlaying(true); };
-    const off = () => { setPlaying(false); setAt(0); };
+    const on = () => {
+      setArmed(true);
+      setPlaying(true);
+    };
+    const off = () => {
+      setPlaying(false);
+      setAt(0);
+    };
     const hover = !touch && !still;
     if (hover) {
       card.addEventListener('pointerenter', on);
@@ -145,41 +160,50 @@ export function CardGallery({ images, alt = '', host = 'li', className = "" }) {
       setAt((i) => (i + 1) % count);
       timer = window.setInterval(() => setAt((i) => (i + 1) % count), STEP);
     }, FIRST);
-    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+    };
   }, [playing, count]);
 
   return (
     <span className={`cgl-wrap ${className}`}>
-    <span ref={ref} className={`cgl${playing ? ' is-playing' : ''}${count > 1 ? ' is-swipe' : ''}`}>
-      {images.map((img, i) => (
-        // Each photo carries its own SEO text as schema.org ImageObject microdata.
-        <span key={img.src} className="cgl-item" itemScope itemType="https://schema.org/ImageObject">
-          {i === 0 || armed ? <img
-            src={img.small || img.src}
-            srcSet={img.small ? `${img.small} 400w, ${img.src} 800w` : undefined}
-            sizes={img.small ? '(min-width: 64rem) 360px, (min-width: 40rem) 45vw, 50vw' : undefined}
-            alt={img.alt || (i === 0 ? alt : '')}
-            aria-hidden={i === 0 ? undefined : 'true'}
-            className={i === at ? 'is-on' : ''}
-            itemProp="contentUrl"
-            width="800"
-            height="800"
-            loading="lazy"
-            decoding="async"
-          /> : <link itemProp="contentUrl" href={img.src} />}
-          {img.title ? <meta itemProp="name" content={img.title} /> : null}
-          {img.caption ? <meta itemProp="caption" content={img.caption} /> : null}
-          {img.description ? <meta itemProp="description" content={img.description} /> : null}
-          {img.keyword ? <meta itemProp="keywords" content={[img.keyword, img.keywords].filter(Boolean).join('; ')} /> : null}
-          <meta itemProp="creditText" content="TopTechSolutions" />
-        </span>
-      ))}
-    </span>
-    {count > 1 ? (
-      <span className="cgl-dots" aria-hidden="true">
-        {images.map((img, i) => <i key={img.src} className={i === at ? 'is-on' : ''} />)}
+      <span ref={ref} className={`cgl${playing ? ' is-playing' : ''}${count > 1 ? ' is-swipe' : ''}`}>
+        {images.map((img, i) => (
+          // Each photo carries its own SEO text as schema.org ImageObject microdata.
+          <span key={img.src} className="cgl-item" itemScope itemType="https://schema.org/ImageObject">
+            {i === 0 || armed ? (
+              <img
+                src={img.small || img.src}
+                srcSet={img.small ? `${img.small} 400w, ${img.src} 800w` : undefined}
+                sizes={img.small ? '(min-width: 64rem) 360px, (min-width: 40rem) 45vw, 50vw' : undefined}
+                alt={img.alt || (i === 0 ? alt : '')}
+                aria-hidden={i === 0 ? undefined : 'true'}
+                className={i === at ? 'is-on' : ''}
+                itemProp="contentUrl"
+                width="800"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <link itemProp="contentUrl" href={img.src} />
+            )}
+            {img.title ? <meta itemProp="name" content={img.title} /> : null}
+            {img.caption ? <meta itemProp="caption" content={img.caption} /> : null}
+            {img.description ? <meta itemProp="description" content={img.description} /> : null}
+            {img.keyword ? <meta itemProp="keywords" content={[img.keyword, img.keywords].filter(Boolean).join('; ')} /> : null}
+            <meta itemProp="creditText" content="TopTechSolutions" />
+          </span>
+        ))}
       </span>
-    ) : null}
+      {count > 1 ? (
+        <span className="cgl-dots" aria-hidden="true">
+          {images.map((img, i) => (
+            <i key={img.src} className={i === at ? 'is-on' : ''} />
+          ))}
+        </span>
+      ) : null}
     </span>
   );
 }

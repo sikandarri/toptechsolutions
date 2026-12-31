@@ -40,9 +40,27 @@ const tone = {
 const heading3 = [text('eyebrow', 'Eyebrow (small label)', 60), text('heading', 'Heading', 120), area('intro', 'Intro text', 400)];
 
 export const SECTION_TYPES = {
-  solution_grid: {label:'Solution cards',description:'Colored cards for published solutions and services. Manage canonical service records under Services.',fields:[...heading3,tone]},
-  architecture_diagram: {label:'Architecture illustration',description:'Full-stack architecture illustration; technologies are maintained in Tools.',fields:[...heading3,{key:'items',label:'Architecture stages',type:'list',itemLabel:'Stage',max:10,fields:[icon(),text('title','Title',80),area('text','Description',240),text('technology','Technology',160)]}]},
-  process_roadmap: {label:'Development roadmap',description:'Editable process steps and ordering.',fields:[...heading3,iconItems('steps','Process steps','Step',10)]},
+  solution_grid: {
+    label: 'Solution cards',
+    description: 'Colored cards for published solutions and services. Manage canonical service records under Services.',
+    fields: [...heading3, tone],
+  },
+  architecture_diagram: {
+    label: 'Architecture illustration',
+    description: 'Full-stack architecture illustration; technologies are maintained in Tools.',
+    fields: [
+      ...heading3,
+      {
+        key: 'items',
+        label: 'Architecture stages',
+        type: 'list',
+        itemLabel: 'Stage',
+        max: 10,
+        fields: [icon(), text('title', 'Title', 80), area('text', 'Description', 240), text('technology', 'Technology', 160)],
+      },
+    ],
+  },
+  process_roadmap: { label: 'Development roadmap', description: 'Editable process steps and ordering.', fields: [...heading3, iconItems('steps', 'Process steps', 'Step', 10)] },
   hero: {
     label: 'Hero',
     description: 'Headline, intro paragraph, calls to action, image and the before/after demo.',
@@ -151,8 +169,27 @@ export const SECTION_TYPES = {
       text('eyebrow', 'Eyebrow (small label)', 60),
       text('heading', 'Heading', 120),
       area('body', 'Body text', 900),
-      { key: 'points', label: 'Bullet points', type: 'list', itemLabel: 'Point', max: 8, fields: [text('label', 'Small label above the title (optional)', 40), text('title', 'Card title (optional)', 70), text('text', 'Text', 260), area('checks', 'Checklist (optional, one item per line; shown instead of the text)', 300)] },
-      { key: 'highlights', label: 'Highlights beside the photo', type: 'list', itemLabel: 'Highlight', max: 4, fields: [text('title', 'Title', 60), text('text', 'Short text', 140)] },
+      {
+        key: 'points',
+        label: 'Bullet points',
+        type: 'list',
+        itemLabel: 'Point',
+        max: 8,
+        fields: [
+          text('label', 'Small label above the title (optional)', 40),
+          text('title', 'Card title (optional)', 70),
+          text('text', 'Text', 260),
+          area('checks', 'Checklist (optional, one item per line; shown instead of the text)', 300),
+        ],
+      },
+      {
+        key: 'highlights',
+        label: 'Highlights beside the photo',
+        type: 'list',
+        itemLabel: 'Highlight',
+        max: 4,
+        fields: [text('title', 'Title', 60), text('text', 'Short text', 140)],
+      },
       cta('cta', 'Button'),
       image('image', 'Image', 'A portrait (shown round) or a wide team / office image (shown beside the text). Leave empty to show the initials placeholder.'),
       {
@@ -251,7 +288,8 @@ export const SECTION_TYPES = {
   },
   mission: {
     label: 'Mission statement',
-    description: 'Mission statement, the team’s education and experience (from Team), and the Fiverr / Upwork Top Rated badges. Supporting points show only when no team member has credentials.',
+    description:
+      'Mission statement, the team’s education and experience (from Team), and the Fiverr / Upwork Top Rated badges. Supporting points show only when no team member has credentials.',
     fields: [
       text('eyebrow', 'Eyebrow (small label)', 60),
       text('heading', 'Heading', 120),
@@ -324,7 +362,7 @@ export const SECTION_TYPES = {
   page_header: {
     label: 'Page header',
     description: 'Title and optional image for supporting pages. Renders the page H1.',
-    fields: [...heading3,area('note','Highlighted message (optional)',400),image('image','Header image (optional)','Leave empty to use the themed illustration.')],
+    fields: [...heading3, area('note', 'Highlighted message (optional)', 400), image('image', 'Header image (optional)', 'Leave empty to use the themed illustration.')],
   },
   rich_text: {
     label: 'Rich text',

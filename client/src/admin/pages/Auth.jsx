@@ -12,7 +12,7 @@ function AuthFrame({ title, children }) {
     <div className="grid min-h-svh place-items-center bg-[#f1f5fa] p-4">
       <main className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
         <p className="mb-5 flex items-center gap-2 font-[family-name:var(--font-heading)] text-lg font-extrabold">
-          <img src="/tts-brand.svg" alt="" width="65" height="35"/>
+          <img src="/tts-brand.svg" alt="" width="65" height="35" />
           TopTechSolutions Admin
         </p>
         <h1 className="mb-4 text-2xl font-extrabold">{title}</h1>

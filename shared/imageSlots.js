@@ -23,14 +23,27 @@ function loose(text) {
 // Strip the extension, a leading "12-" / "12_" / "12. " number, and copy suffixes such as
 // " (1)", " copy", "-final" that downloads and editors tend to add.
 export function fileBaseName(fileName) {
-  let base = String(fileName ?? '').split(/[\\/]/).pop();
+  let base = String(fileName ?? '')
+    .split(/[\\/]/)
+    .pop();
   base = base.replace(/\.[a-z0-9]{2,5}$/i, '');
   base = base.replace(/^\s*\d{1,3}\s*[-_.)\s]\s*/, '');
   base = base.replace(/(\s*\(\d+\)|[\s_-]+(copy|final|v\d+))+\s*$/i, '');
   return base.trim();
 }
 
-export const GROUP_PREFIX = { Services: 'services', Industries: 'industries', 'Custom solutions': 'custom-solutions', Challenges: 'challenges', Packages: 'packages', 'Free offers': 'free-offers', 'Homepage tiles': 'homepage-tiles', About: 'about', Process: 'process', Articles: 'articles' };
+export const GROUP_PREFIX = {
+  Services: 'services',
+  Industries: 'industries',
+  'Custom solutions': 'custom-solutions',
+  Challenges: 'challenges',
+  Packages: 'packages',
+  'Free offers': 'free-offers',
+  'Homepage tiles': 'homepage-tiles',
+  About: 'about',
+  Process: 'process',
+  Articles: 'articles',
+};
 
 const looseIndex = new Map();
 for (const slot of IMAGE_SLOT_CATALOG) {

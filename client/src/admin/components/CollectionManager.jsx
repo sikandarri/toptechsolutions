@@ -22,7 +22,20 @@ export function StatusBadge({ status }) {
 }
 
 // Generic list + add/edit/delete/reorder screen for the simple ordered collections.
-export function CollectionManager({ title, endpoint, itemName, fields, columns, reorderable = true, prepare, groupBy, groupLabels, permission = 'content:write', emptyText, editorExtra }) {
+export function CollectionManager({
+  title,
+  endpoint,
+  itemName,
+  fields,
+  columns,
+  reorderable = true,
+  prepare,
+  groupBy,
+  groupLabels,
+  permission = 'content:write',
+  emptyText,
+  editorExtra,
+}) {
   const auth = useAuth();
   const feedback = useFeedback();
   const canWrite = auth.can(permission);
@@ -36,7 +49,7 @@ export function CollectionManager({ title, endpoint, itemName, fields, columns, 
   const [formError, setFormError] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const resolvedFields = typeof fields === 'function' ? fields(data || [],editing?.id) : fields;
+  const resolvedFields = typeof fields === 'function' ? fields(data || [], editing?.id) : fields;
   const blank = () => Object.fromEntries(resolvedFields.map((f) => [f.key, defaultFor(f)]));
   const open = (item) => {
     setGenerated(false);
@@ -46,7 +59,16 @@ export function CollectionManager({ title, endpoint, itemName, fields, columns, 
 
   async function save(e) {
     e.preventDefault();
-    if (generated && editing.value.status === 'published' && !await feedback.confirm({title:"Publish reviewed content?",message:"Saving a published service updates the live site immediately. Confirm you have reviewed every generated field and image description.",confirmLabel:"Publish reviewed changes"})) return;
+    if (
+      generated &&
+      editing.value.status === 'published' &&
+      !(await feedback.confirm({
+        title: 'Publish reviewed content?',
+        message: 'Saving a published service updates the live site immediately. Confirm you have reviewed every generated field and image description.',
+        confirmLabel: 'Publish reviewed changes',
+      }))
+    )
+      return;
     setBusy(true);
     setFormError(null);
     try {
@@ -165,7 +187,15 @@ export function CollectionManager({ title, endpoint, itemName, fields, columns, 
                 Please check the highlighted fields.
               </p>
             ) : null}
-            {editorExtra?.({value:editing.value,items:data||[],id:editing.id,onApply:(value)=>{setGenerated(true);setEditing(e=>({...e,value}));}})}
+            {editorExtra?.({
+              value: editing.value,
+              items: data || [],
+              id: editing.id,
+              onApply: (value) => {
+                setGenerated(true);
+                setEditing((e) => ({ ...e, value }));
+              },
+            })}
             <FieldEditor fields={resolvedFields} value={editing.value} errors={formError?.fields} onChange={(value) => setEditing((e) => ({ ...e, value }))} />
             <div className="mt-5 flex justify-end gap-2">
               <Button onClick={() => setEditing(null)}>Cancel</Button>

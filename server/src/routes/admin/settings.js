@@ -39,7 +39,7 @@ export function settingsRouter() {
         .map(([, v]) => v),
     );
     const before = (await getAllSettings())[key];
-    await saveSetting(key, key === 'seo' ? {...before,...value} : value, req.user.id);
+    await saveSetting(key, key === 'seo' ? { ...before, ...value } : value, req.user.id);
     await audit(req, 'settings.update', 'settings', key, safeDiff(before, value));
     cache.invalidate();
     ok(res, { key, value: (await getAllSettings())[key] });

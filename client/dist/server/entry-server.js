@@ -198,7 +198,11 @@ function publicDestination(url2, redirects = {}, baseUrl) {
 }
 function serviceBreadcrumbs(service, site) {
   const parent = (site?.services || []).find((s) => s.id === service.parentServiceId && s.id !== service.id);
-  return [{ name: "Services", path: "/solutions" }, ...parent ? [{ name: parent.title, path: servicePath(parent.slug) }] : [], { name: service.title, path: servicePath(service.slug) }];
+  return [
+    { name: "Services", path: "/solutions" },
+    ...parent ? [{ name: parent.title, path: servicePath(parent.slug) }] : [],
+    { name: service.title, path: servicePath(service.slug) }
+  ];
 }
 const ARCHITECTURE_STAGES = [
   ["Frontend", "User interface", "monitor-code", "React · Next.js · TypeScript · Tailwind CSS"],
@@ -217,14 +221,86 @@ const PROCESS_STEPS = [
   ["Maintenance & Support", "Agree ongoing maintenance and improvement needs.", "headset"]
 ].map(([title, text2, icon2]) => ({ title, text: text2, icon: icon2 }));
 const SOLUTIONS = [
-  { slug: "custom-software", title: "Custom Software Development", summary: "ERP, CRM and management systems built around your operations.", icon: "layers", art: "software", tone: 0, matches: ["custom-software-development"], items: ["ERP and CRM workflows", "Inventory and stock control", "Business administration portals", "API integration and reporting"] },
-  { slug: "web-applications", title: "Website & Web Applications", summary: "Responsive websites and web apps that connect customers with your business.", icon: "monitor-code", art: "web", tone: 1, matches: ["web-application-development"], items: ["Corporate websites", "Customer portals", "Responsive web applications", "Content management"] },
-  { slug: "mobile-apps", title: "Mobile Application Development", summary: "Connected mobile experiences for Android and iOS.", icon: "smartphone", art: "mobile", tone: 2, matches: ["mobile-app-development"], items: ["Mobile interfaces", "User authentication", "API integration", "Device testing"] },
-  { slug: "ai-automation", title: "AI & Business Automation", summary: "Connect workflows and reduce repetitive work with useful AI integrations.", icon: "sparkles", art: "ai", tone: 3, matches: ["ai-automation"], items: ["Workflow automation", "AI assistant planning", "Data processing", "Human review and controls"] },
-  { slug: "ecommerce", title: "E-commerce Solutions", summary: "Create an online store with an intuitive purchasing journey.", icon: "shopping-cart", art: "store", tone: 4, matches: ["ecommerce-development"], items: ["Product catalog", "Cart and checkout", "Order management", "Payment integration planning"] },
-  { slug: "seo-performance", title: "SEO & Website Performance", summary: "Improve discoverability and identify technical performance opportunities.", icon: "search", art: "seo", tone: 5, matches: ["seo-services"], items: ["Technical SEO", "Page speed and mobile usability", "Search Console guidance", "Prioritized website audit"] },
-  { slug: "cloud-devops", title: "Cloud & DevOps", summary: "Plan reliable application deployment, hosting and maintenance.", icon: "globe", art: "cloud", tone: 6, matches: ["cloud-devops"], items: ["Deployment pipelines", "Cloud infrastructure", "Monitoring", "Backups and recovery"] },
-  { slug: "digital-marketing", title: "Digital Marketing", summary: "Plan campaigns and measure how visitors engage with your business.", icon: "target", art: "marketing", tone: 7, matches: ["digital-marketing"], items: ["Campaign planning", "Landing pages", "Social media advertising", "Analytics and conversion measurement"] }
+  {
+    slug: "custom-software",
+    title: "Custom Software Development",
+    summary: "ERP, CRM and management systems built around your operations.",
+    icon: "layers",
+    art: "software",
+    tone: 0,
+    matches: ["custom-software-development"],
+    items: ["ERP and CRM workflows", "Inventory and stock control", "Business administration portals", "API integration and reporting"]
+  },
+  {
+    slug: "web-applications",
+    title: "Website & Web Applications",
+    summary: "Responsive websites and web apps that connect customers with your business.",
+    icon: "monitor-code",
+    art: "web",
+    tone: 1,
+    matches: ["web-application-development"],
+    items: ["Corporate websites", "Customer portals", "Responsive web applications", "Content management"]
+  },
+  {
+    slug: "mobile-apps",
+    title: "Mobile Application Development",
+    summary: "Connected mobile experiences for Android and iOS.",
+    icon: "smartphone",
+    art: "mobile",
+    tone: 2,
+    matches: ["mobile-app-development"],
+    items: ["Mobile interfaces", "User authentication", "API integration", "Device testing"]
+  },
+  {
+    slug: "ai-automation",
+    title: "AI & Business Automation",
+    summary: "Connect workflows and reduce repetitive work with useful AI integrations.",
+    icon: "sparkles",
+    art: "ai",
+    tone: 3,
+    matches: ["ai-automation"],
+    items: ["Workflow automation", "AI assistant planning", "Data processing", "Human review and controls"]
+  },
+  {
+    slug: "ecommerce",
+    title: "E-commerce Solutions",
+    summary: "Create an online store with an intuitive purchasing journey.",
+    icon: "shopping-cart",
+    art: "store",
+    tone: 4,
+    matches: ["ecommerce-development"],
+    items: ["Product catalog", "Cart and checkout", "Order management", "Payment integration planning"]
+  },
+  {
+    slug: "seo-performance",
+    title: "SEO & Website Performance",
+    summary: "Improve discoverability and identify technical performance opportunities.",
+    icon: "search",
+    art: "seo",
+    tone: 5,
+    matches: ["seo-services"],
+    items: ["Technical SEO", "Page speed and mobile usability", "Search Console guidance", "Prioritized website audit"]
+  },
+  {
+    slug: "cloud-devops",
+    title: "Cloud & DevOps",
+    summary: "Plan reliable application deployment, hosting and maintenance.",
+    icon: "globe",
+    art: "cloud",
+    tone: 6,
+    matches: ["cloud-devops"],
+    items: ["Deployment pipelines", "Cloud infrastructure", "Monitoring", "Backups and recovery"]
+  },
+  {
+    slug: "digital-marketing",
+    title: "Digital Marketing",
+    summary: "Plan campaigns and measure how visitors engage with your business.",
+    icon: "target",
+    art: "marketing",
+    tone: 7,
+    matches: ["digital-marketing"],
+    items: ["Campaign planning", "Landing pages", "Social media advertising", "Analytics and conversion measurement"]
+  }
 ];
 const findSolution = (slug) => SOLUTIONS.find((s) => s.slug === slug);
 function normalizePath(pathname) {
@@ -260,7 +336,19 @@ function apiPathForRoute(route) {
 function pagePath(slug) {
   return slug === "home" ? "/" : slug.startsWith("solution-") && findSolution(slug.slice(9)) ? `/solutions/${slug.slice(9)}` : `/${slug}`;
 }
-const HOME_ANCHORS = { quote: "/contact", services: "/solutions", portfolio: "/portfolio", about: "/about", process: "/process", tools: "/technology", packages: "/packages", industries: "/industries", blog: "/blog", audit: "/free-website-audit", consultation: "/free-consultation" };
+const HOME_ANCHORS = {
+  quote: "/contact",
+  services: "/solutions",
+  portfolio: "/portfolio",
+  about: "/about",
+  process: "/process",
+  tools: "/technology",
+  packages: "/packages",
+  industries: "/industries",
+  blog: "/blog",
+  audit: "/free-website-audit",
+  consultation: "/free-consultation"
+};
 function legacyHomeDestination(url2) {
   const match = /^\/#([a-z-]+)$/.exec(String(url2 || ""));
   return match && Object.hasOwn(HOME_ANCHORS, match[1]) ? HOME_ANCHORS[match[1]] : url2;
@@ -271,7 +359,8 @@ function validPriceRange(min, max) {
   return typeof min === "number" && typeof max === "number" && Number.isFinite(min) && Number.isFinite(max) && min > 0 && max >= min && max <= 999999999999e-2;
 }
 function priceLabel(service) {
-  if (!service.showPrice || !validPriceRange(service.priceMin, service.priceMax) || !currencies.includes(service.currency) || !priceUnits.includes(service.priceUnit)) return "Custom quote";
+  if (!service.showPrice || !validPriceRange(service.priceMin, service.priceMax) || !currencies.includes(service.currency) || !priceUnits.includes(service.priceUnit))
+    return "Custom quote";
   const format = (n) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n);
   return `${service.currency} ${format(service.priceMin)}–${format(service.priceMax)} / ${service.priceUnit}`;
 }
@@ -285,13 +374,43 @@ function readFaqItems(raw) {
 }
 const artFor = (value = "", fallback = "web") => {
   const text2 = String(value).toLowerCase();
-  const rules = [[/slow|speed|performance|audit|rocket/, "audit"], [/facebook|instagram|reels|social|marketing|target|megaphone/, "marketing"], [/ecommerce|e-commerce|retail|shopping|store/, "store"], [/mobile|smartphone/, "mobile"], [/ai automation|\bai\b|sparkles|workflow|wrench|inefficient/, "ai"], [/cloud|devops|hosting|globe/, "cloud"], [/seo|ranking|search|google|file-text/, "seo"], [/software|saas|mvp|inventory|erp|crm|layers|database/, "software"], [/consult|team|user|contact|calendar|messages|support/, "consult"]];
+  const rules = [
+    [/slow|speed|performance|audit|rocket/, "audit"],
+    [/facebook|instagram|reels|social|marketing|target|megaphone/, "marketing"],
+    [/ecommerce|e-commerce|retail|shopping|store/, "store"],
+    [/mobile|smartphone/, "mobile"],
+    [/ai automation|\bai\b|sparkles|workflow|wrench|inefficient/, "ai"],
+    [/cloud|devops|hosting|globe/, "cloud"],
+    [/seo|ranking|search|google|file-text/, "seo"],
+    [/software|saas|mvp|inventory|erp|crm|layers|database/, "software"],
+    [/consult|team|user|contact|calendar|messages|support/, "consult"]
+  ];
   return rules.find(([rule]) => rule.test(text2))?.[1] || fallback;
 };
-const artDescriptions = { software: "Illustrative business software dashboard with navigation and charts", web: "Illustrative desktop and mobile website layouts", mobile: "Illustrative mobile application screens", ai: "Illustrative automation workflow with connected steps", store: "Illustrative online store with product listings", seo: "Illustrative search performance dashboard", cloud: "Illustrative server and cloud infrastructure", marketing: "Illustrative campaign analytics dashboard", audit: "Illustrative website audit report with a score gauge", consult: "Illustrative consultation and project planning workspace" };
+const artDescriptions = {
+  software: "Illustrative business software dashboard with navigation and charts",
+  web: "Illustrative desktop and mobile website layouts",
+  mobile: "Illustrative mobile application screens",
+  ai: "Illustrative automation workflow with connected steps",
+  store: "Illustrative online store with product listings",
+  seo: "Illustrative search performance dashboard",
+  cloud: "Illustrative server and cloud infrastructure",
+  marketing: "Illustrative campaign analytics dashboard",
+  audit: "Illustrative website audit report with a score gauge",
+  consult: "Illustrative consultation and project planning workspace"
+};
 function solutionCardVisible(service) {
   if (service.showInSolutions !== void 0 && service.showInSolutions !== null) return Boolean(service.showInSolutions);
-  return ["custom-software-development", "web-application-development", "mobile-app-development", "ai-automation", "ecommerce-development", "seo-services", "cloud-devops", "digital-marketing"].includes(service.slug);
+  return [
+    "custom-software-development",
+    "web-application-development",
+    "mobile-app-development",
+    "ai-automation",
+    "ecommerce-development",
+    "seo-services",
+    "cloud-devops",
+    "digital-marketing"
+  ].includes(service.slug);
 }
 function visibleServiceFaqs(service) {
   return readFaqItems(service.faqItems).filter((f) => f.status === "published");
@@ -301,7 +420,25 @@ function pageBreadcrumbs(page, site) {
   const slug = page.slug;
   if (slug === "home") return [];
   const article = (site?.articles || []).some((a2) => a2.slug === slug) || page.category || page.sections?.some((s) => s.id === "article" || s.id === "cover" && s.type === "image_text");
-  const hubs = ["solutions", "services", "custom-solutions", "industries", "portfolio", "packages", "blog", "guides", "about", "technology", "process", "challenges", "free-website-audit", "free-consultation", "contact", "privacy", "terms"];
+  const hubs = [
+    "solutions",
+    "services",
+    "custom-solutions",
+    "industries",
+    "portfolio",
+    "packages",
+    "blog",
+    "guides",
+    "about",
+    "technology",
+    "process",
+    "challenges",
+    "free-website-audit",
+    "free-consultation",
+    "contact",
+    "privacy",
+    "terms"
+  ];
   const parent = !hubs.includes(slug) ? article ? { name: "Guides & Blog", path: "/blog" } : /website-design|website-development|software-development/.test(slug) ? { name: "Industries", path: "/industries" } : null : null;
   return [...parent && (!site?.publicPaths || site.publicPaths.includes(parent.path)) ? [parent] : [], { name: page.title, path: `/${slug}` }];
 }
@@ -447,11 +584,24 @@ function buildHead({ site, route, path }) {
     if (seo.internationalCoverage === true) serviceSchema.areaServed = organization.areaServed;
     if (priceLabel(s) !== "Custom quote") {
       const unit2 = { hour: "HUR", month: "MON", project: null }[s.priceUnit];
-      serviceSchema.offers = { "@type": "AggregateOffer", lowPrice: s.priceMin, highPrice: s.priceMax, priceCurrency: s.currency, url: serviceSchema.url, description: priceLabel(s), ...unit2 ? { priceSpecification: { "@type": "UnitPriceSpecification", minPrice: s.priceMin, maxPrice: s.priceMax, priceCurrency: s.currency, unitCode: unit2 } } : {} };
+      serviceSchema.offers = {
+        "@type": "AggregateOffer",
+        lowPrice: s.priceMin,
+        highPrice: s.priceMax,
+        priceCurrency: s.currency,
+        url: serviceSchema.url,
+        description: priceLabel(s),
+        ...unit2 ? { priceSpecification: { "@type": "UnitPriceSpecification", minPrice: s.priceMin, maxPrice: s.priceMax, priceCurrency: s.currency, unitCode: unit2 } } : {}
+      };
     }
     jsonLd.push(serviceSchema);
     const faqs = visibleServiceFaqs(s);
-    if (faqs.length) jsonLd.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })) });
+    if (faqs.length)
+      jsonLd.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } }))
+      });
   } else {
     title = withTemplate("Page not found");
     description = "The page you are looking for could not be found.";
@@ -603,7 +753,19 @@ const tone = {
 };
 const heading3 = [text("eyebrow", "Eyebrow (small label)", 60), text("heading", "Heading", 120), area("intro", "Intro text", 400)];
 ({
-  architecture_diagram: { fields: [...heading3, { key: "items", label: "Architecture stages", type: "list", itemLabel: "Stage", max: 10, fields: [icon(), text("title", "Title", 80), area("text", "Description", 240), text("technology", "Technology", 160)] }] },
+  architecture_diagram: {
+    fields: [
+      ...heading3,
+      {
+        key: "items",
+        label: "Architecture stages",
+        type: "list",
+        itemLabel: "Stage",
+        max: 10,
+        fields: [icon(), text("title", "Title", 80), area("text", "Description", 240), text("technology", "Technology", 160)]
+      }
+    ]
+  },
   process_roadmap: { fields: [...heading3, iconItems("steps", "Process steps", "Step", 10)] },
   hero: {
     fields: [
@@ -689,8 +851,27 @@ const heading3 = [text("eyebrow", "Eyebrow (small label)", 60), text("heading", 
       text("eyebrow", "Eyebrow (small label)", 60),
       text("heading", "Heading", 120),
       area("body", "Body text", 900),
-      { key: "points", label: "Bullet points", type: "list", itemLabel: "Point", max: 8, fields: [text("label", "Small label above the title (optional)", 40), text("title", "Card title (optional)", 70), text("text", "Text", 260), area("checks", "Checklist (optional, one item per line; shown instead of the text)", 300)] },
-      { key: "highlights", label: "Highlights beside the photo", type: "list", itemLabel: "Highlight", max: 4, fields: [text("title", "Title", 60), text("text", "Short text", 140)] },
+      {
+        key: "points",
+        label: "Bullet points",
+        type: "list",
+        itemLabel: "Point",
+        max: 8,
+        fields: [
+          text("label", "Small label above the title (optional)", 40),
+          text("title", "Card title (optional)", 70),
+          text("text", "Text", 260),
+          area("checks", "Checklist (optional, one item per line; shown instead of the text)", 300)
+        ]
+      },
+      {
+        key: "highlights",
+        label: "Highlights beside the photo",
+        type: "list",
+        itemLabel: "Highlight",
+        max: 4,
+        fields: [text("title", "Title", 60), text("text", "Short text", 140)]
+      },
       cta("cta", "Button"),
       image("image", "Image", "A portrait (shown round) or a wide team / office image (shown beside the text). Leave empty to show the initials placeholder."),
       {
@@ -865,7 +1046,10 @@ function SmartLink({ to, newTab = false, children, ...rest }) {
       }
       return child;
     });
-    if (!arrowFound) children.push(/* @__PURE__ */ jsx("span", { className: "tts-fluent-arrow", "aria-hidden": "true", children: /* @__PURE__ */ jsx(ArrowRight, { size: 17 }) }, "fluent-arrow"));
+    if (!arrowFound)
+      children.push(
+        /* @__PURE__ */ jsx("span", { className: "tts-fluent-arrow", "aria-hidden": "true", children: /* @__PURE__ */ jsx(ArrowRight, { size: 17 }) }, "fluent-arrow")
+      );
   }
   const url2 = publicDestination(legacyHomeDestination(String(to || "")), site?.publicRedirects, site?.seo?.baseUrl);
   if (to && !url2) return null;
@@ -918,7 +1102,17 @@ function BrandMark({ brand, light = false, footer = false }) {
     return /* @__PURE__ */ jsx("span", { className: "brand-logo tts-navbar-lockup flex items-center", style: { "--logo-h": `${desktop}px`, "--logo-h-sm": `${mobile}px` }, children: /* @__PURE__ */ jsx("img", { src: "/tts-navbar-logo.webp", alt: `${brand.name} — ${brand.tagline}`, width: "760", height: "133", className: "brand-img tts-navbar-logo object-contain" }) });
   }
   return /* @__PURE__ */ jsxs("span", { className: "brand-logo flex items-center gap-3", style: { "--logo-h": `${desktop}px`, "--logo-h-sm": `${mobile}px` }, children: [
-    /* @__PURE__ */ jsx("img", { src: useNavbarArtwork ? "/tts-navbar-mark.webp" : selectedLogo?.url || "/tts-brand.svg", ...logoSrcSet(useNavbarArtwork ? null : selectedLogo, Math.max(desktop, mobile)), alt: showName ? "" : brand.name, width: "100", height: "48", className: "brand-img tts-brand-img w-auto flex-none object-contain" }),
+    /* @__PURE__ */ jsx(
+      "img",
+      {
+        src: useNavbarArtwork ? "/tts-navbar-mark.webp" : selectedLogo?.url || "/tts-brand.svg",
+        ...logoSrcSet(useNavbarArtwork ? null : selectedLogo, Math.max(desktop, mobile)),
+        alt: showName ? "" : brand.name,
+        width: "100",
+        height: "48",
+        className: "brand-img tts-brand-img w-auto flex-none object-contain"
+      }
+    ),
     showName ? /* @__PURE__ */ jsxs("span", { className: "leading-none", children: [
       /* @__PURE__ */ jsx("span", { className: "block font-[family-name:var(--font-heading)] text-[1.3rem] font-extrabold tracking-[-0.03em]", children: /* @__PURE__ */ jsx(Wordmark$1, { name: brand.name, light }) }),
       showTagline ? /* @__PURE__ */ jsx(
@@ -962,9 +1156,34 @@ function Header() {
   const desktopNavRef = useRef(null);
   const [desktopMenu, setDesktopMenu] = useState(null);
   const HIDDEN_IN_HEADER = /* @__PURE__ */ new Set(["company", "services", "expertise"]);
-  const links = distinctHeaderLabels((site.navigation.header || []).filter((item) => isPublicLink(site, item.url) && !HIDDEN_IN_HEADER.has(String(item.label || "").trim().toLowerCase())));
+  const links = distinctHeaderLabels(
+    (site.navigation.header || []).filter(
+      (item) => isPublicLink(site, item.url) && !HIDDEN_IN_HEADER.has(
+        String(item.label || "").trim().toLowerCase()
+      )
+    )
+  );
   const { headerCtaLabel, headerCtaUrl } = site.layout;
-  const menus = { "/solutions": [...goalMenu(site.services || []), ["View all services", "/solutions"]], "/services": [["All published services", "/services"], ...(site.services || []).filter((s) => !(site.services || []).some((p) => p.id === s.parentServiceId)).flatMap((s) => [[s.title, `/services/${s.slug}`], ...(site.services || []).filter((child) => child.parentServiceId === s.id).map((child) => [`↳ ${child.title}`, `/services/${child.slug}`])]), ["Customized business systems", "/custom-solutions"]], "/about": [["About us", "/about"], ["Development process", "/process"], ["Technology stack", "/technology"]], "/blog": [["Articles", "/blog"], ["Website guides", "/guides"]] };
+  const menus = {
+    "/solutions": [...goalMenu(site.services || []), ["View all services", "/solutions"]],
+    "/services": [
+      ["All published services", "/services"],
+      ...(site.services || []).filter((s) => !(site.services || []).some((p) => p.id === s.parentServiceId)).flatMap((s) => [
+        [s.title, `/services/${s.slug}`],
+        ...(site.services || []).filter((child) => child.parentServiceId === s.id).map((child) => [`↳ ${child.title}`, `/services/${child.slug}`])
+      ]),
+      ["Customized business systems", "/custom-solutions"]
+    ],
+    "/about": [
+      ["About us", "/about"],
+      ["Development process", "/process"],
+      ["Technology stack", "/technology"]
+    ],
+    "/blog": [
+      ["Articles", "/blog"],
+      ["Website guides", "/guides"]
+    ]
+  };
   useEffect(() => {
     setOpen(false);
     setDesktopMenu(null);
@@ -1001,7 +1220,11 @@ function Header() {
   const isCurrent = (url2) => {
     if (url2.includes("#")) return false;
     const path = location.pathname;
-    const groups2 = { "/about": ["/process", "/technology"], "/solutions": ["/custom-solutions", "/challenges"], "/blog": ["/guides", ...(site.articles || []).map((a2) => `/${a2.slug}`)] };
+    const groups2 = {
+      "/about": ["/process", "/technology"],
+      "/solutions": ["/custom-solutions", "/challenges"],
+      "/blog": ["/guides", ...(site.articles || []).map((a2) => `/${a2.slug}`)]
+    };
     return url2 === "/" ? path === "/" : path === url2 || path.startsWith(`${url2}/`) || Boolean(groups2[url2]?.includes(path));
   };
   return /* @__PURE__ */ jsxs("header", { className: "site-header sticky top-0 z-50 bg-white text-navy", children: [
@@ -1181,10 +1404,13 @@ function Wordmark({ name }) {
       return void 0;
     }
     el.classList.add("is-armed");
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) el.classList.add("is-up");
-      else el.classList.remove("is-up");
-    }, { threshold: 0, rootMargin: "0px 0px 60px 0px" });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.classList.add("is-up");
+        else el.classList.remove("is-up");
+      },
+      { threshold: 0, rootMargin: "0px 0px 60px 0px" }
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -1223,7 +1449,8 @@ function Footer() {
               href ? /* @__PURE__ */ jsx("a", { href, className: "ft-contact-value", ...external ? { target: "_blank", rel: "noopener noreferrer" } : {}, children: value }) : /* @__PURE__ */ jsx("span", { className: "ft-contact-value", children: value })
             ] })
           ] }, label)) }) : /* @__PURE__ */ jsxs("p", { className: "ft-card-text", children: [
-            "Tell us about your project and we’ll reply with a tailored proposal. ",
+            "Tell us about your project and we’ll reply with a tailored proposal.",
+            " ",
             /* @__PURE__ */ jsxs(SmartLink, { to: "/contact", className: "ft-card-link", children: [
               "Contact us ",
               /* @__PURE__ */ jsx(ArrowRight, { size: 15, "aria-hidden": "true" })
@@ -1250,7 +1477,8 @@ function Footer() {
               }
             },
             children: [
-              "Back to top ",
+              "Back to top",
+              " ",
               /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: /* @__PURE__ */ jsx(ArrowUp, { size: 15 }) })
             ]
           }
@@ -1349,7 +1577,8 @@ function pageDesign(page, site) {
     const sol = SOLUTIONS.find((s) => `solution-${s.slug}` === slug);
     if (sol) profile = ["solutions", sol.art, "Digital solutions"];
   }
-  if (!profile && (article || page.category || page.sections?.some((s) => s.id === "article" || s.id === "cover" && s.type === "image_text"))) profile = ["article", "seo", article?.category || page.category || "Practical guide"];
+  if (!profile && (article || page.category || page.sections?.some((s) => s.id === "article" || s.id === "cover" && s.type === "image_text")))
+    profile = ["article", "seo", article?.category || page.category || "Practical guide"];
   if (!profile && /website-design|website-development|software-development/.test(slug)) profile = ["industry-detail", "web", "Industry solutions"];
   if (!profile && /privacy|terms|cookie/.test(slug)) profile = ["legal", null, "Legal"];
   const [kind, art, label] = profile || ["general", "web", page.title];
@@ -1357,7 +1586,19 @@ function pageDesign(page, site) {
 }
 const serviceDesign = (service) => SOLUTIONS.find((s) => s.matches.includes(service.slug)) || SOLUTIONS.find((s) => s.icon === service.icon);
 function ProductArt({ art = "web", className = "", priority = false }) {
-  return /* @__PURE__ */ jsx("img", { className, src: `/tts/${art}.svg`, width: "360", height: "215", alt: artDescriptions[art] || "", loading: priority ? "eager" : "lazy", fetchPriority: priority ? "high" : void 0, decoding: "async" });
+  return /* @__PURE__ */ jsx(
+    "img",
+    {
+      className,
+      src: `/tts/${art}.svg`,
+      width: "360",
+      height: "215",
+      alt: artDescriptions[art] || "",
+      loading: priority ? "eager" : "lazy",
+      fetchPriority: priority ? "high" : void 0,
+      decoding: "async"
+    }
+  );
 }
 function HeroActions({ kind }) {
   if (["legal", "article", "audit", "consultation", "contact"].includes(kind)) return null;
@@ -2105,17 +2346,18 @@ function CompanyCards({ points }) {
     const Mock = MOCKS$1[i % MOCKS$1.length];
     const checks = String(point.checks || "").split("\n").map((c2) => c2.trim()).filter(Boolean);
     const photos = sectionGallery(point.title);
-    if (photos) return /* @__PURE__ */ jsx("li", { className: "tgc-li", style: { "--card": i }, children: /* @__PURE__ */ jsxs("div", { className: "tgc tgc-static", children: [
-      /* @__PURE__ */ jsx("span", { className: "tgc-media", children: /* @__PURE__ */ jsx(CardGallery, { images: photos, alt: point.title, host: ".tgc" }) }),
-      /* @__PURE__ */ jsxs("span", { className: "tgc-body", children: [
-        point.label && /* @__PURE__ */ jsx("span", { className: "tgc-kicker", children: point.label }),
-        /* @__PURE__ */ jsx("h3", { className: "tgc-title", children: point.title }),
-        checks.length ? /* @__PURE__ */ jsx("ul", { className: "tgc-checks", children: checks.map((c2) => /* @__PURE__ */ jsxs("li", { children: [
-          /* @__PURE__ */ jsx(Check, { size: 15, "aria-hidden": "true" }),
-          /* @__PURE__ */ jsx("span", { children: c2 })
-        ] }, c2)) }) : point.text && /* @__PURE__ */ jsx("span", { className: "tgc-sum", children: point.text })
-      ] })
-    ] }) }, i);
+    if (photos)
+      return /* @__PURE__ */ jsx("li", { className: "tgc-li", style: { "--card": i }, children: /* @__PURE__ */ jsxs("div", { className: "tgc tgc-static", children: [
+        /* @__PURE__ */ jsx("span", { className: "tgc-media", children: /* @__PURE__ */ jsx(CardGallery, { images: photos, alt: point.title, host: ".tgc" }) }),
+        /* @__PURE__ */ jsxs("span", { className: "tgc-body", children: [
+          point.label && /* @__PURE__ */ jsx("span", { className: "tgc-kicker", children: point.label }),
+          /* @__PURE__ */ jsx("h3", { className: "tgc-title", children: point.title }),
+          checks.length ? /* @__PURE__ */ jsx("ul", { className: "tgc-checks", children: checks.map((c2) => /* @__PURE__ */ jsxs("li", { children: [
+            /* @__PURE__ */ jsx(Check, { size: 15, "aria-hidden": "true" }),
+            /* @__PURE__ */ jsx("span", { children: c2 })
+          ] }, c2)) }) : point.text && /* @__PURE__ */ jsx("span", { className: "tgc-sum", children: point.text })
+        ] })
+      ] }) }, i);
     return /* @__PURE__ */ jsxs("li", { className: "tcc-card", style: { "--card": i }, onMouseEnter: () => replay(i), children: [
       /* @__PURE__ */ jsxs("div", { className: "tcc-card-head", children: [
         point.label && /* @__PURE__ */ jsx("div", { className: "tcc-label", children: /* @__PURE__ */ jsx("span", { children: point.label }) }),
@@ -2129,7 +2371,11 @@ function CompanyCards({ points }) {
     ] }, i);
   }) });
 }
-const ORDERS = [["#1042", "Website redesign", "Paid", "ok"], ["#1041", "Mobile app MVP", "In review", "wait"], ["#1040", "SEO audit", "Paid", "ok"]];
+const ORDERS = [
+  ["#1042", "Website redesign", "Paid", "ok"],
+  ["#1041", "Mobile app MVP", "In review", "wait"],
+  ["#1040", "SEO audit", "Paid", "ok"]
+];
 function StackHeroVisual() {
   return /* @__PURE__ */ jsxs("div", { className: "sth", "aria-hidden": "true", children: [
     /* @__PURE__ */ jsx("div", { className: "sth-grid" }),
@@ -2185,7 +2431,11 @@ function StackHeroVisual() {
     ] }),
     /* @__PURE__ */ jsx("div", { className: "sth-wire sth-wire-b", children: /* @__PURE__ */ jsx("i", {}) }),
     /* @__PURE__ */ jsxs("div", { className: "sth-data", children: [
-      [["lock", "Database", "orders · customers"], ["file-text", "File storage", "invoices · uploads"], ["cloud", "Hosting", "SSL · daily backups"]].map(([icon2, label, note], i) => /* @__PURE__ */ jsxs("span", { className: "sth-node", style: { "--i": i }, children: [
+      [
+        ["lock", "Database", "orders · customers"],
+        ["file-text", "File storage", "invoices · uploads"],
+        ["cloud", "Hosting", "SSL · daily backups"]
+      ].map(([icon2, label, note], i) => /* @__PURE__ */ jsxs("span", { className: "sth-node", style: { "--i": i }, children: [
         /* @__PURE__ */ jsx(Icon, { name: icon2, size: 16 }),
         /* @__PURE__ */ jsx("b", { children: label }),
         /* @__PURE__ */ jsx("small", { children: note })
@@ -2204,27 +2454,50 @@ const DEMO_NODES = {
   db: ["lock", "MySQL database", "patients · slots · bookings"],
   mail: ["mail", "Email service", "confirmations · reminders"]
 };
-const DEMO_COLS = [["Users", ["web", "staff"]], ["Hosting", ["host"]], ["Application", ["fe", "api", "jobs"]], ["Data & services", ["db", "mail"]]];
+const DEMO_COLS = [
+  ["Users", ["web", "staff"]],
+  ["Hosting", ["host"]],
+  ["Application", ["fe", "api", "jobs"]],
+  ["Data & services", ["db", "mail"]]
+];
 const DEMO_FLOWS = [
-  { id: "book", label: "Book a visit", icon: "calendar", path: ["web", "host", "fe", "api", "db", "mail"], steps: [
-    ["GET", "/book", "Booking page is rendered and sent"],
-    ["POST", "/api/appointments", "Chosen slot is checked and held"],
-    ["SQL", "INSERT INTO bookings", "Booking is saved"],
-    ["MAIL", "Confirmation email", "Patient gets the details"],
-    ["201", "Created", "Page shows “You’re booked”"]
-  ] },
-  { id: "staff", label: "Staff dashboard", icon: "user", path: ["staff", "host", "fe", "api", "db"], steps: [
-    ["POST", "/api/login", "Receptionist signs in"],
-    ["GET", "/api/bookings?day=today", "Only signed-in staff may ask"],
-    ["SQL", "SELECT … FROM bookings", "Today’s list is read"],
-    ["200", "OK", "Dashboard shows the day"]
-  ] },
-  { id: "remind", label: "Reminder email", icon: "mail", path: ["jobs", "db", "mail"], steps: [
-    ["CRON", "Every hour", "The reminder job wakes up"],
-    ["SQL", "Bookings in 24 h", "Finds tomorrow’s visits"],
-    ["MAIL", "Reminder sent", "One email per patient"],
-    ["SQL", "UPDATE reminded = 1", "Never sent twice"]
-  ] }
+  {
+    id: "book",
+    label: "Book a visit",
+    icon: "calendar",
+    path: ["web", "host", "fe", "api", "db", "mail"],
+    steps: [
+      ["GET", "/book", "Booking page is rendered and sent"],
+      ["POST", "/api/appointments", "Chosen slot is checked and held"],
+      ["SQL", "INSERT INTO bookings", "Booking is saved"],
+      ["MAIL", "Confirmation email", "Patient gets the details"],
+      ["201", "Created", "Page shows “You’re booked”"]
+    ]
+  },
+  {
+    id: "staff",
+    label: "Staff dashboard",
+    icon: "user",
+    path: ["staff", "host", "fe", "api", "db"],
+    steps: [
+      ["POST", "/api/login", "Receptionist signs in"],
+      ["GET", "/api/bookings?day=today", "Only signed-in staff may ask"],
+      ["SQL", "SELECT … FROM bookings", "Today’s list is read"],
+      ["200", "OK", "Dashboard shows the day"]
+    ]
+  },
+  {
+    id: "remind",
+    label: "Reminder email",
+    icon: "mail",
+    path: ["jobs", "db", "mail"],
+    steps: [
+      ["CRON", "Every hour", "The reminder job wakes up"],
+      ["SQL", "Bookings in 24 h", "Finds tomorrow’s visits"],
+      ["MAIL", "Reminder sent", "One email per patient"],
+      ["SQL", "UPDATE reminded = 1", "Never sent twice"]
+    ]
+  }
 ];
 function DemoSite({ flow }) {
   return /* @__PURE__ */ jsxs("div", { className: "dsa-browser", "aria-hidden": "true", children: [
@@ -2269,7 +2542,11 @@ function DemoSite({ flow }) {
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ jsx("div", { className: "dsa-cards", children: [["Check-up", "from $60"], ["Whitening", "from $180"], ["Emergency", "same day"]].map(([t2, p]) => /* @__PURE__ */ jsxs("span", { children: [
+      /* @__PURE__ */ jsx("div", { className: "dsa-cards", children: [
+        ["Check-up", "from $60"],
+        ["Whitening", "from $180"],
+        ["Emergency", "same day"]
+      ].map(([t2, p]) => /* @__PURE__ */ jsxs("span", { children: [
         /* @__PURE__ */ jsx("b", { children: t2 }),
         /* @__PURE__ */ jsx("small", { children: p })
       ] }, t2)) })
@@ -2315,20 +2592,28 @@ function DemoStackArchitecture() {
         ] }, what)) }, flowId)
       ] })
     ] }),
-    /* @__PURE__ */ jsx("div", { className: "dsa-map", role: "img", "aria-label": `Architecture of the demo site. Highlighted route for “${flow.label}”: ${flow.path.map((id) => DEMO_NODES[id][1]).join(", ")}.`, children: DEMO_COLS.map(([title, ids], c2) => /* @__PURE__ */ jsxs("div", { className: `dsa-col ${colOn[c2] ? "on" : ""}`, children: [
-      /* @__PURE__ */ jsx("span", { className: "dsa-col-title", children: title }),
-      ids.map((id) => {
-        const [icon2, name, note] = DEMO_NODES[id];
-        return /* @__PURE__ */ jsxs("span", { className: `dsa-node ${on.has(id) ? "on" : ""}`, children: [
-          /* @__PURE__ */ jsx("span", { className: "dsa-ic", children: /* @__PURE__ */ jsx(Icon, { name: icon2, size: 17 }) }),
-          /* @__PURE__ */ jsxs("span", { children: [
-            /* @__PURE__ */ jsx("b", { children: name }),
-            /* @__PURE__ */ jsx("small", { children: note })
-          ] })
-        ] }, id);
-      }),
-      c2 < DEMO_COLS.length - 1 && /* @__PURE__ */ jsx("span", { className: `dsa-link ${colOn[c2] && colOn[c2 + 1] ? "on" : ""}`, children: /* @__PURE__ */ jsx("i", {}) })
-    ] }, title)) })
+    /* @__PURE__ */ jsx(
+      "div",
+      {
+        className: "dsa-map",
+        role: "img",
+        "aria-label": `Architecture of the demo site. Highlighted route for “${flow.label}”: ${flow.path.map((id) => DEMO_NODES[id][1]).join(", ")}.`,
+        children: DEMO_COLS.map(([title, ids], c2) => /* @__PURE__ */ jsxs("div", { className: `dsa-col ${colOn[c2] ? "on" : ""}`, children: [
+          /* @__PURE__ */ jsx("span", { className: "dsa-col-title", children: title }),
+          ids.map((id) => {
+            const [icon2, name, note] = DEMO_NODES[id];
+            return /* @__PURE__ */ jsxs("span", { className: `dsa-node ${on.has(id) ? "on" : ""}`, children: [
+              /* @__PURE__ */ jsx("span", { className: "dsa-ic", children: /* @__PURE__ */ jsx(Icon, { name: icon2, size: 17 }) }),
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx("b", { children: name }),
+                /* @__PURE__ */ jsx("small", { children: note })
+              ] })
+            ] }, id);
+          }),
+          c2 < DEMO_COLS.length - 1 && /* @__PURE__ */ jsx("span", { className: `dsa-link ${colOn[c2] && colOn[c2 + 1] ? "on" : ""}`, children: /* @__PURE__ */ jsx("i", {}) })
+        ] }, title))
+      }
+    )
   ] });
 }
 function ArchitectureDiagram({ id, data = {} }) {
@@ -2433,8 +2718,30 @@ function MorphPhoto({ media, alt, layerKey }) {
     layer && /* @__PURE__ */ jsx("span", { className: "tsm-lift", "aria-hidden": "true", style: { "--clip": layer.clip, "--origin": layer.origin, "--shift": layer.shift, "--ls": layer.scale }, children: /* @__PURE__ */ jsx("img", { src: media.url, alt: "", width: media.width, height: media.height, loading: "lazy", decoding: "async" }) })
   ] }) }) });
 }
-const ICON_FOR_ART = { software: "custom-software-development", web: "web-application-development", mobile: "mobile-app-development", cloud: "cloud-devops", ai: "ai-automation", consult: "it-consulting-support", store: "ecommerce-development", seo: "seo-services", audit: "seo-services", marketing: "digital-marketing" };
-const GROUP_FOR_ART = { software: "Development", web: "Development", mobile: "Development", cloud: "Cloud & AI", ai: "Cloud & AI", consult: "Support", store: "E-commerce", seo: "Marketing", audit: "Marketing", marketing: "Marketing" };
+const ICON_FOR_ART = {
+  software: "custom-software-development",
+  web: "web-application-development",
+  mobile: "mobile-app-development",
+  cloud: "cloud-devops",
+  ai: "ai-automation",
+  consult: "it-consulting-support",
+  store: "ecommerce-development",
+  seo: "seo-services",
+  audit: "seo-services",
+  marketing: "digital-marketing"
+};
+const GROUP_FOR_ART = {
+  software: "Development",
+  web: "Development",
+  mobile: "Development",
+  cloud: "Cloud & AI",
+  ai: "Cloud & AI",
+  consult: "Support",
+  store: "E-commerce",
+  seo: "Marketing",
+  audit: "Marketing",
+  marketing: "Marketing"
+};
 const CONTENT = /reels|video|social-media|content/;
 function serviceGroup(service) {
   if (CONTENT.test(service.slug || "")) return "Content";
@@ -2442,7 +2749,21 @@ function serviceGroup(service) {
 }
 function ServiceIcon({ slug, topic, className = "tsm-icon" }) {
   const body = SERVICE_ICONS[slug] || SERVICE_ICONS[ICON_FOR_ART[artFor(topic || slug)]] || SERVICE_ICONS["custom-software-development"];
-  return /* @__PURE__ */ jsx("svg", { className, viewBox: "0 0 64 64", fill: "none", stroke: "currentColor", strokeWidth: "2.6", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false", dangerouslySetInnerHTML: { __html: body } });
+  return /* @__PURE__ */ jsx(
+    "svg",
+    {
+      className,
+      viewBox: "0 0 64 64",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "2.6",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": "true",
+      focusable: "false",
+      dangerouslySetInnerHTML: { __html: body }
+    }
+  );
 }
 function useTouchOpen(ref) {
   const [active, setActive] = useState(false);
@@ -2501,17 +2822,18 @@ function ServiceMorphCardPlain({ service, index = 0, tone: tone2 }) {
 const HELP_CARD_SLOT = "services-find-the-right-service";
 function ServiceHelpCard({ index = 0, tone: tone2, photo = true }) {
   const image2 = useCardImage(HELP_CARD_SLOT);
-  if (photo) return /* @__PURE__ */ jsx("li", { className: "tsm-item", children: /* @__PURE__ */ jsxs(SmartLink, { to: "/contact", className: "tgc tgc-help", children: [
-    /* @__PURE__ */ jsx("span", { className: "tgc-media", children: image2 ? /* @__PURE__ */ jsx(Picture, { media: image2, alt: "", sizes: "400px" }) : /* @__PURE__ */ jsx("span", { className: "tgc-help-art", "aria-hidden": "true", children: /* @__PURE__ */ jsx(MessageCircle, { size: 56, strokeWidth: 1.5 }) }) }),
-    /* @__PURE__ */ jsxs("span", { className: "tgc-body", children: [
-      /* @__PURE__ */ jsx("h3", { className: "tgc-title", children: "Not sure which service you need?" }),
-      /* @__PURE__ */ jsx("span", { className: "tgc-sum", children: "Tell us about the problem and we’ll suggest where to start." }),
-      /* @__PURE__ */ jsxs("span", { className: "tgc-btn", children: [
-        "Talk to us ",
-        /* @__PURE__ */ jsx(ArrowRight, { size: 16, "aria-hidden": "true" })
+  if (photo)
+    return /* @__PURE__ */ jsx("li", { className: "tsm-item", children: /* @__PURE__ */ jsxs(SmartLink, { to: "/contact", className: "tgc tgc-help", children: [
+      /* @__PURE__ */ jsx("span", { className: "tgc-media", children: image2 ? /* @__PURE__ */ jsx(Picture, { media: image2, alt: "", sizes: "400px" }) : /* @__PURE__ */ jsx("span", { className: "tgc-help-art", "aria-hidden": "true", children: /* @__PURE__ */ jsx(MessageCircle, { size: 56, strokeWidth: 1.5 }) }) }),
+      /* @__PURE__ */ jsxs("span", { className: "tgc-body", children: [
+        /* @__PURE__ */ jsx("h3", { className: "tgc-title", children: "Not sure which service you need?" }),
+        /* @__PURE__ */ jsx("span", { className: "tgc-sum", children: "Tell us about the problem and we’ll suggest where to start." }),
+        /* @__PURE__ */ jsxs("span", { className: "tgc-btn", children: [
+          "Talk to us ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 16, "aria-hidden": "true" })
+        ] })
       ] })
-    ] })
-  ] }) });
+    ] }) });
   return /* @__PURE__ */ jsxs(MorphShell, { to: "/contact", tone: tone2 || (index % 3 === 1 ? "blue" : "navy"), className: `tsm-help${image2 ? " has-image" : ""}`, children: [
     /* @__PURE__ */ jsxs("span", { className: "tsm-frame", children: [
       /* @__PURE__ */ jsx(MessageCircle, { className: "tsm-icon tsm-icon-lucide", strokeWidth: 1.6, "aria-hidden": "true" }),
@@ -2575,10 +2897,32 @@ function ServiceMorphCarousel({ services: services2, withHelp = false, featured 
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(page + (dx < 0 ? 1 : -1));
   };
   return /* @__PURE__ */ jsxs("div", { className: "tsm-carousel", ref: rootRef, children: [
-    /* @__PURE__ */ jsx("div", { className: "tsm-viewport", onTouchStart, onTouchEnd, children: /* @__PURE__ */ jsx("div", { className: "tsm-track", style: { "--page": page }, children: pages.map((group, pi2) => /* @__PURE__ */ jsx("ul", { role: "list", className: `tsm-grid tsm-page${pi2 === page ? " is-current" : ""}`, "aria-hidden": pi2 !== page, inert: pi2 !== page, "aria-label": `Services ${pi2 + 1} of ${pages.length}`, children: group.map((it) => /* @__PURE__ */ jsx(Fragment$1, { children: it.node }, it.key)) }, pi2)) }) }),
+    /* @__PURE__ */ jsx("div", { className: "tsm-viewport", onTouchStart, onTouchEnd, children: /* @__PURE__ */ jsx("div", { className: "tsm-track", style: { "--page": page }, children: pages.map((group, pi2) => /* @__PURE__ */ jsx(
+      "ul",
+      {
+        role: "list",
+        className: `tsm-grid tsm-page${pi2 === page ? " is-current" : ""}`,
+        "aria-hidden": pi2 !== page,
+        inert: pi2 !== page,
+        "aria-label": `Services ${pi2 + 1} of ${pages.length}`,
+        children: group.map((it) => /* @__PURE__ */ jsx(Fragment$1, { children: it.node }, it.key))
+      },
+      pi2
+    )) }) }),
     pages.length > 1 && /* @__PURE__ */ jsxs("nav", { className: "tsm-pager", "aria-label": "More services", onKeyDown: onKey, children: [
       /* @__PURE__ */ jsx("button", { type: "button", className: "tsm-pager-arrow", onClick: () => go(page - 1), disabled: page === 0, "aria-label": "Previous services", children: /* @__PURE__ */ jsx(ArrowLeft, { size: 18, "aria-hidden": "true" }) }),
-      pages.map((_, pi2) => /* @__PURE__ */ jsx("button", { type: "button", className: `tsm-pager-num${pi2 === page ? " is-current" : ""}`, onClick: () => go(pi2), "aria-current": pi2 === page ? "true" : void 0, "aria-label": `Page ${pi2 + 1}: services ${pi2 * perPage + 1}–${Math.min(items.length, (pi2 + 1) * perPage)}`, children: pi2 + 1 }, pi2)),
+      pages.map((_, pi2) => /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: `tsm-pager-num${pi2 === page ? " is-current" : ""}`,
+          onClick: () => go(pi2),
+          "aria-current": pi2 === page ? "true" : void 0,
+          "aria-label": `Page ${pi2 + 1}: services ${pi2 * perPage + 1}–${Math.min(items.length, (pi2 + 1) * perPage)}`,
+          children: pi2 + 1
+        },
+        pi2
+      )),
       /* @__PURE__ */ jsx("button", { type: "button", className: "tsm-pager-arrow", onClick: () => go(page + 1), disabled: page === pages.length - 1, "aria-label": "Next services", children: /* @__PURE__ */ jsx(ArrowRight, { size: 18, "aria-hidden": "true" }) })
     ] })
   ] });
@@ -2823,7 +3167,16 @@ function CodedPreview({ project, index }) {
 }
 function Stage({ project, index, priority = false, sizes }) {
   return /* @__PURE__ */ jsxs("div", { className: "pw-stage", children: [
-    project.cover ? /* @__PURE__ */ jsx(Picture, { media: project.cover, alt: project.coverAlt || project.cover.alt || `Preview of the ${project.name} website`, priority, sizes, imgClassName: "pw-stage-img" }) : /* @__PURE__ */ jsx(CodedPreview, { project, index }),
+    project.cover ? /* @__PURE__ */ jsx(
+      Picture,
+      {
+        media: project.cover,
+        alt: project.coverAlt || project.cover.alt || `Preview of the ${project.name} website`,
+        priority,
+        sizes,
+        imgClassName: "pw-stage-img"
+      }
+    ) : /* @__PURE__ */ jsx(CodedPreview, { project, index }),
     project.liveUrl ? /* @__PURE__ */ jsxs("span", { className: "pw-live", children: [
       /* @__PURE__ */ jsx("i", { "aria-hidden": "true" }),
       "Live"
@@ -3315,7 +3668,16 @@ function whatsappHref(number, service) {
   const text2 = service ? `Hello TopTechSolutions, I'm interested in ${service}. Could we discuss my requirements?` : "Hello TopTechSolutions, I would like to discuss a project.";
   return `https://wa.me/${digits}?text=${encodeURIComponent(text2)}`;
 }
-function ServicePicker({ id, step, label = "What do you need?", hint = "Tap a service to chat with us on WhatsApp instantly, or leave your details below.", choices, value, onChange, error }) {
+function ServicePicker({
+  id,
+  step,
+  label = "What do you need?",
+  hint = "Tap a service to chat with us on WhatsApp instantly, or leave your details below.",
+  choices,
+  value,
+  onChange,
+  error
+}) {
   const { contact = {} } = useSite();
   const quickTitles = QUICK_SERVICES.map((q) => q.title);
   const more = [...choices.filter((c2) => !quickTitles.includes(c2.title)), { title: "Other", icon: "messages" }];
@@ -4026,23 +4388,36 @@ const TOPIC_ICONS = [
 ];
 const topicIcon = (text2) => TOPIC_ICONS.find(([re]) => re.test(text2))?.[1] || "circle-help";
 function ChipChoice({ id, name, label, options = [], value, onChange, error, tiles = false }) {
-  return /* @__PURE__ */ jsxs("fieldset", { id, tabIndex: -1, className: `cst-chips${tiles ? " is-tiles" : ""}`, "aria-describedby": error ? `${id}-error` : void 0, "data-invalid": error ? "true" : void 0, children: [
-    /* @__PURE__ */ jsxs("legend", { children: [
-      label,
-      /* @__PURE__ */ jsx("span", { className: "text-danger", "aria-hidden": "true", children: " *" })
-    ] }),
-    /* @__PURE__ */ jsx("div", { children: options.map((o) => /* @__PURE__ */ jsxs("label", { className: `cst-chip${value === o ? " is-on" : ""}`, children: [
-      /* @__PURE__ */ jsx("input", { type: "radio", name, value: o, checked: value === o, onChange, required: true, "aria-invalid": error ? "true" : void 0 }),
-      /* @__PURE__ */ jsxs("span", { children: [
-        tiles ? /* @__PURE__ */ jsx("i", { className: "cst-chip-ic", "aria-hidden": "true", children: /* @__PURE__ */ jsx(Icon, { name: topicIcon(o), size: 22 }) }) : null,
-        o
-      ] })
-    ] }, o)) }),
-    error ? /* @__PURE__ */ jsxs("p", { id: `${id}-error`, className: "mt-1 flex items-start gap-1.5 text-sm font-medium text-danger", children: [
-      /* @__PURE__ */ jsx(TriangleAlert, { size: 16, className: "mt-0.5 flex-none", "aria-hidden": "true" }),
-      error
-    ] }) : null
-  ] });
+  return /* @__PURE__ */ jsxs(
+    "fieldset",
+    {
+      id,
+      tabIndex: -1,
+      className: `cst-chips${tiles ? " is-tiles" : ""}`,
+      "aria-describedby": error ? `${id}-error` : void 0,
+      "data-invalid": error ? "true" : void 0,
+      children: [
+        /* @__PURE__ */ jsxs("legend", { children: [
+          label,
+          /* @__PURE__ */ jsxs("span", { className: "text-danger", "aria-hidden": "true", children: [
+            " ",
+            "*"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("div", { children: options.map((o) => /* @__PURE__ */ jsxs("label", { className: `cst-chip${value === o ? " is-on" : ""}`, children: [
+          /* @__PURE__ */ jsx("input", { type: "radio", name, value: o, checked: value === o, onChange, required: true, "aria-invalid": error ? "true" : void 0 }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            tiles ? /* @__PURE__ */ jsx("i", { className: "cst-chip-ic", "aria-hidden": "true", children: /* @__PURE__ */ jsx(Icon, { name: topicIcon(o), size: 22 }) }) : null,
+            o
+          ] })
+        ] }, o)) }),
+        error ? /* @__PURE__ */ jsxs("p", { id: `${id}-error`, className: "mt-1 flex items-start gap-1.5 text-sm font-medium text-danger", children: [
+          /* @__PURE__ */ jsx(TriangleAlert, { size: 16, className: "mt-0.5 flex-none", "aria-hidden": "true" }),
+          error
+        ] }) : null
+      ]
+    }
+  );
 }
 const CONSULT_EMPTY = { fullName: "", email: "", phone: "", services: [], topic: "", preferredDate: "", timeWindow: "", timeZone: "", message: "", website: "" };
 function ConsultationForm({ preview = false, submitLabel = "Book My Free Consultation" }) {
@@ -4170,7 +4545,18 @@ function ConsultationForm({ preview = false, submitLabel = "Book My Free Consult
           /* @__PURE__ */ jsx("b", { children: "03" }),
           "When suits you"
         ] }),
-        /* @__PURE__ */ jsx(ChipChoice, { id: id("timeWindow"), name: "timeWindow", label: "Preferred Time", options: options.timeWindows, value: f.values.timeWindow, onChange: f.set("timeWindow"), error: f.errors.timeWindow }),
+        /* @__PURE__ */ jsx(
+          ChipChoice,
+          {
+            id: id("timeWindow"),
+            name: "timeWindow",
+            label: "Preferred Time",
+            options: options.timeWindows,
+            value: f.values.timeWindow,
+            onChange: f.set("timeWindow"),
+            error: f.errors.timeWindow
+          }
+        ),
         /* @__PURE__ */ jsxs("div", { className: "cst-fields", children: [
           /* @__PURE__ */ jsx(FieldBox, { id: id("preferredDate"), icon: CalendarDays, label: "Preferred Date", optional: true, error: f.errors.preferredDate, children: /* @__PURE__ */ jsx(
             "input",
@@ -4629,37 +5015,41 @@ function LinkGrid({ id, data }) {
   if (design.kind === "article" && id === "more") return /* @__PURE__ */ jsx(RelatedGuides, { id, data });
   const items = (data.items ?? []).filter((i) => i.title && isPublicLink(site, i.url));
   if (!items.length) return null;
-  if (id === "business-challenges") return /* @__PURE__ */ jsxs(Band, { id, tone: data.tone, className: "tts-preview-band", children: [
-    /* @__PURE__ */ jsx(SectionIntro, { eyebrow: data.eyebrow, heading: data.heading, intro: data.intro }),
-    /* @__PURE__ */ jsx(ChallengeCards, { items, perPage: 4 }),
-    data.cta?.label && /* @__PURE__ */ jsxs(SmartLink, { to: data.cta.url, className: "btn btn-outline mt-7", children: [
-      data.cta.label,
-      /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
-    ] })
-  ] });
-  if (items.length > 1 && items.every(challengeKind) && new Set(items.map(challengeKind)).size === items.length) return /* @__PURE__ */ jsxs(Band, { id, tone: data.tone, className: "tts-preview-band tts-link-section", children: [
-    /* @__PURE__ */ jsx(SectionIntro, { eyebrow: data.eyebrow, heading: data.heading, intro: data.intro }),
-    /* @__PURE__ */ jsx(ChallengeCards, { items }),
-    data.cta?.label && data.cta?.url && /* @__PURE__ */ jsxs(SmartLink, { to: data.cta.url, className: "btn btn-outline mt-7", children: [
-      data.cta.label,
-      /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
-    ] })
-  ] });
+  if (id === "business-challenges")
+    return /* @__PURE__ */ jsxs(Band, { id, tone: data.tone, className: "tts-preview-band", children: [
+      /* @__PURE__ */ jsx(SectionIntro, { eyebrow: data.eyebrow, heading: data.heading, intro: data.intro }),
+      /* @__PURE__ */ jsx(ChallengeCards, { items, perPage: 4 }),
+      data.cta?.label && /* @__PURE__ */ jsxs(SmartLink, { to: data.cta.url, className: "btn btn-outline mt-7", children: [
+        data.cta.label,
+        /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
+      ] })
+    ] });
+  if (items.length > 1 && items.every(challengeKind) && new Set(items.map(challengeKind)).size === items.length)
+    return /* @__PURE__ */ jsxs(Band, { id, tone: data.tone, className: "tts-preview-band tts-link-section", children: [
+      /* @__PURE__ */ jsx(SectionIntro, { eyebrow: data.eyebrow, heading: data.heading, intro: data.intro }),
+      /* @__PURE__ */ jsx(ChallengeCards, { items }),
+      data.cta?.label && data.cta?.url && /* @__PURE__ */ jsxs(SmartLink, { to: data.cta.url, className: "btn btn-outline mt-7", children: [
+        data.cta.label,
+        /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
+      ] })
+    ] });
   const isIndustry = /industr/i.test(`${id} ${data.heading || ""}`);
   const software2 = isIndustry ? [] : items.map((item) => softwareGallery(item.title));
   const isSoftware = software2.filter(Boolean).length * 2 >= items.length && items.length > 1;
   const galleries = items.map((item, i) => isIndustry ? industryGallery(item.title) : isSoftware ? software2[i] : null);
   return /* @__PURE__ */ jsxs(Band, { id, tone: data.tone, className: "tts-preview-band tts-link-section", children: [
     /* @__PURE__ */ jsx(SectionIntro, { eyebrow: data.eyebrow, heading: data.heading, intro: data.intro }),
-    /* @__PURE__ */ jsx("ul", { className: `tts-link-grid ${"tts-link-visual"}${galleries.some(Boolean) ? " has-galleries" : ""}`, children: items.map((item, i) => galleries[i] ? /* @__PURE__ */ jsx(ImageCard, { to: item.url, title: item.title, text: item.text, gallery: galleries[i] }, `${item.url}-${item.title}`) : item.image?.media ? /* @__PURE__ */ jsx(ImageCard, { to: item.url, media: item.image.media, alt: item.image.alt || "", title: item.title, text: item.text, icon: item.icon }, `${item.url}-${item.title}`) : /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(SmartLink, { to: item.url, className: `tts-preview-tile tts-inner-tile tts-tile-${i % 4}`, children: [
-      /* @__PURE__ */ jsx(CardThumbnail, { topic: `${item.title} ${item.icon}` }),
-      /* @__PURE__ */ jsx("h3", { children: item.title }),
-      item.text && /* @__PURE__ */ jsx("p", { children: item.text }),
-      /* @__PURE__ */ jsxs("span", { children: [
-        "Explore details ",
-        /* @__PURE__ */ jsx(ArrowRight, { size: 16 })
-      ] })
-    ] }) }, `${item.url}-${item.title}`)) }),
+    /* @__PURE__ */ jsx("ul", { className: `tts-link-grid ${"tts-link-visual"}${galleries.some(Boolean) ? " has-galleries" : ""}`, children: items.map(
+      (item, i) => galleries[i] ? /* @__PURE__ */ jsx(ImageCard, { to: item.url, title: item.title, text: item.text, gallery: galleries[i] }, `${item.url}-${item.title}`) : item.image?.media ? /* @__PURE__ */ jsx(ImageCard, { to: item.url, media: item.image.media, alt: item.image.alt || "", title: item.title, text: item.text, icon: item.icon }, `${item.url}-${item.title}`) : /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(SmartLink, { to: item.url, className: `tts-preview-tile tts-inner-tile tts-tile-${i % 4}`, children: [
+        /* @__PURE__ */ jsx(CardThumbnail, { topic: `${item.title} ${item.icon}` }),
+        /* @__PURE__ */ jsx("h3", { children: item.title }),
+        item.text && /* @__PURE__ */ jsx("p", { children: item.text }),
+        /* @__PURE__ */ jsxs("span", { children: [
+          "Explore details ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 16 })
+        ] })
+      ] }) }, `${item.url}-${item.title}`)
+    ) }),
     data.cta?.label && data.cta?.url && /* @__PURE__ */ jsxs(SmartLink, { to: data.cta.url, className: "btn btn-outline mt-7", children: [
       data.cta.label,
       /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
@@ -4699,8 +5089,10 @@ function PageHeader({ id, data, headingTag: H = "h1", crumbs }) {
   const eyebrow = data.eyebrow && !isRedundantLabel(data.eyebrow, data.heading, crumbText) ? data.eyebrow : design.label;
   const reading = design.kind === "article";
   const compact = ["legal", "contact", "consultation", "audit"].includes(design.kind) || design.slug === "solutions";
-  if (reading) return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(ArticleHero, { data, crumbs, H }) });
-  if (design.kind === "editorial") return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(GuidesHeader, { data, crumbs, H }) });
+  if (reading)
+    return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(ArticleHero, { data, crumbs, H }) });
+  if (design.kind === "editorial")
+    return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(GuidesHeader, { data, crumbs, H }) });
   return /* @__PURE__ */ jsx("header", { id, className: `page-header tts-inner-hero ${reading ? "tts-reading-hero" : ""} ${compact ? "tts-compact-hero" : ""}`, children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
     crumbs?.length ? /* @__PURE__ */ jsx(Breadcrumbs, { items: crumbs }) : null,
     /* @__PURE__ */ jsxs("div", { className: `tts-inner-hero-grid ${compact ? "tts-hero-single" : ""}`, children: [
@@ -4749,14 +5141,15 @@ function RichText({ id, data }) {
 function ImageText({ id, data }) {
   const media = data.image?.media;
   const design = usePageDesign();
-  if (design.kind === "article") return /* @__PURE__ */ jsxs("section", { id, className: "page-container tts-content-section tts-reading-layout", children: [
-    /* @__PURE__ */ jsxs("div", { className: "tts-content-card tts-editorial-body", children: [
-      data.heading && /* @__PURE__ */ jsx("h2", { className: "section-title", children: data.heading }),
-      media && /* @__PURE__ */ jsx(Picture, { media, alt: data.image.alt || media.alt, sizes: "(min-width: 64rem) 55vw, 92vw", imgClassName: "tts-editorial-cover" }),
-      data.html && /* @__PURE__ */ jsx("div", { className: "rich-text", dangerouslySetInnerHTML: { __html: data.html } })
-    ] }),
-    /* @__PURE__ */ jsx(ReadingAside, { slug: design.slug })
-  ] });
+  if (design.kind === "article")
+    return /* @__PURE__ */ jsxs("section", { id, className: "page-container tts-content-section tts-reading-layout", children: [
+      /* @__PURE__ */ jsxs("div", { className: "tts-content-card tts-editorial-body", children: [
+        data.heading && /* @__PURE__ */ jsx("h2", { className: "section-title", children: data.heading }),
+        media && /* @__PURE__ */ jsx(Picture, { media, alt: data.image.alt || media.alt, sizes: "(min-width: 64rem) 55vw, 92vw", imgClassName: "tts-editorial-cover" }),
+        data.html && /* @__PURE__ */ jsx("div", { className: "rich-text", dangerouslySetInnerHTML: { __html: data.html } })
+      ] }),
+      /* @__PURE__ */ jsx(ReadingAside, { slug: design.slug })
+    ] });
   return /* @__PURE__ */ jsx("section", { id, className: "page-container tts-content-section", children: /* @__PURE__ */ jsxs("div", { className: `tts-content-card grid items-center gap-8 ${media ? "lg:grid-cols-2" : ""}`, children: [
     /* @__PURE__ */ jsxs("div", { className: media && data.imageSide === "left" ? "lg:order-2" : "", children: [
       data.heading ? /* @__PURE__ */ jsx("h2", { className: "section-title", children: data.heading }) : null,
@@ -4779,7 +5172,10 @@ function CtaBanner({ id, data }) {
   const media = data.image?.media;
   if (media) {
     const showWork = isPublicLink(site, "/portfolio") && data.cta?.url !== "/portfolio";
-    const quick = [["/free-consultation", "Free consultation"], ["/free-website-audit", "Free website audit"]].filter(([to]) => isPublicLink(site, to) && data.cta?.url !== to);
+    const quick = [
+      ["/free-consultation", "Free consultation"],
+      ["/free-website-audit", "Free website audit"]
+    ].filter(([to]) => isPublicLink(site, to) && data.cta?.url !== to);
     return /* @__PURE__ */ jsx("section", { id, "data-cta-banner": "", className: "ctb", children: /* @__PURE__ */ jsx("div", { className: "page-container", children: /* @__PURE__ */ jsxs("div", { className: "ctb-card", children: [
       /* @__PURE__ */ jsx("span", { className: "ctb-glow", "aria-hidden": "true" }),
       /* @__PURE__ */ jsxs("div", { className: "ctb-copy", children: [
@@ -5047,10 +5443,13 @@ function useActive(ids) {
   useEffect(() => {
     if (!ids.length || typeof IntersectionObserver === "undefined") return void 0;
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
-    const io = new IntersectionObserver((entries) => {
-      const vis = entries.filter((e) => e.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top);
-      if (vis[0]) setActive(vis[0].target.id);
-    }, { rootMargin: "-90px 0px -65% 0px" });
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.filter((e) => e.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top);
+        if (vis[0]) setActive(vis[0].target.id);
+      },
+      { rootMargin: "-90px 0px -65% 0px" }
+    );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [ids]);
@@ -5121,13 +5520,21 @@ function ArticleBody({ id, html, heading }) {
           "Chat on WhatsApp",
           /* @__PURE__ */ jsx("span", { className: "sr-only", children: " (opens in a new tab)" })
         ] }) : null,
-        /* @__PURE__ */ jsxs("a", { href: "#top", className: "gx-cta-top", onClick: (e) => {
-          e.preventDefault();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }, children: [
-          /* @__PURE__ */ jsx(Link2, { size: 14, "aria-hidden": "true" }),
-          "Back to top"
-        ] })
+        /* @__PURE__ */ jsxs(
+          "a",
+          {
+            href: "#top",
+            className: "gx-cta-top",
+            onClick: (e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            },
+            children: [
+              /* @__PURE__ */ jsx(Link2, { size: 14, "aria-hidden": "true" }),
+              "Back to top"
+            ]
+          }
+        )
       ] })
     ] })
   ] });
@@ -5160,7 +5567,16 @@ const dateLabel$1 = (iso) => {
 };
 const TONES = ["#1565c0", "#0d2946", "#0f766e", "#7c3aed", "#b45309"];
 function ArticleCover({ article, index = 0, size = "md" }) {
-  if (article.cover) return /* @__PURE__ */ jsx(Picture, { media: article.cover, alt: article.cover.alt || "", sizes: size === "lg" ? "(min-width: 64rem) 46vw, 92vw" : "(min-width: 64rem) 30vw, 92vw", imgClassName: "bc-img" });
+  if (article.cover)
+    return /* @__PURE__ */ jsx(
+      Picture,
+      {
+        media: article.cover,
+        alt: article.cover.alt || "",
+        sizes: size === "lg" ? "(min-width: 64rem) 46vw, 92vw" : "(min-width: 64rem) 30vw, 92vw",
+        imgClassName: "bc-img"
+      }
+    );
   return /* @__PURE__ */ jsxs("div", { className: `bc-type bc-${size}`, style: { "--tone": TONES[index % TONES.length] }, "aria-hidden": "true", children: [
     /* @__PURE__ */ jsx("span", { className: "bc-type-icon", children: /* @__PURE__ */ jsx(BookOpen, { size: size === "lg" ? 30 : 22 }) }),
     /* @__PURE__ */ jsx("span", { className: "bc-type-cat", children: article.category }),
@@ -5178,19 +5594,26 @@ function BlogHeroLinks() {
   if (!latest.length) return null;
   return /* @__PURE__ */ jsxs("div", { className: "bhl", children: [
     /* @__PURE__ */ jsx("p", { className: "bhl-title", children: "Latest reads" }),
-    /* @__PURE__ */ jsx("ul", { children: latest.map((a2, i) => /* @__PURE__ */ jsx(m.li, { ...reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, ease: EASE, delay: 0.45 + i * 0.08 } }, children: /* @__PURE__ */ jsxs(SmartLink, { to: `/${a2.slug}`, className: "bhl-link", children: [
-      /* @__PURE__ */ jsx("span", { className: "bhl-num", children: String(i + 1).padStart(2, "0") }),
-      /* @__PURE__ */ jsxs("span", { className: "bhl-text", children: [
-        /* @__PURE__ */ jsx("strong", { children: a2.title }),
-        /* @__PURE__ */ jsxs("small", { children: [
-          /* @__PURE__ */ jsx(Clock, { size: 12, "aria-hidden": "true" }),
-          a2.readingMinutes,
-          " min read · ",
-          a2.category
+    /* @__PURE__ */ jsx("ul", { children: latest.map((a2, i) => /* @__PURE__ */ jsx(
+      m.li,
+      {
+        ...reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, ease: EASE, delay: 0.45 + i * 0.08 } },
+        children: /* @__PURE__ */ jsxs(SmartLink, { to: `/${a2.slug}`, className: "bhl-link", children: [
+          /* @__PURE__ */ jsx("span", { className: "bhl-num", children: String(i + 1).padStart(2, "0") }),
+          /* @__PURE__ */ jsxs("span", { className: "bhl-text", children: [
+            /* @__PURE__ */ jsx("strong", { children: a2.title }),
+            /* @__PURE__ */ jsxs("small", { children: [
+              /* @__PURE__ */ jsx(Clock, { size: 12, "aria-hidden": "true" }),
+              a2.readingMinutes,
+              " min read · ",
+              a2.category
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx(ArrowRight, { size: 16, className: "bhl-arrow", "aria-hidden": "true" })
         ] })
-      ] }),
-      /* @__PURE__ */ jsx(ArrowRight, { size: 16, className: "bhl-arrow", "aria-hidden": "true" })
-    ] }) }, a2.slug)) })
+      },
+      a2.slug
+    )) })
   ] });
 }
 function BlogHeroVisual() {
@@ -5260,29 +5683,56 @@ function BlogIndex({ id, data = {} }) {
   }, [pool]);
   return /* @__PURE__ */ jsx("section", { id, className: "gx-index", "aria-label": data.heading || "Guides", children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
     /* @__PURE__ */ jsxs("div", { className: "gx-tools", children: [
-      categories.length > 1 ? /* @__PURE__ */ jsx("div", { className: "gx-chips", role: "group", "aria-label": "Filter by topic", children: categories.map((c2) => /* @__PURE__ */ jsxs("button", { type: "button", className: `gx-chip${c2 === cat ? " is-on" : ""}`, "aria-pressed": c2 === cat, onClick: () => {
-        setCat(c2);
-        setPage(0);
-      }, children: [
-        c2 === "All" ? "All guides" : c2,
-        " ",
-        /* @__PURE__ */ jsxs("small", { children: [
-          "(",
-          c2 === "All" ? pool.length : counts.get(c2) || 0,
-          ")"
-        ] })
-      ] }, c2)) }) : /* @__PURE__ */ jsx("span", {}),
+      categories.length > 1 ? /* @__PURE__ */ jsx("div", { className: "gx-chips", role: "group", "aria-label": "Filter by topic", children: categories.map((c2) => /* @__PURE__ */ jsxs(
+        "button",
+        {
+          type: "button",
+          className: `gx-chip${c2 === cat ? " is-on" : ""}`,
+          "aria-pressed": c2 === cat,
+          onClick: () => {
+            setCat(c2);
+            setPage(0);
+          },
+          children: [
+            c2 === "All" ? "All guides" : c2,
+            " ",
+            /* @__PURE__ */ jsxs("small", { children: [
+              "(",
+              c2 === "All" ? pool.length : counts.get(c2) || 0,
+              ")"
+            ] })
+          ]
+        },
+        c2
+      )) }) : /* @__PURE__ */ jsx("span", {}),
       /* @__PURE__ */ jsxs("div", { className: "gx-search", children: [
         /* @__PURE__ */ jsx("label", { htmlFor: `${uid}-q`, className: "sr-only", children: "Search guides" }),
         /* @__PURE__ */ jsx(Search, { size: 17, "aria-hidden": "true" }),
-        /* @__PURE__ */ jsx("input", { id: `${uid}-q`, type: "search", value: q, onChange: (e) => {
-          setQ(e.target.value);
-          setPage(0);
-        }, placeholder: "Search guides, e.g. cost, SEO, timeline…" }),
-        q ? /* @__PURE__ */ jsx("button", { type: "button", onClick: () => {
-          setQ("");
-          setPage(0);
-        }, "aria-label": "Clear search", children: /* @__PURE__ */ jsx(X, { size: 15 }) }) : null
+        /* @__PURE__ */ jsx(
+          "input",
+          {
+            id: `${uid}-q`,
+            type: "search",
+            value: q,
+            onChange: (e) => {
+              setQ(e.target.value);
+              setPage(0);
+            },
+            placeholder: "Search guides, e.g. cost, SEO, timeline…"
+          }
+        ),
+        q ? /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => {
+              setQ("");
+              setPage(0);
+            },
+            "aria-label": "Clear search",
+            children: /* @__PURE__ */ jsx(X, { size: 15 })
+          }
+        ) : null
       ] })
     ] }),
     /* @__PURE__ */ jsx("p", { className: "sr-only", "aria-live": "polite", children: `${count} guide${count === 1 ? "" : "s"} shown` }),
@@ -5293,7 +5743,18 @@ function BlogIndex({ id, data = {} }) {
     ] }),
     pages > 1 ? /* @__PURE__ */ jsxs("nav", { className: "ar-pager", "aria-label": "Guide pages", children: [
       /* @__PURE__ */ jsx("button", { type: "button", className: "ar-pg ar-pg-arrow", onClick: () => goTo(Math.max(0, current - 1)), disabled: current === 0, "aria-label": "Previous page", children: /* @__PURE__ */ jsx(ArrowLeft, { size: 18 }) }),
-      Array.from({ length: pages }, (_, n) => /* @__PURE__ */ jsx("button", { type: "button", className: `ar-pg${n === current ? " is-current" : ""}`, "aria-current": n === current ? "page" : void 0, "aria-label": `Page ${n + 1}`, onClick: () => goTo(n), children: n + 1 }, n)),
+      Array.from({ length: pages }, (_, n) => /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: `ar-pg${n === current ? " is-current" : ""}`,
+          "aria-current": n === current ? "page" : void 0,
+          "aria-label": `Page ${n + 1}`,
+          onClick: () => goTo(n),
+          children: n + 1
+        },
+        n
+      )),
       /* @__PURE__ */ jsx("button", { type: "button", className: "ar-pg ar-pg-arrow", onClick: () => goTo(Math.min(pages - 1, current + 1)), disabled: current === pages - 1, "aria-label": "Next page", children: /* @__PURE__ */ jsx(ArrowRight, { size: 18 }) })
     ] }) : null,
     /* @__PURE__ */ jsx(GuidesExplore, {})
@@ -5306,7 +5767,17 @@ function AuditTool({ id, data, preview }) {
   ] });
 }
 function Consultation({ id, preview }) {
-  return /* @__PURE__ */ jsx("section", { id, className: "page-container tts-content-section cq is-contact", children: /* @__PURE__ */ jsx(m.div, { className: "cq-card", initial: { opacity: 0, y: 22 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] }, children: /* @__PURE__ */ jsx(ConsultationForm, { preview }) }) });
+  return /* @__PURE__ */ jsx("section", { id, className: "page-container tts-content-section cq is-contact", children: /* @__PURE__ */ jsx(
+    m.div,
+    {
+      className: "cq-card",
+      initial: { opacity: 0, y: 22 },
+      whileInView: { opacity: 1, y: 0 },
+      viewport: { once: true, amount: 0.2 },
+      transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+      children: /* @__PURE__ */ jsx(ConsultationForm, { preview })
+    }
+  ) });
 }
 function LeadChoices({ id, data }) {
   const site = useSite();
@@ -5416,14 +5887,26 @@ function ArticleList({ id, data }) {
         /* @__PURE__ */ jsx("h3", { className: "ar-title", children: /* @__PURE__ */ jsx(SmartLink, { to: `/${a2.slug}`, className: "ar-link", children: a2.title }) }),
         a2.excerpt ? /* @__PURE__ */ jsx("p", { className: "ar-text", children: a2.excerpt }) : null,
         /* @__PURE__ */ jsxs("span", { className: "ar-more", "aria-hidden": "true", children: [
-          "Read article ",
+          "Read article",
+          " ",
           /* @__PURE__ */ jsx("span", { className: "ar-arrow", children: /* @__PURE__ */ jsx(ArrowRight, { size: 16 }) })
         ] })
       ] })
     ] }, a2.slug)) }, current) : /* @__PURE__ */ jsx("p", { className: "mt-9 text-center text-slate", children: "No articles match your search. Try another word or category." }),
     pages > 1 ? /* @__PURE__ */ jsxs("nav", { className: "ar-pager", "aria-label": "Article pages", children: [
       /* @__PURE__ */ jsx("button", { type: "button", className: "ar-pg ar-pg-arrow", onClick: () => goTo(Math.max(0, current - 1)), disabled: current === 0, "aria-label": "Previous page", children: /* @__PURE__ */ jsx(ArrowLeft, { size: 18 }) }),
-      Array.from({ length: pages }, (_, n) => /* @__PURE__ */ jsx("button", { type: "button", className: `ar-pg${n === current ? " is-current" : ""}`, "aria-current": n === current ? "page" : void 0, "aria-label": `Page ${n + 1}`, onClick: () => goTo(n), children: n + 1 }, n)),
+      Array.from({ length: pages }, (_, n) => /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: `ar-pg${n === current ? " is-current" : ""}`,
+          "aria-current": n === current ? "page" : void 0,
+          "aria-label": `Page ${n + 1}`,
+          onClick: () => goTo(n),
+          children: n + 1
+        },
+        n
+      )),
       /* @__PURE__ */ jsx("button", { type: "button", className: "ar-pg ar-pg-arrow", onClick: () => goTo(Math.min(pages - 1, current + 1)), disabled: current === pages - 1, "aria-label": "Next page", children: /* @__PURE__ */ jsx(ArrowRight, { size: 18 }) })
     ] }) : null,
     data.cta?.label && data.cta?.url ? /* @__PURE__ */ jsx("p", { className: "mt-9 text-center", children: /* @__PURE__ */ jsxs(SmartLink, { to: data.cta.url, className: "btn btn-outline", children: [
@@ -5647,7 +6130,15 @@ function ServiceView({ service }) {
   const visual = serviceDesign(service);
   return /* @__PURE__ */ jsxs("article", { className: "tts-inner-page tts-page-service", children: [
     /* @__PURE__ */ jsx("header", { className: "page-header tts-inner-hero", children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
-      /* @__PURE__ */ jsx(Breadcrumbs, { items: [{ label: "Home", to: "/" }, ...serviceBreadcrumbs(service, site).map((crumb, i, list) => ({ label: crumb.name, ...i < list.length - 1 ? { to: crumb.path } : {} }))] }),
+      /* @__PURE__ */ jsx(
+        Breadcrumbs,
+        {
+          items: [
+            { label: "Home", to: "/" },
+            ...serviceBreadcrumbs(service, site).map((crumb, i, list) => ({ label: crumb.name, ...i < list.length - 1 ? { to: crumb.path } : {} }))
+          ]
+        }
+      ),
       /* @__PURE__ */ jsxs("div", { className: "tts-inner-hero-grid", children: [
         /* @__PURE__ */ jsxs("div", { className: "tts-inner-hero-copy", children: [
           /* @__PURE__ */ jsx("p", { className: "eyebrow", children: "Full-stack digital services" }),
@@ -5663,7 +6154,16 @@ function ServiceView({ service }) {
             /* @__PURE__ */ jsx(SmartLink, { to: "/solutions", className: "btn btn-outline", children: "All services" })
           ] })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: `tts-inner-hero-visual tts-service-tone-${visual?.tone ?? 1}`, children: service.image ? /* @__PURE__ */ jsx(Picture, { media: service.image, alt: service.imageAlt || service.image.alt || "", priority: true, sizes: "(min-width: 64rem) 38vw, 90vw", imgClassName: "tts-article-hero-image" }) : /* @__PURE__ */ jsx(ProductArt, { art: visual?.art || "web", priority: true }) })
+        /* @__PURE__ */ jsx("div", { className: `tts-inner-hero-visual tts-service-tone-${visual?.tone ?? 1}`, children: service.image ? /* @__PURE__ */ jsx(
+          Picture,
+          {
+            media: service.image,
+            alt: service.imageAlt || service.image.alt || "",
+            priority: true,
+            sizes: "(min-width: 64rem) 38vw, 90vw",
+            imgClassName: "tts-article-hero-image"
+          }
+        ) : /* @__PURE__ */ jsx(ProductArt, { art: visual?.art || "web", priority: true }) })
       ] })
     ] }) }),
     /* @__PURE__ */ jsxs("section", { className: "page-container tts-content-section tts-reading-layout", children: [
@@ -5681,12 +6181,18 @@ function ServiceView({ service }) {
             item
           ] }, item)) })
         ] }),
-        [{ title: "Project process", text: service.processText }, { title: "What affects the price?", text: service.priceFactors }, { title: "What affects the timeline?", text: service.timelineFactors }, { title: "Technology considerations", text: service.technologyText }].filter((s) => s.text).map((s) => /* @__PURE__ */ jsxs("div", { className: "mt-6", children: [
+        [
+          { title: "Project process", text: service.processText },
+          { title: "What affects the price?", text: service.priceFactors },
+          { title: "What affects the timeline?", text: service.timelineFactors },
+          { title: "Technology considerations", text: service.technologyText }
+        ].filter((s) => s.text).map((s) => /* @__PURE__ */ jsxs("div", { className: "mt-6", children: [
           /* @__PURE__ */ jsx("h2", { className: "text-xl font-bold mb-2", children: s.title }),
           /* @__PURE__ */ jsx("p", { className: "whitespace-pre-line", children: s.text })
         ] }, s.title)),
         service.updatedAt && /* @__PURE__ */ jsxs("p", { className: "mt-6 text-sm text-slate", children: [
-          "Last updated: ",
+          "Last updated:",
+          " ",
           /* @__PURE__ */ jsx("time", { dateTime: service.updatedAt, children: new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(service.updatedAt)) })
         ] })
       ] }),
@@ -5835,7 +6341,18 @@ function Pager({ count, at, go, label = "Page", dark = false }) {
   if (count < 2) return null;
   return /* @__PURE__ */ jsxs("nav", { className: `mh-pager${dark ? " is-dark" : ""}`, "aria-label": `${label} pages`, children: [
     /* @__PURE__ */ jsx("button", { type: "button", className: "mh-pager-arrow", "aria-label": "Previous page", disabled: at === 0, onClick: () => go(at - 1), children: /* @__PURE__ */ jsx(ChevronLeft, { size: 18, "aria-hidden": "true" }) }),
-    Array.from({ length: count }, (_, i) => /* @__PURE__ */ jsx("button", { type: "button", className: `mh-pager-num${i === at ? " is-current" : ""}`, "aria-label": `${label} page ${i + 1}`, "aria-current": i === at ? "true" : void 0, onClick: () => go(i), children: i + 1 }, i)),
+    Array.from({ length: count }, (_, i) => /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        className: `mh-pager-num${i === at ? " is-current" : ""}`,
+        "aria-label": `${label} page ${i + 1}`,
+        "aria-current": i === at ? "true" : void 0,
+        onClick: () => go(i),
+        children: i + 1
+      },
+      i
+    )),
     /* @__PURE__ */ jsx("button", { type: "button", className: "mh-pager-arrow", "aria-label": "Next page", disabled: at === count - 1, onClick: () => go(at + 1), children: /* @__PURE__ */ jsx(ChevronRight, { size: 18, "aria-hidden": "true" }) })
   ] });
 }
@@ -5881,7 +6398,17 @@ function Paged({ children, perPage = 3, label, dark = false, className = "", at:
     }
   });
   return /* @__PURE__ */ jsxs("div", { className: `mh-paged ${className}`, children: [
-    /* @__PURE__ */ jsx("div", { className: "mh-paged-viewport", ref: viewport, children: /* @__PURE__ */ jsx("div", { className: `mh-paged-track${fit ? " is-fit" : ""}`, ref: track, style: { transform: `translate3d(${-at * 100}%,0,0)`, height: fit && height ? height : void 0 }, children: pages.map((page, pi2) => /* @__PURE__ */ jsx("ul", { className: `mh-paged-page${pi2 === at ? " is-current" : ""}`, style: { "--per": perPage }, "aria-hidden": pi2 === at ? void 0 : "true", inert: pi2 !== at || void 0, children: page.map((child, ci) => /* @__PURE__ */ jsx("li", { style: { "--i": ci }, children: child }, ci)) }, pi2)) }) }),
+    /* @__PURE__ */ jsx("div", { className: "mh-paged-viewport", ref: viewport, children: /* @__PURE__ */ jsx("div", { className: `mh-paged-track${fit ? " is-fit" : ""}`, ref: track, style: { transform: `translate3d(${-at * 100}%,0,0)`, height: fit && height ? height : void 0 }, children: pages.map((page, pi2) => /* @__PURE__ */ jsx(
+      "ul",
+      {
+        className: `mh-paged-page${pi2 === at ? " is-current" : ""}`,
+        style: { "--per": perPage },
+        "aria-hidden": pi2 === at ? void 0 : "true",
+        inert: pi2 !== at || void 0,
+        children: page.map((child, ci) => /* @__PURE__ */ jsx("li", { style: { "--i": ci }, children: child }, ci))
+      },
+      pi2
+    )) }) }),
     pager ? /* @__PURE__ */ jsx(Pager, { count: pages.length, at, go, label, dark }) : null
   ] });
 }
@@ -5919,10 +6446,20 @@ function PageFlip({ children, at, onChange, label, dark = false }) {
         zIndex: i < at ? 40 + i : 30 - i
       };
       const hidden = i !== at;
-      return /* @__PURE__ */ jsxs("div", { className: `mh-flip-page${turned > 0 ? " is-turning" : ""}${i < at ? " is-turned" : ""}${hidden ? " is-back" : ""}`, style, "aria-hidden": hidden ? "true" : void 0, inert: hidden || void 0, children: [
-        card,
-        /* @__PURE__ */ jsx("span", { className: "mh-flip-shade", "aria-hidden": "true" })
-      ] }, i);
+      return /* @__PURE__ */ jsxs(
+        "div",
+        {
+          className: `mh-flip-page${turned > 0 ? " is-turning" : ""}${i < at ? " is-turned" : ""}${hidden ? " is-back" : ""}`,
+          style,
+          "aria-hidden": hidden ? "true" : void 0,
+          inert: hidden || void 0,
+          children: [
+            card,
+            /* @__PURE__ */ jsx("span", { className: "mh-flip-shade", "aria-hidden": "true" })
+          ]
+        },
+        i
+      );
     }) }),
     /* @__PURE__ */ jsx(Pager, { count, at, go, label, dark })
   ] });
@@ -5958,10 +6495,13 @@ function useAutoplay(ref, count, delay, onTick) {
       window.clearInterval(timer);
       if (visible && !document.hidden) timer = window.setInterval(() => tick.current(), delay);
     };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      run();
-    }, { threshold: 0.35 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        run();
+      },
+      { threshold: 0.35 }
+    );
     io.observe(el);
     document.addEventListener("visibilitychange", run);
     const stop = () => setStopped(true);
@@ -6047,14 +6587,19 @@ function CaseSlides({ project, active }) {
   const [seen, setSeen] = useState(0);
   useEffect(() => {
     if (!active || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return void 0;
-    const t2 = setInterval(() => setIdx((i) => {
-      const n = (i + 1) % slides.length;
-      setSeen((v) => Math.max(v, n));
-      return n;
-    }), 2600);
+    const t2 = setInterval(
+      () => setIdx((i) => {
+        const n = (i + 1) % slides.length;
+        setSeen((v) => Math.max(v, n));
+        return n;
+      }),
+      2600
+    );
     return () => clearInterval(t2);
   }, [active, slides.length]);
-  return /* @__PURE__ */ jsx("div", { className: "mh-case-media mh-case-slides", children: slides.map((s, i) => i <= seen + 1 ? /* @__PURE__ */ jsx(Picture, { media: s.media, alt: i === idx ? s.alt || `${project.name} website screenshot ${i + 1}` : "", sizes: "92vw", className: i === idx ? "is-on" : void 0 }, i) : null) });
+  return /* @__PURE__ */ jsx("div", { className: "mh-case-media mh-case-slides", children: slides.map(
+    (s, i) => i <= seen + 1 ? /* @__PURE__ */ jsx(Picture, { media: s.media, alt: i === idx ? s.alt || `${project.name} website screenshot ${i + 1}` : "", sizes: "92vw", className: i === idx ? "is-on" : void 0 }, i) : null
+  ) });
 }
 function CaseStudy({ data }) {
   const site = useSite();
@@ -6218,9 +6763,31 @@ function ProjectSlides({ project, playing, offset }) {
         /* @__PURE__ */ jsx("i", {}),
         /* @__PURE__ */ jsx("span", { children: hostOf(project.liveUrl) || project.name })
       ] }),
-      /* @__PURE__ */ jsx("span", { className: "rp2-shot", children: slides.map((s, i) => i <= seen + 1 || i === idx ? /* @__PURE__ */ jsx(Picture, { media: s.media, alt: i === idx ? alt(s, i) : "", className: `rp2-slide${i === idx ? " is-on" : ""}`, sizes: "(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 92vw" }, i) : null) })
+      /* @__PURE__ */ jsx("span", { className: "rp2-shot", children: slides.map(
+        (s, i) => i <= seen + 1 || i === idx ? /* @__PURE__ */ jsx(
+          Picture,
+          {
+            media: s.media,
+            alt: i === idx ? alt(s, i) : "",
+            className: `rp2-slide${i === idx ? " is-on" : ""}`,
+            sizes: "(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 92vw"
+          },
+          i
+        ) : null
+      ) })
     ] }),
-    count > 1 ? /* @__PURE__ */ jsx("div", { className: "rp2-dots", role: "group", "aria-label": `${project.name} screenshots`, children: slides.map((s, i) => /* @__PURE__ */ jsx("button", { type: "button", className: i === idx ? "is-on" : void 0, "aria-label": `Show screenshot ${i + 1} of ${count}`, "aria-pressed": i === idx, onClick: () => setIdx(i), style: i === idx && run ? { "--ms": `${SLIDE_MS + offset}ms` } : void 0 }, i)) }) : null
+    count > 1 ? /* @__PURE__ */ jsx("div", { className: "rp2-dots", role: "group", "aria-label": `${project.name} screenshots`, children: slides.map((s, i) => /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        className: i === idx ? "is-on" : void 0,
+        "aria-label": `Show screenshot ${i + 1} of ${count}`,
+        "aria-pressed": i === idx,
+        onClick: () => setIdx(i),
+        style: i === idx && run ? { "--ms": `${SLIDE_MS + offset}ms` } : void 0
+      },
+      i
+    )) }) : null
   ] });
 }
 const hostOf = (url2) => {
@@ -6258,10 +6825,20 @@ function RecentProjects({ id, data = {}, projects = [] }) {
               "Case study",
               /* @__PURE__ */ jsx(ArrowRight, { size: 15, "aria-hidden": "true" })
             ] }),
-            p.liveUrl ? /* @__PURE__ */ jsxs("a", { className: "rp2-link rp2-link-live", href: p.liveUrl, target: "_blank", rel: "noopener noreferrer", "aria-label": `Visit the live ${p.name} website (opens in a new tab)`, children: [
-              "Live site",
-              /* @__PURE__ */ jsx(ExternalLink, { size: 14, "aria-hidden": "true" })
-            ] }) : null
+            p.liveUrl ? /* @__PURE__ */ jsxs(
+              "a",
+              {
+                className: "rp2-link rp2-link-live",
+                href: p.liveUrl,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                "aria-label": `Visit the live ${p.name} website (opens in a new tab)`,
+                children: [
+                  "Live site",
+                  /* @__PURE__ */ jsx(ExternalLink, { size: 14, "aria-hidden": "true" })
+                ]
+              }
+            ) : null
           ] })
         ] })
       ] }, p.id);
@@ -6342,27 +6919,22 @@ function bindOpening(el) {
     halo.style.opacity = pose.charge;
     ring.style.opacity = pose.ringOpacity;
     ring.style.transform = "translate(-50%, -50%) scale(" + (0.61 + 0.92 * pose.ring) + ")";
-    beams.forEach(
-      ({ path, length, tracks, joint, head, bright, stream }, i) => {
-        const p = pose.trace;
-        tracks.setAttribute("stroke-dashoffset", -100 * (1 - p));
-        tracks.style.opacity = p > 0 ? 1 : 0;
-        const point = i < 2 ? 0.38 : 0.5;
-        joint.style.opacity = smooth(point - 0.04, point + 0.05, p);
-        bright.style.opacity = pose.glow;
-        head.style.opacity = smooth(0, 0.17, p) * (1 - smooth(0.85, 1, p));
-        if (p > 0 && p < 1) {
-          const tip = path.getPointAtLength((1 - p) * length);
-          head.setAttribute(
-            "transform",
-            "translate(" + tip.x + " " + tip.y + ")"
-          );
-        }
-        stream.style.opacity = pose.flow;
-        labels[i].style.opacity = pose.label;
-        labels[i].style.translate = "0 " + (1 - pose.label) * 0.45 + "em";
+    beams.forEach(({ path, length, tracks, joint, head, bright, stream }, i) => {
+      const p = pose.trace;
+      tracks.setAttribute("stroke-dashoffset", -100 * (1 - p));
+      tracks.style.opacity = p > 0 ? 1 : 0;
+      const point = i < 2 ? 0.38 : 0.5;
+      joint.style.opacity = smooth(point - 0.04, point + 0.05, p);
+      bright.style.opacity = pose.glow;
+      head.style.opacity = smooth(0, 0.17, p) * (1 - smooth(0.85, 1, p));
+      if (p > 0 && p < 1) {
+        const tip = path.getPointAtLength((1 - p) * length);
+        head.setAttribute("transform", "translate(" + tip.x + " " + tip.y + ")");
       }
-    );
+      stream.style.opacity = pose.flow;
+      labels[i].style.opacity = pose.label;
+      labels[i].style.translate = "0 " + (1 - pose.label) * 0.45 + "em";
+    });
   };
 }
 const starts$1 = [0.76, 0.72, 0.88, 0.51];
@@ -6470,7 +7042,14 @@ const seam = "M41 275 Q45 287 59 296 L297 446 C329 466 377 468 411 448 L658 297 
 const restHeight = 19;
 const pressDuration = 0.84;
 function pressHeight(from, t2) {
-  const points = [[0, from], [0.187, 1], [0.479, 58], [0.695, 22], [0.86, 36], [1, 31]];
+  const points = [
+    [0, from],
+    [0.187, 1],
+    [0.479, 58],
+    [0.695, 22],
+    [0.86, 36],
+    [1, 31]
+  ];
   for (let i = 1; i < points.length; i++) {
     const [b, end] = points[i], [a2, start] = points[i - 1];
     if (t2 <= b) {
@@ -6483,17 +7062,7 @@ function pressHeight(from, t2) {
 const chip = "/assets/titanium-hub-D5sjIBDW.webp";
 function Wall({ height, layer, path, metal }) {
   const y = useTransform(height, (v) => -v * layer / 16);
-  return /* @__PURE__ */ jsx(
-    motion.use,
-    {
-      href: path,
-      style: { y },
-      fill: metal,
-      stroke: metal,
-      strokeWidth: "1.5",
-      strokeLinejoin: "round"
-    }
-  );
+  return /* @__PURE__ */ jsx(motion.use, { href: path, style: { y }, fill: metal, stroke: metal, strokeWidth: "1.5", strokeLinejoin: "round" });
 }
 function TitaniumHub({ reduced, paused, onToggle }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -6512,11 +7081,7 @@ function TitaniumHub({ reduced, paused, onToggle }) {
     if (reduced) return;
     animation.current?.stop();
     const from = height.get();
-    animation.current = animate(0, 1, {
-      duration: pressDuration,
-      ease: "linear",
-      onUpdate: (t2) => height.set(pressHeight(from, t2))
-    });
+    animation.current = animate(0, 1, { duration: pressDuration, ease: "linear", onUpdate: (t2) => height.set(pressHeight(from, t2)) });
   }
   function settle(to, down = false) {
     if (reduced) return;
@@ -6538,54 +7103,13 @@ function TitaniumHub({ reduced, paused, onToggle }) {
           /* @__PURE__ */ jsx("path", { d: seam, stroke: "#d4ffff", strokeWidth: "4" })
         ] }),
         /* @__PURE__ */ jsxs(motion.g, { style: { opacity: light }, children: [
-          /* @__PURE__ */ jsx(
-            "path",
-            {
-              d: seam,
-              stroke: "#ed1539",
-              pathLength: "100",
-              strokeDasharray: "17 83",
-              strokeDashoffset: "-41.5",
-              strokeWidth: "24",
-              opacity: ".32"
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            "path",
-            {
-              d: seam,
-              stroke: "#ea0e2e",
-              pathLength: "100",
-              strokeDasharray: "17 83",
-              strokeDashoffset: "-41.5",
-              strokeWidth: "12"
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            "path",
-            {
-              d: seam,
-              stroke: "#ffd7d7",
-              pathLength: "100",
-              strokeDasharray: "16 84",
-              strokeDashoffset: "-42",
-              strokeWidth: "3"
-            }
-          )
+          /* @__PURE__ */ jsx("path", { d: seam, stroke: "#ed1539", pathLength: "100", strokeDasharray: "17 83", strokeDashoffset: "-41.5", strokeWidth: "24", opacity: ".32" }),
+          /* @__PURE__ */ jsx("path", { d: seam, stroke: "#ea0e2e", pathLength: "100", strokeDasharray: "17 83", strokeDashoffset: "-41.5", strokeWidth: "12" }),
+          /* @__PURE__ */ jsx("path", { d: seam, stroke: "#ffd7d7", pathLength: "100", strokeDasharray: "16 84", strokeDashoffset: "-42", strokeWidth: "3" })
         ] }),
         /* @__PURE__ */ jsx("circle", { cx: "82", cy: "342", r: "7.3", fill: "#fe1138" }),
         /* @__PURE__ */ jsx("circle", { cx: "81", cy: "341", r: "3.6", fill: "#ffd6e9" }),
-        /* @__PURE__ */ jsx(
-          motion.use,
-          {
-            href: "#" + key,
-            fill: "#000714",
-            stroke: "#010612",
-            strokeWidth: "15",
-            style: { opacity: shadow },
-            transform: "translate(0,7)"
-          }
-        ),
+        /* @__PURE__ */ jsx(motion.use, { href: "#" + key, fill: "#000714", stroke: "#010612", strokeWidth: "15", style: { opacity: shadow }, transform: "translate(0,7)" }),
         /* @__PURE__ */ jsx("use", { href: "#" + key, fill: "#050f1d", stroke: "#506177", strokeWidth: "7" }),
         /* @__PURE__ */ jsx("use", { href: "#" + key, fill: "#070b15", stroke: "#020613", strokeWidth: "4" }),
         Array.from({ length: 16 }, (_, i) => /* @__PURE__ */ jsx(Wall, { layer: i + 1, height, path: "#" + key, metal: "url(#" + metal + ")" }, i)),
@@ -6641,7 +7165,22 @@ const arrow = "/assets/arrow-EUbd8N-7.webp";
 const planet$1 = "/assets/planet-U9zff7bV.webp";
 const globe = "/assets/globe-ChX6w-ZB.webp";
 const assets = { globe, cabinet, processor, symbol, bay0, bay1, bay2, browser, phone, pointer, horn, instagram, facebook, loupe, arrow, planet: planet$1 };
-const bounds = { "cabinet": [82, 53, 467, 480], "processor": [206, 75, 246, 118], "symbol": [129, 265, 211, 165], "bay0": [406, 187, 131, 141], "bay1": [406, 257, 131, 141], "bay2": [406, 327, 131, 141], "browser": [618, 65, 551, 426], "phone": [1009, 169, 190, 361], "pointer": [664, 380, 140, 168], "horn": [44, 622, 468, 535], "instagram": [421, 641, 161, 160], "facebook": [449, 800, 139, 143], "loupe": [601, 844, 299, 325], "arrow": [846, 679, 350, 349] };
+const bounds = {
+  cabinet: [82, 53, 467, 480],
+  processor: [206, 75, 246, 118],
+  symbol: [129, 265, 211, 165],
+  bay0: [406, 187, 131, 141],
+  bay1: [406, 257, 131, 141],
+  bay2: [406, 327, 131, 141],
+  browser: [618, 65, 551, 426],
+  phone: [1009, 169, 190, 361],
+  pointer: [664, 380, 140, 168],
+  horn: [44, 622, 468, 535],
+  instagram: [421, 641, 161, 160],
+  facebook: [449, 800, 139, 143],
+  loupe: [601, 844, 299, 325],
+  arrow: [846, 679, 350, 349]
+};
 const homes = [
   [315, 293, 0.715],
   [910, 306, 0.716],
@@ -6811,10 +7350,7 @@ function relief(name, x, y) {
       const da = (x - 385) * 0.965 - (y - 831) * 0.265;
       const db = (y - 831) * 0.965 + (x - 385) * 0.265;
       const norm = Math.hypot(da / 116, db / 204);
-      const flank = -37 + (x - 284) * 0.34 + Math.min(
-        52,
-        Math.sqrt(Math.max(0, 96 ** 2 - (y - 867 + 0.355 * (x - 209)) ** 2)) * 0.535
-      );
+      const flank = -37 + (x - 284) * 0.34 + Math.min(52, Math.sqrt(Math.max(0, 96 ** 2 - (y - 867 + 0.355 * (x - 209)) ** 2)) * 0.535);
       const dish = 84 - 92 * Math.max(0, 1 - norm ** 1.7) - da * 0.318;
       return flank + (dish - flank) * unit((1.14 - norm) / 0.28);
     }
@@ -6881,24 +7417,13 @@ function software(layers, images) {
     if (!spinning) spinning = planet(images.planet);
     return spinning(spin);
   };
-  const surfaces = Array.from(
-    layers.querySelectorAll(".tt-partcanvas"),
-    (canvas) => canvas.getContext("2d")
-  );
+  const surfaces = Array.from(layers.querySelectorAll(".tt-partcanvas"), (canvas) => canvas.getContext("2d"));
   const last = [];
   return (i, partClock, clock, focus, tilt) => {
     const ctx = surfaces[i], [cx, cy, scale] = homes[i];
     const pose = movement(i, partClock, clock, focus);
-    const now = [
-      partClock.time,
-      partClock.reset,
-      focus,
-      tilt.yaw,
-      tilt.pitch,
-      i === 3 ? pose.planet.spin : 0
-    ];
-    if (last[i] && now.every((v, k) => Math.abs(v - last[i][k]) < 2e-4))
-      return;
+    const now = [partClock.time, partClock.reset, focus, tilt.yaw, tilt.pitch, i === 3 ? pose.planet.spin : 0];
+    if (last[i] && now.every((v, k) => Math.abs(v - last[i][k]) < 2e-4)) return;
     last[i] = now;
     const length = ctx.canvas.width;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -6906,14 +7431,7 @@ function software(layers, images) {
     ctx.imageSmoothingQuality = "high";
     const ratio = length * scale / 480;
     const pivotY = [0.46875, 0.48333, 0.50625, 0.50208][i];
-    ctx.setTransform(
-      ratio,
-      0,
-      0,
-      ratio,
-      length * 0.5 - cx * ratio,
-      length * pivotY - cy * ratio
-    );
+    ctx.setTransform(ratio, 0, 0, ratio, length * 0.5 - cx * ratio, length * pivotY - cy * ratio);
     let globe2;
     for (const name of parts[i]) {
       const state = pose[name];
@@ -6927,10 +7445,7 @@ function software(layers, images) {
         ctx.rect(860, 500, 520, 650);
         ctx.clip();
       }
-      ctx.translate(
-        state.x + state.dx + tilt.yaw * z,
-        state.y + state.dy + tilt.pitch * z
-      );
+      ctx.translate(state.x + state.dx + tilt.yaw * z, state.y + state.dy + tilt.pitch * z);
       ctx.rotate(state.angle);
       ctx.scale(state.scale, state.scale);
       ctx.translate(-state.x, -state.y);
@@ -6992,170 +7507,42 @@ function AnimatedBeam({ index, active }) {
   const top = index < 2;
   const path = top ? "M 362 257 L 463 383 Q 475 398 475 414 V 446 Q 475 456 486 462 L 561 505" : "M 332 779 L 438 747 Q 452 739 452 724 V 644 Q 452 628 466 620 L 556 568";
   const edge = top ? "M 376 247 L 480 376 Q 492 390 492 407 V 439 Q 492 449 503 455 L 575 496" : "M 349 790 L 455 757 Q 469 749 469 734 V 654 Q 469 638 483 630 L 573 578";
-  return /* @__PURE__ */ jsxs(
-    "g",
-    {
-      className: "tt-beam",
-      transform: index % 2 ? "translate(1200 0) scale(-1 1)" : void 0,
-      fill: "none",
-      strokeLinecap: "round",
-      children: [
-        /* @__PURE__ */ jsxs("g", { className: "tt-tracks", strokeDasharray: "100 100", children: [
-          /* @__PURE__ */ jsx(
-            "path",
-            {
-              pathLength: "100",
-              d: edge,
-              stroke: "#86aeef",
-              strokeWidth: "2.2",
-              strokeOpacity: ".78"
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            "path",
-            {
-              pathLength: "100",
-              d: path,
-              stroke: "#afd3ff",
-              strokeWidth: "9",
-              strokeOpacity: ".45"
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            "path",
-            {
-              className: "tt-wire",
-              pathLength: "100",
-              d: path,
-              stroke: active ? "#0858f8" : "#468df6",
-              strokeWidth: active ? 5.4 : 3.6,
-              strokeOpacity: ".87"
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            "path",
-            {
-              pathLength: "100",
-              d: path,
-              stroke: "#d3f5ff",
-              strokeWidth: "1.45",
-              opacity: ".95"
-            }
-          ),
-          /* @__PURE__ */ jsxs("g", { className: "tt-current", opacity: "0", children: [
-            /* @__PURE__ */ jsx(
-              "path",
-              {
-                pathLength: "100",
-                d: path,
-                stroke: "#1589ff",
-                strokeWidth: "27",
-                strokeOpacity: ".12"
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "path",
-              {
-                pathLength: "100",
-                d: path,
-                stroke: "#0073ff",
-                strokeWidth: "12",
-                strokeOpacity: ".33"
-              }
-            ),
-            /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#04baff", strokeWidth: "6.8" }),
-            /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#e1ffff", strokeWidth: "2.2" })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxs(
-          "g",
-          {
-            className: "tt-joint",
-            transform: top ? "translate(475 438)" : "translate(452 686)",
-            children: [
-              /* @__PURE__ */ jsx("circle", { r: "13", fill: "#1260ff", opacity: active ? 0.22 : 0.085 }),
-              /* @__PURE__ */ jsx("circle", { r: "6.3", fill: "#f4fbff", stroke: "#5786d7", strokeWidth: "1.5" }),
-              /* @__PURE__ */ jsx("circle", { r: "3.8", fill: "#175cf8" })
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsxs("g", { className: "tt-head", opacity: "0", children: [
-          /* @__PURE__ */ jsx("circle", { r: "34", fill: "#217fff", opacity: ".075" }),
-          /* @__PURE__ */ jsx("circle", { r: "22", fill: "#008dff", opacity: ".18" }),
-          /* @__PURE__ */ jsx("circle", { r: "13", fill: "#08bfff", opacity: ".6" }),
-          /* @__PURE__ */ jsx("circle", { r: "7.6", fill: "#067bff" }),
-          /* @__PURE__ */ jsx("circle", { r: "4.5", fill: "#fff" })
-        ] }),
-        /* @__PURE__ */ jsxs("g", { className: "tt-stream", children: [
-          /* @__PURE__ */ jsxs("g", { className: "tt-light", strokeDashoffset: "60", children: [
-            /* @__PURE__ */ jsx(
-              "path",
-              {
-                pathLength: "100",
-                d: path,
-                stroke: "#15bfff",
-                strokeOpacity: ".22",
-                strokeWidth: "13",
-                strokeDasharray: "25 75"
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "path",
-              {
-                pathLength: "100",
-                d: path,
-                stroke: "#17b9ff",
-                strokeWidth: "5.8",
-                strokeDasharray: "26 74"
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "path",
-              {
-                pathLength: "100",
-                d: path,
-                stroke: "#064af4",
-                strokeWidth: "6.1",
-                strokeDasharray: "16 84"
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "path",
-              {
-                pathLength: "100",
-                d: path,
-                stroke: "#0049ff",
-                strokeWidth: "10",
-                strokeDasharray: ".2 99.8"
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "path",
-              {
-                pathLength: "100",
-                d: path,
-                stroke: "#f4fdff",
-                strokeWidth: "4",
-                strokeDasharray: "2.1 97.9"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsx(
-            "path",
-            {
-              className: "tt-return",
-              pathLength: "100",
-              d: edge,
-              stroke: active ? "#e3203a" : "#1673ff",
-              strokeWidth: "3.8",
-              strokeDasharray: "14 86",
-              strokeDashoffset: "50"
-            }
-          )
-        ] })
-      ]
-    }
-  );
+  return /* @__PURE__ */ jsxs("g", { className: "tt-beam", transform: index % 2 ? "translate(1200 0) scale(-1 1)" : void 0, fill: "none", strokeLinecap: "round", children: [
+    /* @__PURE__ */ jsxs("g", { className: "tt-tracks", strokeDasharray: "100 100", children: [
+      /* @__PURE__ */ jsx("path", { pathLength: "100", d: edge, stroke: "#86aeef", strokeWidth: "2.2", strokeOpacity: ".78" }),
+      /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#afd3ff", strokeWidth: "9", strokeOpacity: ".45" }),
+      /* @__PURE__ */ jsx("path", { className: "tt-wire", pathLength: "100", d: path, stroke: active ? "#0858f8" : "#468df6", strokeWidth: active ? 5.4 : 3.6, strokeOpacity: ".87" }),
+      /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#d3f5ff", strokeWidth: "1.45", opacity: ".95" }),
+      /* @__PURE__ */ jsxs("g", { className: "tt-current", opacity: "0", children: [
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#1589ff", strokeWidth: "27", strokeOpacity: ".12" }),
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#0073ff", strokeWidth: "12", strokeOpacity: ".33" }),
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#04baff", strokeWidth: "6.8" }),
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#e1ffff", strokeWidth: "2.2" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("g", { className: "tt-joint", transform: top ? "translate(475 438)" : "translate(452 686)", children: [
+      /* @__PURE__ */ jsx("circle", { r: "13", fill: "#1260ff", opacity: active ? 0.22 : 0.085 }),
+      /* @__PURE__ */ jsx("circle", { r: "6.3", fill: "#f4fbff", stroke: "#5786d7", strokeWidth: "1.5" }),
+      /* @__PURE__ */ jsx("circle", { r: "3.8", fill: "#175cf8" })
+    ] }),
+    /* @__PURE__ */ jsxs("g", { className: "tt-head", opacity: "0", children: [
+      /* @__PURE__ */ jsx("circle", { r: "34", fill: "#217fff", opacity: ".075" }),
+      /* @__PURE__ */ jsx("circle", { r: "22", fill: "#008dff", opacity: ".18" }),
+      /* @__PURE__ */ jsx("circle", { r: "13", fill: "#08bfff", opacity: ".6" }),
+      /* @__PURE__ */ jsx("circle", { r: "7.6", fill: "#067bff" }),
+      /* @__PURE__ */ jsx("circle", { r: "4.5", fill: "#fff" })
+    ] }),
+    /* @__PURE__ */ jsxs("g", { className: "tt-stream", children: [
+      /* @__PURE__ */ jsxs("g", { className: "tt-light", strokeDashoffset: "60", children: [
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#15bfff", strokeOpacity: ".22", strokeWidth: "13", strokeDasharray: "25 75" }),
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#17b9ff", strokeWidth: "5.8", strokeDasharray: "26 74" }),
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#064af4", strokeWidth: "6.1", strokeDasharray: "16 84" }),
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#0049ff", strokeWidth: "10", strokeDasharray: ".2 99.8" }),
+        /* @__PURE__ */ jsx("path", { pathLength: "100", d: path, stroke: "#f4fdff", strokeWidth: "4", strokeDasharray: "2.1 97.9" })
+      ] }),
+      /* @__PURE__ */ jsx("path", { className: "tt-return", pathLength: "100", d: edge, stroke: active ? "#e3203a" : "#1673ff", strokeWidth: "3.8", strokeDasharray: "14 86", strokeDashoffset: "50" })
+    ] })
+  ] });
 }
 function useStudio(region, active, playing, reduced, preview) {
   const config = useRef({ active, playing, reduced, preview }), wake = useRef(null);
@@ -7199,21 +7586,12 @@ function useStudio(region, active, playing, reduced, preview) {
     const levels = [0, 0, 0, 0], phase = [0.09, 0.035, 0.045, 0.115];
     let disposed = false, visible = true, frame = 0, previous = 0, time = 0, engine = null, live = false;
     function request() {
-      if (!disposed && visible && !document.hidden && !frame)
-        frame = requestAnimationFrame(draw);
+      if (!disposed && visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
     }
     wake.current = request;
     const resize = () => {
       if (engine) {
-        const width = Math.min(
-          1440,
-          Math.max(
-            1,
-            Math.round(
-              canvas.clientWidth * Math.min(2, Math.max(1.5, window.devicePixelRatio || 1))
-            )
-          )
-        );
+        const width = Math.min(1440, Math.max(1, Math.round(canvas.clientWidth * Math.min(2, Math.max(1.5, window.devicePixelRatio || 1)))));
         engine.size(width, Math.round(width * 5 / 6));
       }
       request();
@@ -7238,10 +7616,7 @@ function useStudio(region, active, playing, reduced, preview) {
       });
       if (!gl) return;
       const info = gl.getExtension("WEBGL_debug_renderer_info");
-      if (info && /swiftshader|llvmpipe|software rasterizer/i.test(
-        gl.getParameter(info.UNMASKED_RENDERER_WEBGL)
-      ))
-        return;
+      if (info && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) return;
       engine = setup(canvas, art);
       resize();
     }
@@ -7270,13 +7645,7 @@ function useStudio(region, active, playing, reduced, preview) {
         opening = elapsed < openingEnd;
         setOpening(pose);
       }
-      const clocks = tickParts(
-        dt,
-        active2,
-        !opening && playing2 && !reduced2,
-        elapsed,
-        tapped
-      );
+      const clocks = tickParts(dt, active2, !opening && playing2 && !reduced2, elapsed, tapped);
       const idle = pose?.idle ?? 1;
       const enabled = elapsed >= connectedAt;
       const ease2 = 1 - Math.exp(-dt * 10.6);
@@ -7301,8 +7670,7 @@ function useStudio(region, active, playing, reduced, preview) {
           moving = moving || pitchMoves || yawMoves;
         }
         const hover = levels[i], rise = Math.sin(angle(i, time)) * idle;
-        if (playing2 && enabled)
-          phase[i] = (phase[i] + dt * (1 + 0.3 * hover) / (i < 2 ? 2.12 : 2.76)) % 1;
+        if (playing2 && enabled) phase[i] = (phase[i] + dt * (1 + 0.3 * hover) / (i < 2 ? 2.12 : 2.76)) % 1;
         lights[i].setAttribute("stroke-dashoffset", phase[i] * 100);
         returns[i].setAttribute("stroke-dashoffset", -phase[i] * 100 - 39);
         shade[i].style.transform = "translateX(calc(-50% + " + orientation.yaw * 8 + "%)) scale(" + (1 + 0.055 * rise + 0.061 * hover) + ")";
@@ -7340,12 +7708,8 @@ function useStudio(region, active, playing, reduced, preview) {
         if (event.pointerType === "touch" || config.current.reduced) return;
         const bounds2 = target.getBoundingClientRect();
         const cy = [0.225, 0.232, 0.243, 0.241][i];
-        state.tx = clamp2(
-          ((event.clientX - bounds2.left) / bounds2.width - 0.5) / 0.426
-        );
-        state.ty = clamp2(
-          ((event.clientY - bounds2.top) / bounds2.height - (cy - 0.02) / 0.48) / 0.363
-        );
+        state.tx = clamp2(((event.clientX - bounds2.left) / bounds2.width - 0.5) / 0.426);
+        state.ty = clamp2(((event.clientY - bounds2.top) / bounds2.height - (cy - 0.02) / 0.48) / 0.363);
         request();
       };
       const leave = () => {
@@ -7385,15 +7749,13 @@ function useStudio(region, active, playing, reduced, preview) {
       try {
         const gl = canvas.getContext("webgl2");
         const info = gl?.getExtension("WEBGL_debug_renderer_info");
-        return !!gl && !(info && /swiftshader|llvmpipe|software rasterizer/i.test(
-          gl.getParameter(info.UNMASKED_RENDERER_WEBGL)
-        ));
+        return !!gl && !(info && /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
       } catch {
         return false;
       }
     })();
     loadParts().then(
-      (images) => hardware ? import("./assets/Studio-C4YakdaO.js").then(
+      (images) => hardware ? import("./assets/Studio-C6Tqx6IV.js").then(
         ({ setup }) => [images, setup],
         () => [images, null]
       ) : [images, null]
@@ -7456,105 +7818,88 @@ function Showcase({ services: services2, url: url2, reduced }) {
   }, [taps]);
   const active = preview?.index ?? (hover === -1 ? focus : hover);
   useStudio(stage, active, !paused, reduced && paused, preview);
-  return /* @__PURE__ */ jsxs(
-    "nav",
-    {
-      className: "tt-showcase",
-      "aria-label": "Explore our services",
-      ref: stage,
-      "data-sequence": "charge",
-      "data-preview": preview ? "true" : void 0,
-      children: [
-        /* @__PURE__ */ jsx("div", { className: "tt-charge", "aria-hidden": "true" }),
-        /* @__PURE__ */ jsx("div", { className: "tt-ring", "aria-hidden": "true" }),
-        services2.map((s, i) => /* @__PURE__ */ jsx(
-          "div",
-          {
-            "aria-hidden": "true",
-            className: "tt-ground",
-            style: {
-              left: i % 2 ? "77.8%" : "22.2%",
-              top: ["41.6%", "41.5%", "89.7%", "89.8%"][i]
-            }
-          },
-          s.link
-        )),
-        /* @__PURE__ */ jsx("svg", { className: "tt-render", viewBox: "0 0 1200 1000", "aria-hidden": "true", children: services2.map((s, i) => /* @__PURE__ */ jsx(AnimatedBeam, { index: i, active: i === active }, s.link)) }),
-        /* @__PURE__ */ jsx("div", { className: "tt-render tt-layers", "aria-hidden": "true", children: services2.map((service, i) => /* @__PURE__ */ jsx(
-          "div",
-          {
-            className: "tt-sprite",
-            style: {
-              top: i < 2 ? 0 : "48%",
-              left: i % 2 ? "57.91667%" : "2.08333%",
-              "--pivot-y": ["46.875%", "48.333%", "50.625%", "50.208%"][i]
-            },
-            children: /* @__PURE__ */ jsx("div", { className: "tt-gimbal", children: /* @__PURE__ */ jsx("canvas", { className: "tt-partcanvas", width: "704", height: "704" }) })
-          },
-          service.link
-        )) }),
-        /* @__PURE__ */ jsx(
-          "canvas",
-          {
-            "aria-hidden": "true",
-            className: "tt-render tt-webgl",
-            style: { visibility: "hidden" }
+  return /* @__PURE__ */ jsxs("nav", { className: "tt-showcase", "aria-label": "Explore our services", ref: stage, "data-sequence": "charge", "data-preview": preview ? "true" : void 0, children: [
+    /* @__PURE__ */ jsx("div", { className: "tt-charge", "aria-hidden": "true" }),
+    /* @__PURE__ */ jsx("div", { className: "tt-ring", "aria-hidden": "true" }),
+    services2.map((s, i) => /* @__PURE__ */ jsx(
+      "div",
+      {
+        "aria-hidden": "true",
+        className: "tt-ground",
+        style: {
+          left: i % 2 ? "77.8%" : "22.2%",
+          top: ["41.6%", "41.5%", "89.7%", "89.8%"][i]
+        }
+      },
+      s.link
+    )),
+    /* @__PURE__ */ jsx("svg", { className: "tt-render", viewBox: "0 0 1200 1000", "aria-hidden": "true", children: services2.map((s, i) => /* @__PURE__ */ jsx(AnimatedBeam, { index: i, active: i === active }, s.link)) }),
+    /* @__PURE__ */ jsx("div", { className: "tt-render tt-layers", "aria-hidden": "true", children: services2.map((service, i) => /* @__PURE__ */ jsx(
+      "div",
+      {
+        className: "tt-sprite",
+        style: {
+          top: i < 2 ? 0 : "48%",
+          left: i % 2 ? "57.91667%" : "2.08333%",
+          "--pivot-y": ["46.875%", "48.333%", "50.625%", "50.208%"][i]
+        },
+        children: /* @__PURE__ */ jsx("div", { className: "tt-gimbal", children: /* @__PURE__ */ jsx("canvas", { className: "tt-partcanvas", width: "704", height: "704" }) })
+      },
+      service.link
+    )) }),
+    /* @__PURE__ */ jsx("canvas", { "aria-hidden": "true", className: "tt-render tt-webgl", style: { visibility: "hidden" } }),
+    services2.map((s, i) => /* @__PURE__ */ jsx(
+      "a",
+      {
+        className: "tt-service",
+        href: url2(s.link),
+        "data-active": i === active,
+        "data-selected": preview?.index === i || void 0,
+        style: {
+          "--x": i % 2 ? "77.8%" : "22.2%",
+          "--y": i < 2 ? "2%" : "50%"
+        },
+        onPointerEnter: (e) => {
+          if (e.pointerType === "touch") return;
+          taps.clear();
+          setHover(i);
+        },
+        onPointerLeave: (e) => {
+          if (e.pointerType !== "touch") setHover(-1);
+        },
+        onPointerDown: (e) => {
+          if (!e.isPrimary) return taps.cancel();
+          taps.begin(i, e.pointerType, e);
+          if (e.pointerType === "touch") {
+            setHover(-1);
+            setFocus(-1);
           }
-        ),
-        services2.map((s, i) => /* @__PURE__ */ jsx(
-          "a",
-          {
-            className: "tt-service",
-            href: url2(s.link),
-            "data-active": i === active,
-            "data-selected": preview?.index === i || void 0,
-            style: {
-              "--x": i % 2 ? "77.8%" : "22.2%",
-              "--y": i < 2 ? "2%" : "50%"
-            },
-            onPointerEnter: (e) => {
-              if (e.pointerType === "touch") return;
-              taps.clear();
-              setHover(i);
-            },
-            onPointerLeave: (e) => {
-              if (e.pointerType !== "touch") setHover(-1);
-            },
-            onPointerDown: (e) => {
-              if (!e.isPrimary) return taps.cancel();
-              taps.begin(i, e.pointerType, e);
-              if (e.pointerType === "touch") {
-                setHover(-1);
-                setFocus(-1);
-              }
-            },
-            onTouchStart: (e) => {
-              if (e.touches.length > 1) taps.cancel();
-              else if (!window.PointerEvent) taps.begin(i, "touch", e.touches[0]);
-            },
-            onPointerCancel: taps.cancel,
-            onTouchCancel: taps.cancel,
-            onClick: (e) => taps.activate(i, e),
-            onFocus: (e) => {
-              if (e.currentTarget.matches(":focus-visible")) setFocus(i);
-            },
-            onBlur: () => setFocus(-1),
-            children: /* @__PURE__ */ jsxs("span", { children: [
-              s.name,
-              /* @__PURE__ */ jsx(ArrowUpRight, { "aria-hidden": "true", size: 16, strokeWidth: 2.3 })
-            ] })
-          },
-          s.link
-        )),
-        /* @__PURE__ */ jsx("div", { className: "tt-tap-hint", role: "status", "aria-live": "polite", "aria-atomic": "true", children: preview && /* @__PURE__ */ jsxs(Fragment, { children: [
-          "Tap again to open ",
-          services2[preview.index].name,
-          /* @__PURE__ */ jsx(ArrowUpRight, { "aria-hidden": "true", size: 15, strokeWidth: 2.2 })
-        ] }) }),
-        /* @__PURE__ */ jsx(TitaniumHub, { reduced, paused, onToggle: () => setPaused((p) => !p) })
-      ]
-    }
-  );
+        },
+        onTouchStart: (e) => {
+          if (e.touches.length > 1) taps.cancel();
+          else if (!window.PointerEvent) taps.begin(i, "touch", e.touches[0]);
+        },
+        onPointerCancel: taps.cancel,
+        onTouchCancel: taps.cancel,
+        onClick: (e) => taps.activate(i, e),
+        onFocus: (e) => {
+          if (e.currentTarget.matches(":focus-visible")) setFocus(i);
+        },
+        onBlur: () => setFocus(-1),
+        children: /* @__PURE__ */ jsxs("span", { children: [
+          s.name,
+          /* @__PURE__ */ jsx(ArrowUpRight, { "aria-hidden": "true", size: 16, strokeWidth: 2.3 })
+        ] })
+      },
+      s.link
+    )),
+    /* @__PURE__ */ jsx("div", { className: "tt-tap-hint", role: "status", "aria-live": "polite", "aria-atomic": "true", children: preview && /* @__PURE__ */ jsxs(Fragment, { children: [
+      "Tap again to open ",
+      services2[preview.index].name,
+      /* @__PURE__ */ jsx(ArrowUpRight, { "aria-hidden": "true", size: 15, strokeWidth: 2.2 })
+    ] }) }),
+    /* @__PURE__ */ jsx(TitaniumHub, { reduced, paused, onToggle: () => setPaused((p) => !p) })
+  ] });
 }
 const services = [
   { name: "Full-stack development", link: "/services/web-application-development" },
@@ -7836,33 +8181,24 @@ function WorkflowPanel({ chapter }) {
         ] }),
         /* @__PURE__ */ jsx("div", { className: "nodes", children: diagram.nodes.map((node, i) => {
           const Icon2 = icons[node.icon] ?? GitBranch;
-          return /* @__PURE__ */ jsxs(
-            "div",
-            {
-              className: `node node-${i}`,
-              "data-step": node.step,
-              style: { left: `${node.x}%`, top: `${node.y}%`, "--node-color": node.color },
-              children: [
-                /* @__PURE__ */ jsx("span", { className: "node-plate" }),
-                /* @__PURE__ */ jsxs("div", { className: "node-face", children: [
-                  /* @__PURE__ */ jsx("span", { className: "node-glow" }),
-                  /* @__PURE__ */ jsx("span", { className: "node-shine" }),
-                  /* @__PURE__ */ jsx("div", { className: "node-icon", children: /* @__PURE__ */ jsx(Icon2, {}) }),
-                  /* @__PURE__ */ jsx("strong", { children: node.label }),
-                  /* @__PURE__ */ jsx("small", { children: node.caption })
-                ] }),
-                ["left", "right", "top", "bottom"].map((side) => /* @__PURE__ */ jsx(
-                  "span",
-                  {
-                    className: `port ${side}`,
-                    hidden: !diagram.edges.some(({ from, to, out = "right", in: input = "left" }) => from === i && out === side || to === i && input === side)
-                  },
-                  side
-                ))
-              ]
-            },
-            `${node.label}-${i}`
-          );
+          return /* @__PURE__ */ jsxs("div", { className: `node node-${i}`, "data-step": node.step, style: { left: `${node.x}%`, top: `${node.y}%`, "--node-color": node.color }, children: [
+            /* @__PURE__ */ jsx("span", { className: "node-plate" }),
+            /* @__PURE__ */ jsxs("div", { className: "node-face", children: [
+              /* @__PURE__ */ jsx("span", { className: "node-glow" }),
+              /* @__PURE__ */ jsx("span", { className: "node-shine" }),
+              /* @__PURE__ */ jsx("div", { className: "node-icon", children: /* @__PURE__ */ jsx(Icon2, {}) }),
+              /* @__PURE__ */ jsx("strong", { children: node.label }),
+              /* @__PURE__ */ jsx("small", { children: node.caption })
+            ] }),
+            ["left", "right", "top", "bottom"].map((side) => /* @__PURE__ */ jsx(
+              "span",
+              {
+                className: `port ${side}`,
+                hidden: !diagram.edges.some(({ from, to, out = "right", in: input = "left" }) => from === i && out === side || to === i && input === side)
+              },
+              side
+            ))
+          ] }, `${node.label}-${i}`);
         }) }),
         /* @__PURE__ */ jsx("p", { className: "diagram-note", children: diagram.note })
       ] })
@@ -8046,17 +8382,19 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion: motion2, re
     });
     gsap.set(stages, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
     gsap.set(panels, { xPercent: -50, yPercent: -50, transformPerspective: 1500, transformOrigin: "50% 50%" });
-    panels.forEach((p, i) => gsap.set(p, {
-      x: layout === "desktop" ? 60 + (i - mid) * (scene.clientWidth < 1100 ? 120 : 230) : (i - mid) * Math.min(40, scene.clientWidth * 0.08),
-      y: layout === "desktop" ? 35 + (i === midIndex ? -10 : 35) : i === midIndex ? -6 : 10,
-      z: -i * 100,
-      rotationY: -32,
-      rotationX: 12,
-      rotationZ: -3,
-      scale: layout === "desktop" ? scene.clientWidth < 1100 ? 0.52 : 0.68 : panelFit * 0.8,
-      autoAlpha: i === 0 ? 1 : 0.9,
-      zIndex: count - i
-    }));
+    panels.forEach(
+      (p, i) => gsap.set(p, {
+        x: layout === "desktop" ? 60 + (i - mid) * (scene.clientWidth < 1100 ? 120 : 230) : (i - mid) * Math.min(40, scene.clientWidth * 0.08),
+        y: layout === "desktop" ? 35 + (i === midIndex ? -10 : 35) : i === midIndex ? -6 : 10,
+        z: -i * 100,
+        rotationY: -32,
+        rotationX: 12,
+        rotationZ: -3,
+        scale: layout === "desktop" ? scene.clientWidth < 1100 ? 0.52 : 0.68 : panelFit * 0.8,
+        autoAlpha: i === 0 ? 1 : 0.9,
+        zIndex: count - i
+      })
+    );
     for (let pass = 0; pass < 3 && count > 1; pass++) {
       const overflow = panels[count - 1].getBoundingClientRect().right - viewport.getBoundingClientRect().right + (layout === "desktop" ? 40 : 12);
       if (overflow <= 1) break;
@@ -8108,18 +8446,24 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion: motion2, re
     chapters.forEach((chapter, i) => {
       const t2 = INTRO + i * CHAPTER;
       tl.addLabel(`flow-${i}`, t2 + 0.6);
-      panels.forEach((panel, j) => tl.to(panel, {
-        x: j === i ? 0 : j < i ? -580 : 530,
-        y: j === i ? 0 : 40,
-        z: j === i ? 50 : -500,
-        rotationY: j === i ? -8 : j < i ? 35 : -35,
-        rotationX: j === i ? 5 : 12,
-        rotationZ: 0,
-        scale: () => j === i ? panelFit : panelFit * 0.74,
-        autoAlpha: j === i ? 1 : 0,
-        zIndex: j === i ? 10 : 1,
-        duration: 1
-      }, t2 - 0.7));
+      panels.forEach(
+        (panel, j) => tl.to(
+          panel,
+          {
+            x: j === i ? 0 : j < i ? -580 : 530,
+            y: j === i ? 0 : 40,
+            z: j === i ? 50 : -500,
+            rotationY: j === i ? -8 : j < i ? 35 : -35,
+            rotationX: j === i ? 5 : 12,
+            rotationZ: 0,
+            scale: () => j === i ? panelFit : panelFit * 0.74,
+            autoAlpha: j === i ? 1 : 0,
+            zIndex: j === i ? 10 : 1,
+            duration: 1
+          },
+          t2 - 0.7
+        )
+      );
       tl.to(copies[i], { autoAlpha: 1, y: 0, duration: 0.55 }, t2);
       const items = copies[i].querySelectorAll("li");
       if (chapter.kind === "build") {
@@ -8157,7 +8501,17 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion: motion2, re
           const incoming = sets.filter((set2) => Number(set2.dataset.to) === k);
           if (n > 0 && incoming.length) {
             const go = at;
-            tl.set(incoming, { opacity: 1 }, go).fromTo(incoming.flatMap((set2) => [...set2.querySelectorAll(".signal,.signal-halo")]), { strokeDashoffset: 0 }, { strokeDashoffset: -100, duration: DOT, ease: "sine.inOut", immediateRender: false }, go).fromTo(incoming.map((set2) => set2.querySelector(".signal-trail")), { strokeDashoffset: 16 }, { strokeDashoffset: -84, duration: DOT, ease: "sine.inOut", immediateRender: false }, go).set(incoming, { opacity: 0 }, go + DOT);
+            tl.set(incoming, { opacity: 1 }, go).fromTo(
+              incoming.flatMap((set2) => [...set2.querySelectorAll(".signal,.signal-halo")]),
+              { strokeDashoffset: 0 },
+              { strokeDashoffset: -100, duration: DOT, ease: "sine.inOut", immediateRender: false },
+              go
+            ).fromTo(
+              incoming.map((set2) => set2.querySelector(".signal-trail")),
+              { strokeDashoffset: 16 },
+              { strokeDashoffset: -84, duration: DOT, ease: "sine.inOut", immediateRender: false },
+              go
+            ).set(incoming, { opacity: 0 }, go + DOT);
             at += DOT - 0.04;
           }
           if (!firstOfStep.has(step)) firstOfStep.set(step, at);
@@ -8176,17 +8530,23 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion: motion2, re
       tl.to(copies[i], { autoAlpha: 0, y: -20, duration: 0.4 }, t2 + CHAPTER - 0.85);
     });
     tl.to(stages, { ...stageAt(0.5, 0.48), duration: 1.1 }, finaleAt).to(".chapter-nav,.scroll-hint", { autoAlpha: 0, duration: 0.5 }, finaleAt);
-    panels.forEach((p, i) => tl.to(p, {
-      x: () => (i - mid) * Math.min(320, scene.clientWidth * 0.25),
-      y: i === midIndex ? 145 : -95,
-      z: -200,
-      scale: () => layout === "desktop" ? 0.57 : panelFit * 0.8,
-      rotationY: (i - mid) * -12,
-      rotationX: 5,
-      rotationZ: (i - mid) * 2,
-      autoAlpha: 0.16,
-      duration: 1.1
-    }, finaleAt));
+    panels.forEach(
+      (p, i) => tl.to(
+        p,
+        {
+          x: () => (i - mid) * Math.min(320, scene.clientWidth * 0.25),
+          y: i === midIndex ? 145 : -95,
+          z: -200,
+          scale: () => layout === "desktop" ? 0.57 : panelFit * 0.8,
+          rotationY: (i - mid) * -12,
+          rotationX: 5,
+          rotationZ: (i - mid) * 2,
+          autoAlpha: 0.16,
+          duration: 1.1
+        },
+        finaleAt
+      )
+    );
     tl.to(".flow-finale", { autoAlpha: 1, y: 0, duration: 0.85 }, finaleAt + 0.55).to({}, { duration: FINALE_HOLD });
     const trigger = tl.scrollTrigger;
     let resumeProgress = null;
@@ -8230,7 +8590,8 @@ function setupStory({ gsap, ScrollTrigger, element, content, motion: motion2, re
   viewportResize.observe(element);
   viewportResize.observe(viewport);
   const browserResize = () => {
-    if (Math.abs(window.innerWidth - fittedWindowWidth) > 1 || Math.abs(window.innerHeight - fittedWindowHeight) > 140 || Math.abs(headerOffset() - fittedHeader) > 1) scheduleRebuild();
+    if (Math.abs(window.innerWidth - fittedWindowWidth) > 1 || Math.abs(window.innerHeight - fittedWindowHeight) > 140 || Math.abs(headerOffset() - fittedHeader) > 1)
+      scheduleRebuild();
   };
   window.addEventListener("resize", browserResize);
   window.addEventListener("orientationchange", scheduleRebuild);
@@ -8331,10 +8692,13 @@ function ProcessStory({ id, content, motion: motionProp, className = "", hero = 
   const [geometryRevision, setGeometryRevision] = useState(0);
   const [near, setNear] = useState(hero);
   const stopLenis = useRef(null);
-  useEffect(() => () => {
-    stopLenis.current?.();
-    stopLenis.current = null;
-  }, []);
+  useEffect(
+    () => () => {
+      stopLenis.current?.();
+      stopLenis.current = null;
+    },
+    []
+  );
   useEffect(() => {
     const el = root.current;
     if (!el || near) return void 0;
@@ -8342,12 +8706,15 @@ function ProcessStory({ id, content, motion: motionProp, className = "", hero = 
       setNear(true);
       return void 0;
     }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        setNear(true);
-        io.disconnect();
-      }
-    }, { rootMargin: "150% 0px 150% 0px" });
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "150% 0px 150% 0px" }
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
@@ -8505,7 +8872,13 @@ function buildProcessStory({ heading, consultHref = "/free-consultation", proces
             { icon: "clipboard", label: "Scope & features", caption: "REQUIREMENTS", x: 54, y: 38, step: 1, color: BLUE },
             { icon: "layers", label: "Tech & priorities", caption: "DELIVERY PLAN", x: 77, y: 38, step: 1, color: PURPLE }
           ],
-          edges: [{ from: 0, to: 1 }, { from: 0, to: 2 }, { from: 1, to: 3 }, { from: 2, to: 3 }, { from: 3, to: 4 }]
+          edges: [
+            { from: 0, to: 1 },
+            { from: 0, to: 2 },
+            { from: 1, to: 3 },
+            { from: 2, to: 3 },
+            { from: 3, to: 4 }
+          ]
         }
       },
       {
@@ -8553,7 +8926,12 @@ function buildProcessStory({ heading, consultHref = "/free-consultation", proces
             { icon: "wrench", label: "Maintenance", caption: "ONGOING", x: 77, y: 22, step: 1, color: PURPLE },
             { icon: "lifebuoy", label: "Improvements", caption: "AS YOU GROW", x: 77, y: 64, step: 1, color: BLUE }
           ],
-          edges: [{ from: 0, to: 1 }, { from: 1, to: 2 }, { from: 2, to: 3 }, { from: 2, to: 4 }]
+          edges: [
+            { from: 0, to: 1 },
+            { from: 1, to: 2 },
+            { from: 2, to: 3 },
+            { from: 2, to: 4 }
+          ]
         }
       }
     ],
@@ -8568,7 +8946,19 @@ function buildProcessStory({ heading, consultHref = "/free-consultation", proces
     footer: { disclaimer: "Illustrative visuals — every project is scoped to your business.", scrollHint: "Scroll to explore" }
   };
 }
-const destinations = { about: ["Company", "/about", "user"], team: ["Our team", "/about", "user"], process: ["Development process", "/process", "rocket"], process_roadmap: ["Development process", "/process", "rocket"], tools: ["Technology stack", "/technology", "code"], architecture_diagram: ["Technology stack", "/technology", "code"], packages: ["Packages", "/packages", "layers"], quote: ["Start a project", "/contact", "messages"], faq: ["Frequently asked questions", "/contact", "messages"], audit_tool: ["Free website audit", "/free-website-audit", "search"], consultation_form: ["Free consultation", "/free-consultation", "calendar"] };
+const destinations = {
+  about: ["Company", "/about", "user"],
+  team: ["Our team", "/about", "user"],
+  process: ["Development process", "/process", "rocket"],
+  process_roadmap: ["Development process", "/process", "rocket"],
+  tools: ["Technology stack", "/technology", "code"],
+  architecture_diagram: ["Technology stack", "/technology", "code"],
+  packages: ["Packages", "/packages", "layers"],
+  quote: ["Start a project", "/contact", "messages"],
+  faq: ["Frequently asked questions", "/contact", "messages"],
+  audit_tool: ["Free website audit", "/free-website-audit", "search"],
+  consultation_form: ["Free consultation", "/free-consultation", "calendar"]
+};
 function Preview({ id, data, kind }) {
   const site = useSite();
   const [label, to, icon2] = destinations[kind];
@@ -8608,7 +8998,8 @@ function HomePreview({ page, preview = false }) {
     const { id, type, data } = s;
     if (type === "hero") return /* @__PURE__ */ jsx(TopTechHero, { id, data }, id);
     if (type === "capabilities" && hasHero) return null;
-    if (type === "solution_grid" || type === "services" || type === "services_detail") return isPublicLink(site, "/solutions") ? /* @__PURE__ */ jsx(SolutionGrid, { id, data }, id) : null;
+    if (type === "solution_grid" || type === "services" || type === "services_detail")
+      return isPublicLink(site, "/solutions") ? /* @__PURE__ */ jsx(SolutionGrid, { id, data }, id) : null;
     if (type === "about") return /* @__PURE__ */ jsx(CompanyHighlights, { id, data }, id);
     if (type === "tools") return /* @__PURE__ */ jsx(TechnologyHighlights, { id, data }, id);
     if (type === "projects") return isPublicLink(site, "/portfolio") ? /* @__PURE__ */ jsx(HomeRecentProjects, { id, data }, id) : null;
@@ -8624,10 +9015,11 @@ function HomePreview({ page, preview = false }) {
     sections.map((s) => {
       const block = render2(s);
       if (!block) return null;
-      if (s.type === "hero") return /* @__PURE__ */ jsxs(Fragment$1, { children: [
-        block,
-        /* @__PURE__ */ jsx("div", { className: "mh", children: /* @__PURE__ */ jsx(MobileExperts, {}) })
-      ] }, s.id);
+      if (s.type === "hero")
+        return /* @__PURE__ */ jsxs(Fragment$1, { children: [
+          block,
+          /* @__PURE__ */ jsx("div", { className: "mh", children: /* @__PURE__ */ jsx(MobileExperts, {}) })
+        ] }, s.id);
       if (!hasHero || !hasMobileVersion(s)) return /* @__PURE__ */ jsx(Fragment$1, { children: block }, s.id);
       return /* @__PURE__ */ jsxs(Fragment$1, { children: [
         /* @__PURE__ */ jsx("div", { className: "tts-desk-only", children: block }),
@@ -8752,7 +9144,20 @@ function validateTheme(theme) {
 function themeVariables(theme) {
   const t2 = { ...DEFAULT_THEME, ...theme };
   const v = validateTheme(t2).length ? DEFAULT_THEME : t2;
-  return { "--color-navy": v.navy, "--color-blue": v.blue, "--color-blue-strong": v.blueStrong, "--color-ice": v.ice, "--color-deep": v.blueStrong, "--color-cyan": v.ice, "--tts-blue": v.blue, "--tts-blue-dark": `color-mix(in srgb, ${v.blueStrong} 85%, black)`, "--tts-red": v.red, "--tts-red-soft": `color-mix(in srgb, ${v.red} 10%, white)`, "--font-heading": FONT_OPTIONS[v.headingFont], "--font-body": FONT_OPTIONS[v.bodyFont] };
+  return {
+    "--color-navy": v.navy,
+    "--color-blue": v.blue,
+    "--color-blue-strong": v.blueStrong,
+    "--color-ice": v.ice,
+    "--color-deep": v.blueStrong,
+    "--color-cyan": v.ice,
+    "--tts-blue": v.blue,
+    "--tts-blue-dark": `color-mix(in srgb, ${v.blueStrong} 85%, black)`,
+    "--tts-red": v.red,
+    "--tts-red-soft": `color-mix(in srgb, ${v.red} 10%, white)`,
+    "--font-heading": FONT_OPTIONS[v.headingFont],
+    "--font-body": FONT_OPTIONS[v.bodyFont]
+  };
 }
 function RelatedContent({ path }) {
   const site = useSite();
@@ -8809,7 +9214,17 @@ function WhatsAppAction() {
       /* @__PURE__ */ jsx("small", { children: "WhatsApp" })
     ] })
   ] });
-  return /^[1-9]\d{7,14}$/.test(number) ? /* @__PURE__ */ jsx("a", { className: "tts-whatsapp", href: `https://wa.me/${number}?text=${encodeURIComponent("Hello TopTechSolutions, I would like to discuss a project and get a quote.")}`, target: "_blank", rel: "noopener noreferrer", "aria-label": "Chat for a quote on WhatsApp", children: content }) : isPublicLink(site, "/contact") ? /* @__PURE__ */ jsxs(Link, { className: "tts-whatsapp", to: "/contact", "aria-label": "Contact us for a quote", children: [
+  return /^[1-9]\d{7,14}$/.test(number) ? /* @__PURE__ */ jsx(
+    "a",
+    {
+      className: "tts-whatsapp",
+      href: `https://wa.me/${number}?text=${encodeURIComponent("Hello TopTechSolutions, I would like to discuss a project and get a quote.")}`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      "aria-label": "Chat for a quote on WhatsApp",
+      children: content
+    }
+  ) : isPublicLink(site, "/contact") ? /* @__PURE__ */ jsxs(Link, { className: "tts-whatsapp", to: "/contact", "aria-label": "Contact us for a quote", children: [
     /* @__PURE__ */ jsx(SocialLogo, { platform: "whatsapp", size: 25 }),
     /* @__PURE__ */ jsxs("span", { children: [
       "Discuss / Get a Quote",

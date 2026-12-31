@@ -7,3 +7,8 @@ package-lock.json
 coverage
 *.md
 database/migrations
+# Article texts are content (compared with the database on start-up), not code
+database/seeds/articles
+# Generated files
+cinematic-hero/hero-standalone.html
+client/src/assets/cards/meta.json

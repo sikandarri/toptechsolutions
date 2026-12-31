@@ -20,9 +20,14 @@ export function TopRatedBadges({ compact = false, className = '' }) {
         const url = social.find((s) => s.platform === platform)?.url;
         const inner = (
           <>
-            <span className={`trb-logo is-${platform}`} aria-hidden="true"><SocialLogo platform={platform} size={compact ? 18 : 22} /></span>
+            <span className={`trb-logo is-${platform}`} aria-hidden="true">
+              <SocialLogo platform={platform} size={compact ? 18 : 22} />
+            </span>
             <span className="trb-text">
-              <strong><Award size={compact ? 13 : 15} aria-hidden="true" />Top Rated</strong>
+              <strong>
+                <Award size={compact ? 13 : 15} aria-hidden="true" />
+                Top Rated
+              </strong>
               <small>on {name}</small>
             </span>
             {url ? <ArrowUpRight size={16} className="trb-arrow" aria-hidden="true" /> : null}

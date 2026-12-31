@@ -12,7 +12,11 @@ const MIN_WORDS = 800;
 const DIR = () => path.join(config.paths.seeds, 'articles');
 // A body that is still an earlier bundled version (it opens with the quick-answer box) may be refreshed.
 const replaceable = (html) => words(html) < MIN_WORDS || /^<blockquote class="quick-answer">/.test(String(html || '').trim());
-const words = (html) => String(html || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const words = (html) =>
+  String(html || '')
+    .replace(/<[^>]+>/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
 
 export async function upgradeLongArticles(conn, updatePage, log = () => {}) {
   let files;

@@ -86,7 +86,12 @@ export function Shell() {
       </a>
       {/* Sidebar (desktop) */}
       <aside className="sticky top-0 hidden h-svh flex-col overflow-y-auto admin-sidebar bg-navy p-4 text-white lg:flex">
-        <div className="admin-brand mb-5 flex items-center gap-3 px-2"><img src="/tts-brand.svg" alt=""/><div className="font-extrabold">TopTechSolutions<small>Content management</small></div></div>
+        <div className="admin-brand mb-5 flex items-center gap-3 px-2">
+          <img src="/tts-brand.svg" alt="" />
+          <div className="font-extrabold">
+            TopTechSolutions<small>Content management</small>
+          </div>
+        </div>
         {nav}
         <a
           href="/"

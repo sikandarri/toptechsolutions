@@ -10,7 +10,10 @@ import { createAsset } from '../services/media.js';
 
 // Section intros on the homepage: section id → [old text, new text].
 export const HOME_INTROS = {
-  'business-challenges': ['', 'Choose the problem that sounds most like yours. Each card leads to the service, free audit or solution that helps you fix it, with clear next steps.'],
+  'business-challenges': [
+    '',
+    'Choose the problem that sounds most like yours. Each card leads to the service, free audit or solution that helps you fix it, with clear next steps.',
+  ],
   services: [
     'Get your customized solutions — complete web solutions to take your business online.',
     'Get your customized solutions — complete web solutions to take your business online. From websites and apps to automation and marketing, each service is planned around your goals.',
@@ -37,14 +40,21 @@ export const CHALLENGE_TEXT = {
 
 // Service card summaries that fit on one line: old → new.
 export const SERVICE_SUMMARIES = {
-  'Build reliable applications, APIs and business systems around your workflows.': 'Build reliable applications, APIs and business systems around your workflows, so your software fits the way your team works.',
+  'Build reliable applications, APIs and business systems around your workflows.':
+    'Build reliable applications, APIs and business systems around your workflows, so your software fits the way your team works.',
   'Connected mobile experiences for Android and iOS.': 'Connected mobile experiences for Android and iOS, from the first design to an app your customers can use every day.',
-  'Deploy and maintain scalable applications with reliable infrastructure.': 'Deploy and maintain scalable applications with reliable infrastructure, so your software stays online as your business grows.',
-  'Make informed technology decisions and keep your software maintained.': 'Make informed technology decisions and keep your software maintained, with clear advice on what to build next.',
-  'Consistent, on-brand posts and a content calendar managed for you.': 'Consistent, on-brand posts and a content calendar managed for you, so your pages stay active between campaigns.',
-  'Create an online store with an intuitive purchasing journey.': 'Create an online store with an intuitive purchasing journey, from product pages and the basket to a secure checkout.',
-  'Improve discoverability and identify technical performance opportunities.': 'Improve discoverability and identify technical performance opportunities, so more customers find you in search.',
-  'Plan campaigns and measure how visitors engage with your business.': 'Plan campaigns and measure how visitors engage with your business, so your budget goes where it works best.',
+  'Deploy and maintain scalable applications with reliable infrastructure.':
+    'Deploy and maintain scalable applications with reliable infrastructure, so your software stays online as your business grows.',
+  'Make informed technology decisions and keep your software maintained.':
+    'Make informed technology decisions and keep your software maintained, with clear advice on what to build next.',
+  'Consistent, on-brand posts and a content calendar managed for you.':
+    'Consistent, on-brand posts and a content calendar managed for you, so your pages stay active between campaigns.',
+  'Create an online store with an intuitive purchasing journey.':
+    'Create an online store with an intuitive purchasing journey, from product pages and the basket to a secure checkout.',
+  'Improve discoverability and identify technical performance opportunities.':
+    'Improve discoverability and identify technical performance opportunities, so more customers find you in search.',
+  'Plan campaigns and measure how visitors engage with your business.':
+    'Plan campaigns and measure how visitors engage with your business, so your budget goes where it works best.',
 };
 
 // Website screenshots supplied by the owner (database/seeds/assets/portfolio). They form each
@@ -131,7 +141,11 @@ export async function removeFirstScreenshots(conn) {
       conn,
     );
     if (!rows.length) continue;
-    await query(`DELETE FROM project_images WHERE id IN (${rows.map(() => '?').join(',')})`, rows.map((r) => r.id), conn);
+    await query(
+      `DELETE FROM project_images WHERE id IN (${rows.map(() => '?').join(',')})`,
+      rows.map((r) => r.id),
+      conn,
+    );
     for (const r of rows) {
       const used = await queryOne('SELECT COUNT(*) AS n FROM project_images WHERE media_id = ?', [r.media_id], conn);
       if (Number(used.n) === 0) await query('UPDATE media_assets SET deleted_at = COALESCE(deleted_at, UTC_TIMESTAMP()) WHERE id = ?', [r.media_id], conn);

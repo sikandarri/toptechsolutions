@@ -49,14 +49,16 @@ export function dashboardRouter() {
       const pages = await queryOne(
         'SELECT COUNT(*) AS total, COALESCE(SUM(published_revision_id IS NOT NULL AND (published_at IS NULL OR published_at <= UTC_TIMESTAMP())), 0) AS published, COALESCE(SUM(draft_dirty = 1), 0) AS dirty FROM pages',
       );
-      const articles = await queryOne("SELECT COUNT(*) AS total, COALESCE(SUM(published_revision_id IS NOT NULL AND published_at > UTC_TIMESTAMP()),0) AS scheduled, COALESCE(SUM(published_revision_id IS NOT NULL AND (published_at IS NULL OR published_at <= UTC_TIMESTAMP())),0) AS published FROM pages WHERE category <> '' AND slug <> 'home'");
+      const articles = await queryOne(
+        "SELECT COUNT(*) AS total, COALESCE(SUM(published_revision_id IS NOT NULL AND published_at > UTC_TIMESTAMP()),0) AS scheduled, COALESCE(SUM(published_revision_id IS NOT NULL AND (published_at IS NULL OR published_at <= UTC_TIMESTAMP())),0) AS published FROM pages WHERE category <> '' AND slug <> 'home'",
+      );
       const projects = await queryOne("SELECT COUNT(*) AS total, COALESCE(SUM(status = 'published'), 0) AS published FROM projects");
       const services = await queryOne("SELECT COUNT(*) AS total, COALESCE(SUM(status = 'published'), 0) AS published FROM services");
       const faqs = await queryOne("SELECT COUNT(*) AS total, COALESCE(SUM(status = 'published'), 0) AS published FROM faqs");
       const media = await queryOne('SELECT COUNT(*) AS total FROM media_assets WHERE deleted_at IS NULL');
       const drafts = await query('SELECT id, title, slug, draft_updated_at FROM pages WHERE draft_dirty = 1 ORDER BY draft_updated_at DESC LIMIT 8');
       out.content = {
-        articles: {total:Number(articles.total),scheduled:Number(articles.scheduled),published:Number(articles.published)},
+        articles: { total: Number(articles.total), scheduled: Number(articles.scheduled), published: Number(articles.published) },
         pages: { total: Number(pages.total), published: Number(pages.published), withDraftChanges: Number(pages.dirty) },
         projects: { total: Number(projects.total), published: Number(projects.published) },
         services: { total: Number(services.total), published: Number(services.published) },
@@ -113,7 +115,9 @@ export function seoRouter() {
   const router = Router();
   router.get('/overview', requirePermission('content:read'), async (req, res) => {
     const settings = await getAllSettings();
-    const pages = await query('SELECT id, slug, title, meta_title, meta_description, canonical_url, noindex, published_revision_id, published_at FROM pages ORDER BY is_system DESC, id');
+    const pages = await query(
+      'SELECT id, slug, title, meta_title, meta_description, canonical_url, noindex, published_revision_id, published_at FROM pages ORDER BY is_system DESC, id',
+    );
     const projects = await query('SELECT id, slug, name, category, summary, meta_title, meta_description, noindex, status FROM projects ORDER BY sort_order, id');
     const services = await query('SELECT id, slug, title, summary, meta_title, meta_description, noindex, status FROM services ORDER BY sort_order, id');
     const sitemap = await listSitemapEntries();
@@ -134,7 +138,7 @@ export function seoRouter() {
           metaDescription: p.meta_description,
           canonicalUrl: p.canonical_url,
           noindex: Boolean(p.noindex),
-          published: p.published_revision_id !== null && (!p.published_at || new Date(p.published_at)<=new Date()),
+          published: p.published_revision_id !== null && (!p.published_at || new Date(p.published_at) <= new Date()),
           inSitemap: inSitemap.has(pagePath(p.slug)),
         })),
         ...projects.map((p) => ({

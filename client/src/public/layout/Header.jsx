@@ -22,15 +22,32 @@ export function BrandMark({ brand, light = false, footer = false }) {
   const mobile = footer ? desktop : brand.logoHeightMobile || Math.min(desktop, 40);
   const showName = brand.showName !== false;
   const showTagline = showName && brand.showTagline !== false && brand.tagline;
-  const selectedLogo = footer ? (brand.footerLogo || brand.logo) : brand.logo;
+  const selectedLogo = footer ? brand.footerLogo || brand.logo : brand.logo;
   const useNavbarArtwork = !footer && !light && !selectedLogo?.url;
-  const useFullNavbarArtwork = useNavbarArtwork && showTagline && String(brand.name || '').toLowerCase() === 'toptechsolutions' && String(brand.tagline || '').trim().toLowerCase() === 'full stack web development';
+  const useFullNavbarArtwork =
+    useNavbarArtwork &&
+    showTagline &&
+    String(brand.name || '').toLowerCase() === 'toptechsolutions' &&
+    String(brand.tagline || '')
+      .trim()
+      .toLowerCase() === 'full stack web development';
   if (useFullNavbarArtwork) {
-    return <span className="brand-logo tts-navbar-lockup flex items-center" style={{ '--logo-h': `${desktop}px`, '--logo-h-sm': `${mobile}px` }}><img src="/tts-navbar-logo.webp" alt={`${brand.name} — ${brand.tagline}`} width="760" height="133" className="brand-img tts-navbar-logo object-contain" /></span>;
+    return (
+      <span className="brand-logo tts-navbar-lockup flex items-center" style={{ '--logo-h': `${desktop}px`, '--logo-h-sm': `${mobile}px` }}>
+        <img src="/tts-navbar-logo.webp" alt={`${brand.name} — ${brand.tagline}`} width="760" height="133" className="brand-img tts-navbar-logo object-contain" />
+      </span>
+    );
   }
   return (
     <span className="brand-logo flex items-center gap-3" style={{ '--logo-h': `${desktop}px`, '--logo-h-sm': `${mobile}px` }}>
-      <img src={useNavbarArtwork ? "/tts-navbar-mark.webp" : (selectedLogo?.url || "/tts-brand.svg")} {...logoSrcSet(useNavbarArtwork ? null : selectedLogo, Math.max(desktop, mobile))} alt={showName ? '' : brand.name} width="100" height="48" className="brand-img tts-brand-img w-auto flex-none object-contain" />
+      <img
+        src={useNavbarArtwork ? '/tts-navbar-mark.webp' : selectedLogo?.url || '/tts-brand.svg'}
+        {...logoSrcSet(useNavbarArtwork ? null : selectedLogo, Math.max(desktop, mobile))}
+        alt={showName ? '' : brand.name}
+        width="100"
+        height="48"
+        className="brand-img tts-brand-img w-auto flex-none object-contain"
+      />
       {showName ? (
         <span className="leading-none">
           <span className="block font-[family-name:var(--font-heading)] text-[1.3rem] font-extrabold tracking-[-0.03em]">
@@ -70,7 +87,7 @@ const GOALS = [
 function goalMenu(services) {
   const seen = new Set();
   return GOALS.map(([label, match, fallback]) => {
-    const svc = match && services.find(s => match.test(s.title) && !s.parentServiceId);
+    const svc = match && services.find((s) => match.test(s.title) && !s.parentServiceId);
     return [label, svc ? `/services/${svc.slug}` : fallback];
   }).filter(([label]) => !seen.has(label) && seen.add(label));
 }
@@ -86,9 +103,40 @@ export function Header() {
   const [desktopMenu, setDesktopMenu] = useState(null);
   // Kept out of the header menu (their pages stay live and reachable from menus, footer and content).
   const HIDDEN_IN_HEADER = new Set(['company', 'services', 'expertise']);
-  const links = distinctHeaderLabels((site.navigation.header || []).filter(item => isPublicLink(site,item.url) && !HIDDEN_IN_HEADER.has(String(item.label || '').trim().toLowerCase())));
+  const links = distinctHeaderLabels(
+    (site.navigation.header || []).filter(
+      (item) =>
+        isPublicLink(site, item.url) &&
+        !HIDDEN_IN_HEADER.has(
+          String(item.label || '')
+            .trim()
+            .toLowerCase(),
+        ),
+    ),
+  );
   const { headerCtaLabel, headerCtaUrl } = site.layout;
-  const menus = { '/solutions': [...goalMenu(site.services || []), ['View all services', '/solutions']], '/services': [['All published services','/services'],...(site.services || []).filter(s=>!(site.services || []).some(p=>p.id===s.parentServiceId)).flatMap(s=>[[s.title,`/services/${s.slug}`],...(site.services || []).filter(child=>child.parentServiceId===s.id).map(child=>[`↳ ${child.title}`,`/services/${child.slug}`])]),['Customized business systems','/custom-solutions']], '/about': [['About us','/about'],['Development process','/process'],['Technology stack','/technology']], '/blog': [['Articles','/blog'],['Website guides','/guides']] }; 
+  const menus = {
+    '/solutions': [...goalMenu(site.services || []), ['View all services', '/solutions']],
+    '/services': [
+      ['All published services', '/services'],
+      ...(site.services || [])
+        .filter((s) => !(site.services || []).some((p) => p.id === s.parentServiceId))
+        .flatMap((s) => [
+          [s.title, `/services/${s.slug}`],
+          ...(site.services || []).filter((child) => child.parentServiceId === s.id).map((child) => [`↳ ${child.title}`, `/services/${child.slug}`]),
+        ]),
+      ['Customized business systems', '/custom-solutions'],
+    ],
+    '/about': [
+      ['About us', '/about'],
+      ['Development process', '/process'],
+      ['Technology stack', '/technology'],
+    ],
+    '/blog': [
+      ['Articles', '/blog'],
+      ['Website guides', '/guides'],
+    ],
+  };
 
   useEffect(() => {
     setOpen(false);
@@ -129,7 +177,11 @@ export function Header() {
   const isCurrent = (url) => {
     if (url.includes('#')) return false;
     const path = location.pathname;
-    const groups = { '/about': ['/process','/technology'], '/solutions': ['/custom-solutions','/challenges'], '/blog': ['/guides', ...(site.articles || []).map(a=>`/${a.slug}`)] };
+    const groups = {
+      '/about': ['/process', '/technology'],
+      '/solutions': ['/custom-solutions', '/challenges'],
+      '/blog': ['/guides', ...(site.articles || []).map((a) => `/${a.slug}`)],
+    };
     return url === '/' ? path === '/' : path === url || path.startsWith(`${url}/`) || Boolean(groups[url]?.includes(path));
   };
 
@@ -148,17 +200,21 @@ export function Header() {
               const children = (menus[item.url] || []).filter(([, url]) => isPublicLink(site, url));
               const expanded = desktopMenu === item.id && children.length > 0;
               return (
-                <li key={item.id} className={`tts-nav-item${expanded ? ' tts-nav-expanded' : ''}`}
-                  onPointerEnter={(event) => { if (event.pointerType === 'mouse') setDesktopMenu(children.length ? item.id : null); }}
+                <li
+                  key={item.id}
+                  className={`tts-nav-item${expanded ? ' tts-nav-expanded' : ''}`}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') setDesktopMenu(children.length ? item.id : null);
+                  }}
                   onPointerLeave={(event) => {
                     if (event.pointerType === 'mouse' && !event.currentTarget.querySelector('.tts-dropdown-panel')?.contains(document.activeElement)) {
-                      setDesktopMenu(previous => previous === item.id ? null : previous);
+                      setDesktopMenu((previous) => (previous === item.id ? null : previous));
                     }
                   }}
                   onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) setDesktopMenu(previous => previous === item.id ? null : previous);
-                  }}>
-
+                    if (!event.currentTarget.contains(event.relatedTarget)) setDesktopMenu((previous) => (previous === item.id ? null : previous));
+                  }}
+                >
                   <SmartLink
                     to={item.url}
                     newTab={item.newTab}
@@ -168,16 +224,28 @@ export function Header() {
                   >
                     {item.label}
                   </SmartLink>
-                  {children.length > 0 && <div className="tts-dropdown">
-                    <button type="button" className="tts-dropdown-trigger" data-dropdown-id={item.id}
-                      aria-label={`${item.label} submenu`} aria-expanded={expanded} aria-controls={`desktop-submenu-${item.id}`}
-                      onClick={() => setDesktopMenu(previous => previous === item.id ? null : item.id)}>
-                      <ChevronDown size={15} aria-hidden="true" />
-                    </button>
-                    <div id={`desktop-submenu-${item.id}`} className="tts-dropdown-panel" hidden={!expanded}>
-                      {children.map(([label,url]) => <SmartLink key={url} to={url} onClick={() => setDesktopMenu(null)}>{label}</SmartLink>)}
+                  {children.length > 0 && (
+                    <div className="tts-dropdown">
+                      <button
+                        type="button"
+                        className="tts-dropdown-trigger"
+                        data-dropdown-id={item.id}
+                        aria-label={`${item.label} submenu`}
+                        aria-expanded={expanded}
+                        aria-controls={`desktop-submenu-${item.id}`}
+                        onClick={() => setDesktopMenu((previous) => (previous === item.id ? null : item.id))}
+                      >
+                        <ChevronDown size={15} aria-hidden="true" />
+                      </button>
+                      <div id={`desktop-submenu-${item.id}`} className="tts-dropdown-panel" hidden={!expanded}>
+                        {children.map(([label, url]) => (
+                          <SmartLink key={url} to={url} onClick={() => setDesktopMenu(null)}>
+                            {label}
+                          </SmartLink>
+                        ))}
+                      </div>
                     </div>
-                  </div>}
+                  )}
                 </li>
               );
             })}
@@ -185,8 +253,12 @@ export function Header() {
         </nav>
 
         <div className="flex flex-none items-center gap-2">
-          {isPublicLink(site,"/free-website-audit") && <Link to="/free-website-audit" className="tts-audit-link tts-nav-audit hidden min-[75rem]:inline-flex">Free Website Audit <ArrowRight size={15} aria-hidden="true" /></Link>}
-          {headerCtaLabel && isPublicLink(site,headerCtaUrl) ? (
+          {isPublicLink(site, '/free-website-audit') && (
+            <Link to="/free-website-audit" className="tts-audit-link tts-nav-audit hidden min-[75rem]:inline-flex">
+              Free Website Audit <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          )}
+          {headerCtaLabel && isPublicLink(site, headerCtaUrl) ? (
             <SmartLink to={headerCtaUrl} className="btn btn-primary btn-sm hidden min-[30rem]:inline-flex xl:!min-h-11 xl:!text-[0.9375rem]">
               {headerCtaLabel}
               <ArrowRight size={17} aria-hidden="true" />
@@ -231,12 +303,31 @@ export function Header() {
                     >
                       {item.label}
                     </SmartLink>
-                    {menus[item.url]?.some(([,url])=>isPublicLink(site,url)) ? <details className="tts-mobile-dropdown"><summary>Explore {item.label.toLowerCase()} <ChevronDown size={14}/></summary>{menus[item.url].filter(([,url])=>isPublicLink(site,url)).map(([label,url])=><SmartLink key={url} to={url} onClick={()=>setOpen(false)}>{label}</SmartLink>)}</details> : null}
+                    {menus[item.url]?.some(([, url]) => isPublicLink(site, url)) ? (
+                      <details className="tts-mobile-dropdown">
+                        <summary>
+                          Explore {item.label.toLowerCase()} <ChevronDown size={14} />
+                        </summary>
+                        {menus[item.url]
+                          .filter(([, url]) => isPublicLink(site, url))
+                          .map(([label, url]) => (
+                            <SmartLink key={url} to={url} onClick={() => setOpen(false)}>
+                              {label}
+                            </SmartLink>
+                          ))}
+                      </details>
+                    ) : null}
                   </li>
                 );
               })}
-              {isPublicLink(site,"/free-website-audit") && <li><Link to="/free-website-audit" className="flex min-h-12 items-center px-4 text-blue-strong font-bold">Free Website Audit</Link></li>}
-              {headerCtaLabel && isPublicLink(site,headerCtaUrl) ? (
+              {isPublicLink(site, '/free-website-audit') && (
+                <li>
+                  <Link to="/free-website-audit" className="flex min-h-12 items-center px-4 text-blue-strong font-bold">
+                    Free Website Audit
+                  </Link>
+                </li>
+              )}
+              {headerCtaLabel && isPublicLink(site, headerCtaUrl) ? (
                 <li className="pt-2">
                   <SmartLink to={headerCtaUrl} onClick={() => setOpen(false)} className="btn btn-primary w-full">
                     {headerCtaLabel}

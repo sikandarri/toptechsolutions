@@ -29,22 +29,45 @@ function ProjectSlides({ project, playing, offset }) {
     }, SLIDE_MS + offset);
     return () => clearTimeout(first);
   }, [run, idx, count, offset]);
-  useEffect(() => { setSeen((s) => Math.max(s, idx)); }, [idx]);
+  useEffect(() => {
+    setSeen((s) => Math.max(s, idx));
+  }, [idx]);
   const alt = (s, i) => s.alt || `${project.name} website screenshot ${i + 1}`;
   return (
     <div className="rp2-show" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
       <SmartLink to={`/portfolio/${project.slug}`} className="rp2-frame" aria-label={`${project.name} case study`}>
-        <span className="rp2-chrome" aria-hidden="true"><i /><i /><i /><span>{hostOf(project.liveUrl) || project.name}</span></span>
+        <span className="rp2-chrome" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <span>{hostOf(project.liveUrl) || project.name}</span>
+        </span>
         <span className="rp2-shot">
-          {slides.map((s, i) => (i <= seen + 1 || i === idx ? (
-            <Picture key={i} media={s.media} alt={i === idx ? alt(s, i) : ''} className={`rp2-slide${i === idx ? ' is-on' : ''}`} sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 92vw" />
-          ) : null))}
+          {slides.map((s, i) =>
+            i <= seen + 1 || i === idx ? (
+              <Picture
+                key={i}
+                media={s.media}
+                alt={i === idx ? alt(s, i) : ''}
+                className={`rp2-slide${i === idx ? ' is-on' : ''}`}
+                sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 92vw"
+              />
+            ) : null,
+          )}
         </span>
       </SmartLink>
       {count > 1 ? (
         <div className="rp2-dots" role="group" aria-label={`${project.name} screenshots`}>
           {slides.map((s, i) => (
-            <button key={i} type="button" className={i === idx ? 'is-on' : undefined} aria-label={`Show screenshot ${i + 1} of ${count}`} aria-pressed={i === idx} onClick={() => setIdx(i)} style={i === idx && run ? { '--ms': `${SLIDE_MS + offset}ms` } : undefined} />
+            <button
+              key={i}
+              type="button"
+              className={i === idx ? 'is-on' : undefined}
+              aria-label={`Show screenshot ${i + 1} of ${count}`}
+              aria-pressed={i === idx}
+              onClick={() => setIdx(i)}
+              style={i === idx && run ? { '--ms': `${SLIDE_MS + offset}ms` } : undefined}
+            />
           ))}
         </div>
       ) : null}
@@ -52,7 +75,13 @@ function ProjectSlides({ project, playing, offset }) {
   );
 }
 
-const hostOf = (url) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; } };
+const hostOf = (url) => {
+  try {
+    return new URL(url).host.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
 
 export function RecentProjects({ id, data = {}, projects = [] }) {
   const ref = useRef(null);
@@ -70,7 +99,10 @@ export function RecentProjects({ id, data = {}, projects = [] }) {
             {data.intro ? <p className="rp2-intro">{data.intro}</p> : null}
           </div>
           {data.cta?.label && data.cta?.url ? (
-            <SmartLink to={data.cta.url} className="rp2-all">{data.cta.label}<ArrowRight size={16} aria-hidden="true" /></SmartLink>
+            <SmartLink to={data.cta.url} className="rp2-all">
+              {data.cta.label}
+              <ArrowRight size={16} aria-hidden="true" />
+            </SmartLink>
           ) : null}
         </div>
 
@@ -83,10 +115,20 @@ export function RecentProjects({ id, data = {}, projects = [] }) {
                   {p.category ? <span className="rp2-cat">{p.category}</span> : null}
                   <h3>{p.name}</h3>
                   <div className="rp2-actions">
-                    <SmartLink to={`/portfolio/${p.slug}`} className="rp2-link">Case study<ArrowRight size={15} aria-hidden="true" /></SmartLink>
+                    <SmartLink to={`/portfolio/${p.slug}`} className="rp2-link">
+                      Case study
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </SmartLink>
                     {p.liveUrl ? (
-                      <a className="rp2-link rp2-link-live" href={p.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Visit the live ${p.name} website (opens in a new tab)`}>
-                        Live site<ExternalLink size={14} aria-hidden="true" />
+                      <a
+                        className="rp2-link rp2-link-live"
+                        href={p.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Visit the live ${p.name} website (opens in a new tab)`}
+                      >
+                        Live site
+                        <ExternalLink size={14} aria-hidden="true" />
                       </a>
                     ) : null}
                   </div>

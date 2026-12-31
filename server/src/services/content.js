@@ -57,19 +57,25 @@ async function buildSite() {
   const [nav, social, services, tools, faqs, projects, tagRows, imageRows, team, articleRows, pageRows, redirects] = await Promise.all([
     query('SELECT id, location, label, url, open_new_tab FROM navigation_items WHERE visible = 1 ORDER BY location, sort_order, id'),
     query("SELECT id, platform, label, url FROM social_links WHERE visible = 1 AND verified = 1 AND url <> '' ORDER BY sort_order, id"),
-    query("SELECT id, title, slug, icon, image_media_id, image_alt, summary, details_html, updated_at, parent_service_id, related_paths, price_min, price_max, currency, price_unit, show_price, show_in_solutions FROM services WHERE status = 'published' ORDER BY sort_order, id"),
+    query(
+      "SELECT id, title, slug, icon, image_media_id, image_alt, summary, details_html, updated_at, parent_service_id, related_paths, price_min, price_max, currency, price_unit, show_price, show_in_solutions FROM services WHERE status = 'published' ORDER BY sort_order, id",
+    ),
     query("SELECT id, label, logo_key, logo_media_id FROM tools WHERE status = 'published' ORDER BY sort_order, id"),
     query("SELECT id, question, answer_html, icon FROM faqs WHERE status = 'published' ORDER BY sort_order, id"),
     query("SELECT * FROM projects WHERE status = 'published' ORDER BY sort_order, id"),
     query("SELECT t.project_id, t.tag FROM project_tags t JOIN projects p ON p.id = t.project_id WHERE p.status = 'published' ORDER BY t.sort_order, t.tag"),
     query("SELECT i.project_id, i.media_id, i.alt_text FROM project_images i JOIN projects p ON p.id = i.project_id WHERE p.status = 'published' ORDER BY i.sort_order, i.id"),
-    query("SELECT id, name, role, education, experience, bio, expertise, responsibilities, photo_media_id, photo_alt FROM team_members WHERE status = 'published' ORDER BY sort_order, id"),
+    query(
+      "SELECT id, name, role, education, experience, bio, expertise, responsibilities, photo_media_id, photo_alt FROM team_members WHERE status = 'published' ORDER BY sort_order, id",
+    ),
     query(
       `SELECT p.slug, r.title, p.category, p.meta_description, p.og_media_id, p.published_at, r.created_at AS revised_at, r.content_json
          FROM pages p JOIN content_revisions r ON r.id = p.published_revision_id
         WHERE p.category <> '' AND (p.published_at IS NULL OR p.published_at <= UTC_TIMESTAMP()) ORDER BY p.published_at DESC, p.id DESC`,
     ),
-    query('SELECT p.slug, r.title, p.meta_description, p.category, published_revision_id IS NOT NULL AND (published_at IS NULL OR published_at <= UTC_TIMESTAMP()) AS live FROM pages p LEFT JOIN content_revisions r ON r.id = p.published_revision_id'),
+    query(
+      'SELECT p.slug, r.title, p.meta_description, p.category, published_revision_id IS NOT NULL AND (published_at IS NULL OR published_at <= UTC_TIMESTAMP()) AS live FROM pages p LEFT JOIN content_revisions r ON r.id = p.published_revision_id',
+    ),
     getActiveRedirects(settings.seo.baseUrl),
   ]);
 
@@ -103,28 +109,30 @@ async function buildSite() {
   const map = await getMediaMap(mediaIds);
   const media = (id) => (id ? (map.get(Number(id)) ?? null) : null);
 
-  const liveSlugs = new Set(pageRows.filter(p => p.live).map(p => p.slug));
-  const isFinal = path => !redirects.has(path) && !Object.hasOwn(SERVICE_ALIASES,path);
-  const publicRedirects = Object.fromEntries([...redirects.keys()].map(path=>[path,finalRedirect(path,redirects)?.to ?? null]));
-  const publicPaths = [...liveSlugs].filter(slug=>!pagePath(slug).startsWith('/solutions/') && isFinal(pagePath(slug))).map(pagePath);
-  const liveProjects = liveSlugs.has('portfolio') && isFinal('/portfolio') ? projects.filter(p=>isFinal(`/portfolio/${p.slug}`)) : [];
+  const liveSlugs = new Set(pageRows.filter((p) => p.live).map((p) => p.slug));
+  const isFinal = (path) => !redirects.has(path) && !Object.hasOwn(SERVICE_ALIASES, path);
+  const publicRedirects = Object.fromEntries([...redirects.keys()].map((path) => [path, finalRedirect(path, redirects)?.to ?? null]));
+  const publicPaths = [...liveSlugs].filter((slug) => !pagePath(slug).startsWith('/solutions/') && isFinal(pagePath(slug))).map(pagePath);
+  const liveProjects = liveSlugs.has('portfolio') && isFinal('/portfolio') ? projects.filter((p) => isFinal(`/portfolio/${p.slug}`)) : [];
   // Service pages live under /services/… while either listing page (Services or Solutions) is live.
   const servicesListed = (liveSlugs.has('services') && isFinal('/services')) || (liveSlugs.has('solutions') && isFinal('/solutions'));
-  const liveServices = servicesListed ? services.filter(s=>isFinal(`/services/${s.slug}`)) : [];
-  publicPaths.push(...liveProjects.map(p => `/portfolio/${p.slug}`), ...liveServices.map(s => `/services/${s.slug}`));
+  const liveServices = servicesListed ? services.filter((s) => isFinal(`/services/${s.slug}`)) : [];
+  publicPaths.push(...liveProjects.map((p) => `/portfolio/${p.slug}`), ...liveServices.map((s) => `/services/${s.slug}`));
   const navigation = { header: [], footer_quick: [], footer_services: [], footer_legal: [] };
   for (const item of nav) {
-    const url = publicDestination(legacyHomeDestination(item.url),publicRedirects,settings.seo.baseUrl);
-    if (isPublicLink({publicPaths,publicRedirects},url)) navigation[item.location]?.push({ id: Number(item.id), label: item.label, url, newTab: Boolean(item.open_new_tab) });
+    const url = publicDestination(legacyHomeDestination(item.url), publicRedirects, settings.seo.baseUrl);
+    if (isPublicLink({ publicPaths, publicRedirects }, url)) navigation[item.location]?.push({ id: Number(item.id), label: item.label, url, newTab: Boolean(item.open_new_tab) });
   }
-  for (const key of Object.keys(navigation)) navigation[key]=uniqueNavigation(navigation[key]);
+  for (const key of Object.keys(navigation)) navigation[key] = uniqueNavigation(navigation[key]);
   // Only real published targets are exposed; do not imply that a related project
   // is evidence of a service being delivered. Labels are the actual CMS titles.
   const relatedTargets = Object.fromEntries([
-    ...pageRows.filter(p=>p.live && publicPaths.includes(pagePath(p.slug))).map(p=>[pagePath(p.slug),{title:p.title,kind:p.category?'Guide / article':'Related page'}]),
-    ...liveProjects.map(p=>[`/portfolio/${p.slug}`,{title:p.name,kind:'Portfolio project'}]),
+    ...pageRows
+      .filter((p) => p.live && publicPaths.includes(pagePath(p.slug)))
+      .map((p) => [pagePath(p.slug), { title: p.title, kind: p.category ? 'Guide / article' : 'Related page' }]),
+    ...liveProjects.map((p) => [`/portfolio/${p.slug}`, { title: p.name, kind: 'Portfolio project' }]),
   ]);
-  const relatedContent = buildRelatedContent(liveServices,relatedTargets,publicRedirects);
+  const relatedContent = buildRelatedContent(liveServices, relatedTargets, publicRedirects);
 
   const contact = {};
   for (const [k, v] of Object.entries(settings.contact)) if (v) contact[k] = v;
@@ -159,7 +167,7 @@ async function buildSite() {
     contact,
     quoteForm: settings.quoteForm,
     leads: settings.leads,
-    articles: articles.filter(a=>publicPaths.includes(`/${a.slug}`)).map(({ coverId, ...a }) => ({ ...a, cover: media(coverId) })),
+    articles: articles.filter((a) => publicPaths.includes(`/${a.slug}`)).map(({ coverId, ...a }) => ({ ...a, cover: media(coverId) })),
     analyticsId: settings.integrations.analyticsId,
     publicPaths,
     publicRedirects,
@@ -176,10 +184,21 @@ async function buildSite() {
       summary: s.summary,
       detailsHtml: s.details_html,
       ...serviceCardFields(s),
-      showInSolutions: (s.show_in_solutions??null)===null?null:Boolean(s.show_in_solutions),
+      showInSolutions: (s.show_in_solutions ?? null) === null ? null : Boolean(s.show_in_solutions),
       parentServiceId: s.parent_service_id ? Number(s.parent_service_id) : null,
     })),
-    team: team.map((m) => ({ id: Number(m.id), name: m.name, role: m.role, education: m.education || '', experience: m.experience || '', bio: m.bio, expertise: lines(m.expertise), responsibilities: lines(m.responsibilities), photo: media(m.photo_media_id), photoAlt: m.photo_alt })),
+    team: team.map((m) => ({
+      id: Number(m.id),
+      name: m.name,
+      role: m.role,
+      education: m.education || '',
+      experience: m.experience || '',
+      bio: m.bio,
+      expertise: lines(m.expertise),
+      responsibilities: lines(m.responsibilities),
+      photo: media(m.photo_media_id),
+      photoAlt: m.photo_alt,
+    })),
     tools: tools.map((t) => ({ id: Number(t.id), label: t.label, logoKey: t.logo_key, logo: media(t.logo_media_id) })),
     faqs: faqs.map((f) => ({ id: Number(f.id), question: f.question, answerHtml: f.answer_html, icon: f.icon })),
     projects: liveProjects.map((p) => ({
@@ -199,11 +218,21 @@ async function buildSite() {
 }
 
 function normalizePublicHtml(value, site) {
-  if(Array.isArray(value)) return value.map(v=>normalizePublicHtml(v,site));
-  if(value && typeof value==='object') return Object.fromEntries(Object.entries(value).map(([k,v])=>[k, ['html','detailsHtml','bodyHtml','answerHtml'].includes(k) && typeof v==='string' ? publicRichText(v,site) : normalizePublicHtml(v,site)]));
+  if (Array.isArray(value)) return value.map((v) => normalizePublicHtml(v, site));
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [
+        k,
+        ['html', 'detailsHtml', 'bodyHtml', 'answerHtml'].includes(k) && typeof v === 'string' ? publicRichText(v, site) : normalizePublicHtml(v, site),
+      ]),
+    );
   return value;
 }
-export const getSite = () => cache.remember('site', async()=>{const site=await buildSite();return normalizePublicHtml(site,site);});
+export const getSite = () =>
+  cache.remember('site', async () => {
+    const site = await buildSite();
+    return normalizePublicHtml(site, site);
+  });
 
 export function getPublishedPage(slug) {
   return cache.remember(`page:${slug}`, async () => {
@@ -215,11 +244,11 @@ export function getPublishedPage(slug) {
       [slug],
     );
     if (!row) return null;
-    const content=JSON.parse(row.content_json);
-    const firstImage=[...collectMediaIds((content.sections||[]).filter(sec=>sec.visible!==false&&sec.type!=='cta_banner'))][0];
-    const candidates=[row.og_media_id,firstImage].filter(Boolean);
-    const imageMap=await getMediaMap(candidates);
-    const og=candidates.map(id=>imageMap.get(Number(id))).find(Boolean)||null;
+    const content = JSON.parse(row.content_json);
+    const firstImage = [...collectMediaIds((content.sections || []).filter((sec) => sec.visible !== false && sec.type !== 'cta_banner'))][0];
+    const candidates = [row.og_media_id, firstImage].filter(Boolean);
+    const imageMap = await getMediaMap(candidates);
+    const og = candidates.map((id) => imageMap.get(Number(id))).find(Boolean) || null;
     return {
       slug: row.slug,
       title: row.title,
@@ -230,7 +259,7 @@ export function getPublishedPage(slug) {
       noindex: Boolean(row.noindex),
       ogImage: og?.url ?? '',
       publishedAt: iso(row.published_at),
-      updatedAt: latestDate(row.published_at,row.seo_updated_at,row.revision_created_at),
+      updatedAt: latestDate(row.published_at, row.seo_updated_at, row.revision_created_at),
       sections: await resolveSections(content),
     };
   });
@@ -282,34 +311,39 @@ export function getPublishedService(slug) {
       ...serviceCardFields(s),
       ...serviceEditorial(s),
       noindex: Boolean(s.noindex),
-      ...((s.faq_items ?? null) === null ? {faqItems:editorialFaqs(s.slug)} : {}),
-      showInSolutions: (s.show_in_solutions??null)===null?null:Boolean(s.show_in_solutions),
+      ...((s.faq_items ?? null) === null ? { faqItems: editorialFaqs(s.slug) } : {}),
+      showInSolutions: (s.show_in_solutions ?? null) === null ? null : Boolean(s.show_in_solutions),
       parentServiceId: s.parent_service_id ? Number(s.parent_service_id) : null,
     };
   });
 }
 
 // Everything a public route needs, used by SSR. Mirrors the REST endpoints the browser calls.
-const lines = (v) => String(v || '').split(/\r?\n/).map((l) => l.replace(/^[-•*\s]+/, '').trim()).filter(Boolean).slice(0, 12);
+const lines = (v) =>
+  String(v || '')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^[-•*\s]+/, '').trim())
+    .filter(Boolean)
+    .slice(0, 12);
 
 export async function resolveRouteData(pathname, site = null) {
   const source = normalizePath(pathname);
   const redirects = await getActiveRedirects(site?.seo?.baseUrl);
-  const redirect = finalRedirect(source,redirects);
+  const redirect = finalRedirect(source, redirects);
   // Never return a second HTML content page if the structural upgrade has not yet installed its redirect.
-  if (!redirect && Object.hasOwn(SERVICE_ALIASES,source)) return {kind:'notfound'};
+  if (!redirect && Object.hasOwn(SERVICE_ALIASES, source)) return { kind: 'notfound' };
   if (redirect === null || (redirect && !/^\/(?!\/)/.test(redirect.to))) return { kind: 'notfound' };
   const route = resolveRoute(redirect?.to || source);
   if (route.kind === 'page') {
     const page = await getPublishedPage(route.slug);
-    if (page) return { kind: 'page', page: normalizePublicHtml(page,site || await getSite()) };
+    if (page) return { kind: 'page', page: normalizePublicHtml(page, site || (await getSite())) };
   } else if (route.kind === 'project') {
-    const project = !redirects.has('/portfolio') && await getPublishedPage('portfolio') ? await getPublishedProject(route.slug) : null;
-    if (project) return { kind: 'project', project: normalizePublicHtml(project,site || await getSite()) };
+    const project = !redirects.has('/portfolio') && (await getPublishedPage('portfolio')) ? await getPublishedProject(route.slug) : null;
+    if (project) return { kind: 'project', project: normalizePublicHtml(project, site || (await getSite())) };
   } else if (route.kind === 'service') {
-    const listed = (!redirects.has('/services') && await getPublishedPage('services')) || (!redirects.has('/solutions') && await getPublishedPage('solutions'));
+    const listed = (!redirects.has('/services') && (await getPublishedPage('services'))) || (!redirects.has('/solutions') && (await getPublishedPage('solutions')));
     const service = listed ? await getPublishedService(route.slug) : null;
-    if (service) return { kind: 'service', service: normalizePublicHtml(service,site || await getSite()) };
+    if (service) return { kind: 'service', service: normalizePublicHtml(service, site || (await getSite())) };
   }
   return { kind: 'notfound' };
 }
@@ -319,17 +353,27 @@ export function listSitemapEntries() {
   return cache.remember('sitemap', async () => {
     const settings = await getAllSettings();
     const [pages, projects, services, parents, redirects] = await Promise.all([
-      query(`SELECT p.slug,p.published_at,p.canonical_url,p.seo_updated_at,r.created_at AS revision_created_at,r.content_json FROM pages p JOIN content_revisions r ON r.id=p.published_revision_id WHERE p.noindex=0 AND (p.published_at IS NULL OR p.published_at <= UTC_TIMESTAMP()) ORDER BY p.id`),
+      query(
+        `SELECT p.slug,p.published_at,p.canonical_url,p.seo_updated_at,r.created_at AS revision_created_at,r.content_json FROM pages p JOIN content_revisions r ON r.id=p.published_revision_id WHERE p.noindex=0 AND (p.published_at IS NULL OR p.published_at <= UTC_TIMESTAMP()) ORDER BY p.id`,
+      ),
       query("SELECT slug, updated_at FROM projects WHERE status = 'published' AND noindex = 0 ORDER BY sort_order, id"),
       query("SELECT slug, public_updated_at AS updated_at FROM services WHERE status = 'published' AND noindex = 0 ORDER BY sort_order, id"),
-      query("SELECT slug FROM pages WHERE slug IN ('solutions','portfolio','services') AND published_revision_id IS NOT NULL AND (published_at IS NULL OR published_at <= UTC_TIMESTAMP())"),
+      query(
+        "SELECT slug FROM pages WHERE slug IN ('solutions','portfolio','services') AND published_revision_id IS NOT NULL AND (published_at IS NULL OR published_at <= UTC_TIMESTAMP())",
+      ),
       getActiveRedirects(),
     ]);
     return [
-      ...pages.filter(p => !pagePath(p.slug).startsWith('/solutions/') && canonicalMatches(p.canonical_url, pagePath(p.slug), settings.seo.baseUrl)).map((p) => ({ path: pagePath(p.slug), lastmod: pageLastmod(p) })),
-      ...projects.filter(()=>parents.some(p=>p.slug==='portfolio') && !redirects.has('/portfolio')).map((p) => ({ path: `/portfolio/${p.slug}`, lastmod: iso(p.updated_at) })),
-      ...services.filter(()=>(parents.some(p=>p.slug==='services') && !redirects.has('/services')) || (parents.some(p=>p.slug==='solutions') && !redirects.has('/solutions'))).map((s) => ({ path: `/services/${s.slug}`, lastmod: iso(s.updated_at) })),
-    ].filter(entry=>!redirects.has(entry.path) && !Object.hasOwn(SERVICE_ALIASES,entry.path));
+      ...pages
+        .filter((p) => !pagePath(p.slug).startsWith('/solutions/') && canonicalMatches(p.canonical_url, pagePath(p.slug), settings.seo.baseUrl))
+        .map((p) => ({ path: pagePath(p.slug), lastmod: pageLastmod(p) })),
+      ...projects
+        .filter(() => parents.some((p) => p.slug === 'portfolio') && !redirects.has('/portfolio'))
+        .map((p) => ({ path: `/portfolio/${p.slug}`, lastmod: iso(p.updated_at) })),
+      ...services
+        .filter(() => (parents.some((p) => p.slug === 'services') && !redirects.has('/services')) || (parents.some((p) => p.slug === 'solutions') && !redirects.has('/solutions')))
+        .map((s) => ({ path: `/services/${s.slug}`, lastmod: iso(s.updated_at) })),
+    ].filter((entry) => !redirects.has(entry.path) && !Object.hasOwn(SERVICE_ALIASES, entry.path));
   });
 }
 
@@ -339,7 +383,7 @@ export function getActiveRedirects(baseUrl) {
     const rows = await query('SELECT from_path, to_url, status_code FROM redirects WHERE active = 1');
     // The one-time upgrade writes structural redirects to the database. No
     // fallback is applied before a conflicting administrator row is reviewed.
-    return new Map(rows.map(r=>[r.from_path,{to:sameOriginPath(r.to_url,origin),status:Number(r.status_code)}]));
+    return new Map(rows.map((r) => [r.from_path, { to: sameOriginPath(r.to_url, origin), status: Number(r.status_code) }]));
   });
 }
 
@@ -459,16 +503,24 @@ export async function publishPage(req, id, note = '', scheduledAt = null) {
 }
 
 export async function scheduleArticles(req, firstId = null, days = 2) {
-  const result = await withTransaction(async conn => {
-    const rows = await query("SELECT id, published_at FROM pages WHERE category <> '' AND published_revision_id IS NOT NULL AND slug <> 'home' ORDER BY COALESCE(published_at, created_at), id FOR UPDATE", [], conn);
-    if (firstId && !rows.some(p=>Number(p.id)===firstId)) throw errors.invalid('Choose an article with a published revision.');
-    const ordered = firstId ? [...rows.filter(p=>Number(p.id)===firstId), ...rows.filter(p=>Number(p.id)!==firstId)] : rows;
+  const result = await withTransaction(async (conn) => {
+    const rows = await query(
+      "SELECT id, published_at FROM pages WHERE category <> '' AND published_revision_id IS NOT NULL AND slug <> 'home' ORDER BY COALESCE(published_at, created_at), id FOR UPDATE",
+      [],
+      conn,
+    );
+    if (firstId && !rows.some((p) => Number(p.id) === firstId)) throw errors.invalid('Choose an article with a published revision.');
+    const ordered = firstId ? [...rows.filter((p) => Number(p.id) === firstId), ...rows.filter((p) => Number(p.id) !== firstId)] : rows;
     const now = new Date();
     for (const [index, row] of ordered.entries()) {
-      await query('UPDATE pages SET published_at = ? WHERE id = ?', [index === 0 && row.published_at && new Date(row.published_at) <= now ? row.published_at : publicationTime(now,index,days), row.id], conn);
+      await query(
+        'UPDATE pages SET published_at = ? WHERE id = ?',
+        [index === 0 && row.published_at && new Date(row.published_at) <= now ? row.published_at : publicationTime(now, index, days), row.id],
+        conn,
+      );
     }
     await audit(req, 'article.schedule_batch', 'site', 'articles', { firstId: Number(ordered[0]?.id) || null, days, count: ordered.length }, conn);
-    return {count:ordered.length};
+    return { count: ordered.length };
   });
   cache.invalidate();
   return result;
@@ -501,8 +553,8 @@ export async function listRevisions(pageId) {
     note: r.note,
     createdAt: iso(r.created_at),
     author: r.author_name || r.author_email || 'System',
-    isPublished: Number(page.published_revision_id) === Number(r.id) && publicationStatus(page.published_revision_id,page.published_at)==='published',
-    isScheduled: Number(page.published_revision_id) === Number(r.id) && publicationStatus(page.published_revision_id,page.published_at)==='scheduled',
+    isPublished: Number(page.published_revision_id) === Number(r.id) && publicationStatus(page.published_revision_id, page.published_at) === 'published',
+    isScheduled: Number(page.published_revision_id) === Number(r.id) && publicationStatus(page.published_revision_id, page.published_at) === 'scheduled',
   }));
 }
 

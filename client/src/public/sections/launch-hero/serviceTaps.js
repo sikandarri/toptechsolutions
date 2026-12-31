@@ -36,7 +36,7 @@ export function createServiceTaps(onChange) {
     }
   }
   function begin(index, pointerType, point) {
-    if (pointerType !== "touch") {
+    if (pointerType !== 'touch') {
       clear();
       return;
     }
@@ -51,8 +51,7 @@ export function createServiceTaps(onChange) {
     press = null;
     // Some Safari versions deliver the subsequent click as a MouseEvent.
     // Preserve the original touch until click, including after pointerleave.
-    const touch = native.pointerType === "touch" ||
-      (event.detail !== 0 && (start || native.sourceCapabilities?.firesTouchEvents));
+    const touch = native.pointerType === 'touch' || (event.detail !== 0 && (start || native.sourceCapabilities?.firesTouchEvents));
     if (!touch || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       clear();
       return;

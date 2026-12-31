@@ -51,12 +51,25 @@ function ServiceCard({ service, parent, index, reduce, ref }) {
       transition={{ duration: 0.5, ease: EASE, delay: reduce ? 0 : Math.min(index, 8) * 0.05, layout: { duration: 0.45, ease: EASE } }}
     >
       <SmartLink to={`/services/${service.slug}`} className="tgc">
-        <span className="tgc-media">{photos ? <CardGallery images={photos} alt={service.title} host=".tgc" /> : service.image ? <Picture media={service.image} alt={service.imageAlt || ''} sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 45vw, 92vw" imgClassName="spc-img" /> : <span className="spc-fallback"><Icon name={service.icon} size={40} /></span>}</span>
+        <span className="tgc-media">
+          {photos ? (
+            <CardGallery images={photos} alt={service.title} host=".tgc" />
+          ) : service.image ? (
+            <Picture media={service.image} alt={service.imageAlt || ''} sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 45vw, 92vw" imgClassName="spc-img" />
+          ) : (
+            <span className="spc-fallback">
+              <Icon name={service.icon} size={40} />
+            </span>
+          )}
+        </span>
         <span className="tgc-body">
           {parent ? <span className="tgc-kicker">{parent.title}</span> : null}
           <h3 className="tgc-title">{service.title}</h3>
           {service.summary ? <span className="tgc-sum">{service.summary}</span> : null}
-          <span className="tgc-foot"><span className="tgc-price">Explore solution</span><ArrowRight size={18} aria-hidden="true" /></span>
+          <span className="tgc-foot">
+            <span className="tgc-price">Explore solution</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </span>
         </span>
       </SmartLink>
     </m.li>
@@ -78,7 +91,10 @@ export function SolutionsCatalog({ id, data = {} }) {
         <div className="page-container">
           <div className="spg-head">
             <div>
-              <p className="spg-eyebrow"><LayoutGrid size={15} aria-hidden="true" />{data.eyebrow || 'Solutions'}</p>
+              <p className="spg-eyebrow">
+                <LayoutGrid size={15} aria-hidden="true" />
+                {data.eyebrow || 'Solutions'}
+              </p>
               <h2 className="spg-heading">{data.heading || 'Explore all solutions'}</h2>
               {data.intro ? <p className="spg-intro">{data.intro}</p> : null}
             </div>

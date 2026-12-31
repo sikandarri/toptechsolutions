@@ -14,12 +14,7 @@ function materialTexture(image) {
 }
 function surface(name, image, planet) {
   const [x, y, w, h] = frames[name];
-  const geo = new T.PlaneGeometry(
-    w,
-    h,
-    Math.max(4, Math.ceil(w / 7)),
-    Math.max(4, Math.ceil(h / 7))
-  );
+  const geo = new T.PlaneGeometry(w, h, Math.max(4, Math.ceil(w / 7)), Math.max(4, Math.ceil(h / 7)));
   const pos = geo.getAttribute("position");
   for (let k = 0; k < pos.count; k++) {
     const u = x + w / 2 + pos.getX(k), v = y + h / 2 - pos.getY(k);
@@ -155,11 +150,7 @@ function setup(canvas, images) {
       const shift = lift(rise) * 1e3 * 0.894427 / 13.7;
       const yaw = tilts[i].yaw + (travel?.yaw ?? 0) + Math.sin(cycle + 0.56) * 0.022 * (opening?.idle ?? 1);
       const pitch = tilts[i].pitch + (travel?.pitch ?? 0);
-      root.position.set(
-        (i % 2 ? 333.6 : -333.6) + (travel?.x ?? 0) * 1200,
-        500 - modelY[i] * 1e3 - (travel?.y ?? 0) * 1e3 + shift,
-        0
-      );
+      root.position.set((i % 2 ? 333.6 : -333.6) + (travel?.x ?? 0) * 1200, 500 - modelY[i] * 1e3 - (travel?.y ?? 0) * 1e3 + shift, 0);
       root.scale.setScalar(scale * (travel?.scale ?? 1) * zoom(a));
       root.rotation.set(pitch, yaw, travel?.roll ?? 0, "YXZ");
       const pose = movement(i, clocks[i], clock, a);

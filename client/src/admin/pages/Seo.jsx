@@ -43,8 +43,18 @@ export function SeoPage() {
         description="Titles, descriptions, indexing and redirects. Structured data (Person, WebSite, FAQPage, Service, breadcrumbs) is generated automatically from published, visible content — never from unverified claims. Nothing here can guarantee rankings, rich results or AI citations."
       />
       <div className="space-y-5">
-        <KeywordManager/>
-        {data && <Card title="IndexNow status"><p className="text-sm text-slate">{data.indexNowEnabled ? (data.indexNowConfigured ? "Enabled; publication changes are checked every five minutes. Check server logs for accepted submissions." : "Enabled, but the server ownership key is missing or invalid.") : "Disabled. Configure the production domain and key before enabling."}</p></Card>}
+        <KeywordManager />
+        {data && (
+          <Card title="IndexNow status">
+            <p className="text-sm text-slate">
+              {data.indexNowEnabled
+                ? data.indexNowConfigured
+                  ? 'Enabled; publication changes are checked every five minutes. Check server logs for accepted submissions.'
+                  : 'Enabled, but the server ownership key is missing or invalid.'
+                : 'Disabled. Configure the production domain and key before enabling.'}
+            </p>
+          </Card>
+        )}
         {auth.can('settings:write:content') ? (
           <SettingsForm
             groupKey="seo"
@@ -61,9 +71,19 @@ export function SeoPage() {
               { key: 'titleTemplate', label: 'Title template for other pages', type: 'text', max: 110, help: 'Must contain %s, which is replaced by the page title.' },
               { key: 'defaultDescription', label: 'Default meta description', type: 'textarea', max: 320 },
               { key: 'defaultOgMediaId', label: 'Default social sharing image', type: 'mediaId', help: 'Recommended 1200×630.' },
-              {key:'allowTrainingBots',label:'Allow GPTBot and ClaudeBot (AI training)',type:'toggle',help:'Independent of AI search crawlers. Disabled by default.'},
-              {key:'internationalCoverage',label:'Accept project enquiries from the US and Europe',type:'toggle',help:'Shown in the footer and matching Organization / Service schema. Disable if this coverage is not accurate.'},
-              {key:'indexNowEnabled',label:'Enable IndexNow publishing notifications',type:'toggle',help:'Requires INDEXNOW_KEY in the server environment and the canonical production domain.'},
+              { key: 'allowTrainingBots', label: 'Allow GPTBot and ClaudeBot (AI training)', type: 'toggle', help: 'Independent of AI search crawlers. Disabled by default.' },
+              {
+                key: 'internationalCoverage',
+                label: 'Accept project enquiries from the US and Europe',
+                type: 'toggle',
+                help: 'Shown in the footer and matching Organization / Service schema. Disable if this coverage is not accurate.',
+              },
+              {
+                key: 'indexNowEnabled',
+                label: 'Enable IndexNow publishing notifications',
+                type: 'toggle',
+                help: 'Requires INDEXNOW_KEY in the server environment and the canonical production domain.',
+              },
               {
                 key: 'robotsPolicy',
                 label: 'Search engine visibility',

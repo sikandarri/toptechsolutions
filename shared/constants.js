@@ -53,7 +53,36 @@ export const ICON_NAMES = [
 ];
 
 // Built-in brand marks for the "Tools I Use" grid (Simple Icons, or a Lucide fallback).
-export const TOOL_LOGO_KEYS = ['vscode', 'react', 'nextjs', 'nodejs', 'python', 'express', 'mariadb', 'postgresql', 'mongodb', 'tailwindcss', 'figma', 'github', 'javascript', 'typescript', 'html5', 'css', 'reactrouter', 'threejs', 'mysql', 'mongoose', 'prisma', 'vite', 'git', 'hostinger', 'vitest', 'searchconsole', 'playwright', 'generic'];
+export const TOOL_LOGO_KEYS = [
+  'vscode',
+  'react',
+  'nextjs',
+  'nodejs',
+  'python',
+  'express',
+  'mariadb',
+  'postgresql',
+  'mongodb',
+  'tailwindcss',
+  'figma',
+  'github',
+  'javascript',
+  'typescript',
+  'html5',
+  'css',
+  'reactrouter',
+  'threejs',
+  'mysql',
+  'mongoose',
+  'prisma',
+  'vite',
+  'git',
+  'hostinger',
+  'vitest',
+  'searchconsole',
+  'playwright',
+  'generic',
+];
 
 export const SOCIAL_PLATFORMS = [
   'linkedin',

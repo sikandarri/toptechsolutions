@@ -28,4 +28,6 @@ const swap = (value) => {
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, swap(v)]));
   return value;
 };
-export function plainCopy(sections) { return swap(sections); }
+export function plainCopy(sections) {
+  return swap(sections);
+}

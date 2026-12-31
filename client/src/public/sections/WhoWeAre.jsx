@@ -10,11 +10,18 @@ import './who-we-are.css';
 export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {
   const Title = headingTag;
   const points = (data.points || []).filter((p) => p.title || p.text);
-  const paras = (data.statement || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const paras = (data.statement || '')
+    .split(/\n\s*\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
   return (
     <section id={id} className="wwa-mission">
       <span className="wwa-glow" aria-hidden="true" />
-      {crumbs ? <div className="page-container wwa-crumbs"><Breadcrumbs items={crumbs} /></div> : null}
+      {crumbs ? (
+        <div className="page-container wwa-crumbs">
+          <Breadcrumbs items={crumbs} />
+        </div>
+      ) : null}
       <div className={`page-container wwa-mission-inner${points.length ? '' : ' is-text'}`}>
         <div className="wwa-mission-copy">
           <div className="wwa-split">
@@ -24,14 +31,24 @@ export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {
               {paras.length ? <p className="wwa-lead">{paras[0]}</p> : null}
               {data.badges !== false ? <TopRatedBadges className="wwa-badges" /> : null}
             </div>
-            {paras.length > 1 ? <div className="wwa-prose">{paras.slice(1).map((para, i) => <p key={i} className="wwa-statement">{para}</p>)}</div> : null}
+            {paras.length > 1 ? (
+              <div className="wwa-prose">
+                {paras.slice(1).map((para, i) => (
+                  <p key={i} className="wwa-statement">
+                    {para}
+                  </p>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
         {points.length ? (
           <ul className="wwa-points">
             {points.map((p) => (
               <li key={p.title || p.text}>
-                <span className="wwa-point-ic" aria-hidden="true"><Icon name={p.icon || 'code'} size={22} /></span>
+                <span className="wwa-point-ic" aria-hidden="true">
+                  <Icon name={p.icon || 'code'} size={22} />
+                </span>
                 <span>
                   {p.title ? <strong>{p.title}</strong> : null}
                   {p.text ? <span>{p.text}</span> : null}
@@ -45,7 +62,13 @@ export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {
   );
 }
 
-const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+const initials = (name = '') =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
 
 // Both team members side by side: photo, name, role, profile, expertise and responsibilities.
 export function TeamProfiles({ id, data = {} }) {
@@ -63,11 +86,13 @@ export function TeamProfiles({ id, data = {} }) {
       <ul className={`wwa-profiles${team.length === 1 ? ' is-single' : ''}`}>
         {team.map((m) => (
           <li key={m.id} className="wwa-profile">
-            <div className={`wwa-photo${m.photo ? "" : " is-empty"}`}>
+            <div className={`wwa-photo${m.photo ? '' : ' is-empty'}`}>
               {m.photo ? (
                 <Picture media={m.photo} alt={m.photoAlt || `Photo of ${m.name}`} sizes="(min-width: 64rem) 36vw, 92vw" imgClassName="wwa-photo-img" />
               ) : (
-                <span className="wwa-initials" aria-hidden="true">{initials(m.name)}</span>
+                <span className="wwa-initials" aria-hidden="true">
+                  {initials(m.name)}
+                </span>
               )}
             </div>
             <div className="wwa-profile-body">
@@ -75,21 +100,48 @@ export function TeamProfiles({ id, data = {} }) {
               {m.role ? <p className="wwa-role">{m.role}</p> : null}
               {m.education || m.experience ? (
                 <dl className="wwa-pcreds">
-                  {m.education ? <div><dt><GraduationCap size={16} aria-hidden="true" />Education</dt><dd>{m.education}</dd></div> : null}
-                  {m.experience ? <div><dt><BriefcaseBusiness size={16} aria-hidden="true" />Experience</dt><dd>{m.experience}</dd></div> : null}
+                  {m.education ? (
+                    <div>
+                      <dt>
+                        <GraduationCap size={16} aria-hidden="true" />
+                        Education
+                      </dt>
+                      <dd>{m.education}</dd>
+                    </div>
+                  ) : null}
+                  {m.experience ? (
+                    <div>
+                      <dt>
+                        <BriefcaseBusiness size={16} aria-hidden="true" />
+                        Experience
+                      </dt>
+                      <dd>{m.experience}</dd>
+                    </div>
+                  ) : null}
                 </dl>
               ) : null}
               {m.bio ? <p className="wwa-bio">{m.bio}</p> : null}
               {m.expertise?.length ? (
                 <div className="wwa-block">
                   <h4>Expertise</h4>
-                  <ul className="wwa-chips">{m.expertise.map((x) => <li key={x}>{x}</li>)}</ul>
+                  <ul className="wwa-chips">
+                    {m.expertise.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
                 </div>
               ) : null}
               {m.responsibilities?.length ? (
                 <div className="wwa-block">
                   <h4>Responsibilities</h4>
-                  <ul className="wwa-duties">{m.responsibilities.map((x) => <li key={x}><Check size={16} aria-hidden="true" />{x}</li>)}</ul>
+                  <ul className="wwa-duties">
+                    {m.responsibilities.map((x) => (
+                      <li key={x}>
+                        <Check size={16} aria-hidden="true" />
+                        {x}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ) : null}
             </div>

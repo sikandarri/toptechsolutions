@@ -135,11 +135,16 @@ export function BulkImages() {
               setDrag(false);
               if (!running) addFiles(e.dataTransfer.files);
             }}
-            className={cx('flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center transition', drag ? 'border-blue-strong bg-ice' : 'border-[#b9cbe0] bg-[#f8fafc]')}
+            className={cx(
+              'flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center transition',
+              drag ? 'border-blue-strong bg-ice' : 'border-[#b9cbe0] bg-[#f8fafc]',
+            )}
           >
             <ImagePlus size={34} className="text-blue-strong" aria-hidden="true" />
             <p className="font-bold">Drag and drop all your images here</p>
-            <p className="text-sm text-slate">JPEG, PNG, WebP or AVIF. You can select many files at once. Numbers at the start of a name (“16-…”) and “(1)” at the end are ignored.</p>
+            <p className="text-sm text-slate">
+              JPEG, PNG, WebP or AVIF. You can select many files at once. Numbers at the start of a name (“16-…”) and “(1)” at the end are ignored.
+            </p>
             <Button variant="primary" icon={Upload} disabled={running} onClick={() => inputRef.current?.click()}>
               Select images
             </Button>
@@ -211,7 +216,12 @@ export function BulkImages() {
                 </div>
                 <StatusIcon status={row.status} />
                 {!running && row.status !== 'done' ? (
-                  <button type="button" className="rounded p-1 text-slate hover:bg-ice" aria-label={`Remove ${row.file.name}`} onClick={() => setQueue((q) => q.filter((r) => r.id !== row.id))}>
+                  <button
+                    type="button"
+                    className="rounded p-1 text-slate hover:bg-ice"
+                    aria-label={`Remove ${row.file.name}`}
+                    onClick={() => setQueue((q) => q.filter((r) => r.id !== row.id))}
+                  >
                     <X size={16} />
                   </button>
                 ) : null}

@@ -249,7 +249,8 @@ export function seedPages(media) {
             eyebrow: 'Still Don’t Have a Website?',
             titleLine: 'Your Next Customer / Is Looking Online.',
             titleAccent: 'Be Their First Choice in 2027.',
-            paragraph: 'Build a stronger digital presence with professional websites, targeted digital marketing, custom software, and AI automation. We create solutions around your business goals to help you reach customers, improve operations, and support growth. Discuss your project with us for a tailored plan and quote.',
+            paragraph:
+              'Build a stronger digital presence with professional websites, targeted digital marketing, custom software, and AI automation. We create solutions around your business goals to help you reach customers, improve operations, and support growth. Discuss your project with us for a tailored plan and quote.',
             primaryCta: { label: 'Get My Website Quote', url: '/#quote' },
             secondaryCta: { label: 'See What We Can Build', url: '/services' },
             note: 'Tell us about your business. Get a clear plan, timeline, and price before you commit.',

@@ -3,25 +3,51 @@ import { sanitizeRichText } from '../lib/sanitize.js';
 import { stories } from '../../../database/seeds/project-stories.js';
 
 const points = [
-  { label: 'Websites & apps', title: 'Digital Experiences That Deliver', text: 'We build fast, responsive websites and easy-to-use applications that help visitors find what they need and get in touch.', checks: 'Fast, responsive websites and easy-to-use applications.\nBuilt to turn visitors into enquiries.' },
-  { label: 'Integrations & automation', title: 'Connected, Automated Systems', text: 'We connect your applications, databases and workflows, and automate repetitive tasks so your team spends less time on manual work.', checks: 'Applications, databases and workflows connected.\nAutomation that takes over repetitive tasks.' },
-  { label: 'Software & dashboards', title: 'Scalable Solutions. Complete Control.', text: 'We build secure, flexible software and management dashboards that give your team control and can be extended as your business changes.', checks: 'Secure, flexible software and management dashboards.\nYour team stays in control as your business grows.' },
+  {
+    label: 'Websites & apps',
+    title: 'Digital Experiences That Deliver',
+    text: 'We build fast, responsive websites and easy-to-use applications that help visitors find what they need and get in touch.',
+    checks: 'Fast, responsive websites and easy-to-use applications.\nBuilt to turn visitors into enquiries.',
+  },
+  {
+    label: 'Integrations & automation',
+    title: 'Connected, Automated Systems',
+    text: 'We connect your applications, databases and workflows, and automate repetitive tasks so your team spends less time on manual work.',
+    checks: 'Applications, databases and workflows connected.\nAutomation that takes over repetitive tasks.',
+  },
+  {
+    label: 'Software & dashboards',
+    title: 'Scalable Solutions. Complete Control.',
+    text: 'We build secure, flexible software and management dashboards that give your team control and can be extended as your business changes.',
+    checks: 'Secure, flexible software and management dashboards.\nYour team stays in control as your business grows.',
+  },
 ];
-const companyBody = 'We design and build websites, web applications and automations for businesses. Whether you need a customer-facing website or an internal system, we build it around how your business works and keep it easy to extend as you grow.';
+const companyBody =
+  'We design and build websites, web applications and automations for businesses. Whether you need a customer-facing website or an internal system, we build it around how your business works and keep it easy to extend as you grow.';
 export const companyHighlights = [
   { title: 'Built around how you work', text: 'Software shaped around your processes, not a one-size-fits-all template.' },
   { title: 'Design and development together', text: 'Design and full-stack development in one place, from the interface to the database.' },
   { title: 'Easy to extend later', text: 'Code and structure that can be extended as your business changes.' },
 ];
 export function addCompanyHighlights(sections) {
-  return sections.map(section => section.type !== 'about' || section.data?.highlights?.length ? section : {
-    ...section, data: { ...section.data, highlights: companyHighlights.map(item => ({ ...item })) },
-  });
+  return sections.map((section) =>
+    section.type !== 'about' || section.data?.highlights?.length
+      ? section
+      : {
+          ...section,
+          data: { ...section.data, highlights: companyHighlights.map((item) => ({ ...item })) },
+        },
+  );
 }
 export function enrichCompany(sections) {
-  return sections.map(section => section.type !== 'about' ? section : {
-    ...section, data: { ...section.data, heading: 'Technology built around your business', body: companyBody, points: points.map(point => ({ ...point })) },
-  });
+  return sections.map((section) =>
+    section.type !== 'about'
+      ? section
+      : {
+          ...section,
+          data: { ...section.data, heading: 'Technology built around your business', body: companyBody, points: points.map((point) => ({ ...point })) },
+        },
+  );
 }
 
 const additionalTools = [

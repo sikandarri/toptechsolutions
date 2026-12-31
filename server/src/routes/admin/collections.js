@@ -55,12 +55,12 @@ function crudRouter(def) {
     if (def.validate) await def.validate(data, id);
     const cols = def.toColumns(data);
     if (cols.sort_order === undefined || cols.sort_order === null) delete cols.sort_order;
-    if(def.table==='services') {
+    if (def.table === 'services') {
       // Only public-facing changes advance the displayed service modification date.
       // Internal keyword edits and ordering do not change service detail content.
-      const privateFields=new Set(['focus_keyword','secondary_keywords','sort_order','show_in_solutions']);
-      const comparable=v=>v===null||v===undefined?'':String(v);
-      if(Object.keys(cols).some(k=>!privateFields.has(k)&&comparable(cols[k])!==comparable(priorRow[k]))) cols.public_updated_at=new Date();
+      const privateFields = new Set(['focus_keyword', 'secondary_keywords', 'sort_order', 'show_in_solutions']);
+      const comparable = (v) => (v === null || v === undefined ? '' : String(v));
+      if (Object.keys(cols).some((k) => !privateFields.has(k) && comparable(cols[k]) !== comparable(priorRow[k]))) cols.public_updated_at = new Date();
     }
     const names = Object.keys(cols);
     await query(`UPDATE ${def.table} SET ${names.map((n) => `${n} = ?`).join(', ')} WHERE id = ?`, [...Object.values(cols), id]);
@@ -122,30 +122,41 @@ export function servicesRouter() {
       showPrice: z.boolean().optional(),
       showInSolutions: z.boolean().optional(),
       noindex: z.boolean().optional(),
-      ...Object.fromEntries(editorialFields.map(k=>[k,multiline(3000).optional()])),
+      ...Object.fromEntries(editorialFields.map((k) => [k, multiline(3000).optional()])),
       focusKeyword: line(200).optional(),
       secondaryKeywords: multiline(3000).optional(),
-      faqItems: z.array(z.object({question:line(300,{required:true}),answer:multiline(3000,{required:true}),status:statusField()})).max(20).optional(),
+      faqItems: z
+        .array(z.object({ question: line(300, { required: true }), answer: multiline(3000, { required: true }), status: statusField() }))
+        .max(20)
+        .optional(),
       parentServiceId: z.number().int().nonnegative().optional(),
-      relatedPaths: multiline(6000).refine(v=>parseRelatedPaths(v).length<=40 && parseRelatedPaths(v).every(validRelatedPath),'Enter up to 40 page or portfolio paths, one per line.').optional(),
+      relatedPaths: multiline(6000)
+        .refine((v) => parseRelatedPaths(v).length <= 40 && parseRelatedPaths(v).every(validRelatedPath), 'Enter up to 40 page or portfolio paths, one per line.')
+        .optional(),
       status: statusField(),
       sortOrder: optionalSort,
     }),
     validate: async (data, id) => {
-      const prior = id ? await queryOne('SELECT price_min,price_max,show_price FROM services WHERE id=?',[id]) : null;
-      const min=data.priceMin===undefined?((prior?.price_min??null)===null?null:Number(prior.price_min)):data.priceMin;
-      const max=data.priceMax===undefined?((prior?.price_max??null)===null?null:Number(prior.price_max)):data.priceMax;
-      const show=data.showPrice ?? Boolean(Number(prior?.show_price));
-      if ((show || (min>0 && max>0)) && !validPriceRange(min,max)) throw errors.invalid('Enter a valid positive price range before showing prices.',{fields:{priceMax:'Maximum must be at least the positive minimum.'}});
+      const prior = id ? await queryOne('SELECT price_min,price_max,show_price FROM services WHERE id=?', [id]) : null;
+      const min = data.priceMin === undefined ? ((prior?.price_min ?? null) === null ? null : Number(prior.price_min)) : data.priceMin;
+      const max = data.priceMax === undefined ? ((prior?.price_max ?? null) === null ? null : Number(prior.price_max)) : data.priceMax;
+      const show = data.showPrice ?? Boolean(Number(prior?.show_price));
+      if ((show || (min > 0 && max > 0)) && !validPriceRange(min, max))
+        throw errors.invalid('Enter a valid positive price range before showing prices.', { fields: { priceMax: 'Maximum must be at least the positive minimum.' } });
       await assertUniqueSlug('services', data.slug, id, 'service');
       const reserved = Object.values(SERVICE_ALIASES);
-      const existing = id ? await queryOne('SELECT slug,parent_service_id FROM services WHERE id=?',[id]) : null;
-      if(existing && reserved.includes(`/services/${existing.slug}`) && data.slug!==existing.slug) throw errors.conflict('This is a canonical service address. Unpublish it instead of changing its slug.');
-      if(data.status==='published' && Object.hasOwn(SERVICE_ALIASES,`/services/${data.slug}`)) throw errors.conflict('This legacy address redirects to its canonical service. Keep this record as a draft and edit the canonical service instead.');
-      if(data.parentServiceId) {
-        const parent=await queryOne('SELECT id,parent_service_id FROM services WHERE id=?',[data.parentServiceId]);
-        const children=id ? await queryOne('SELECT id FROM services WHERE parent_service_id=? LIMIT 1',[id]) : null;
-        if(!parent || Number(parent.id)===id || parent.parent_service_id || children) throw errors.invalid('Choose a top-level parent; a service cannot be its own parent or create a nested hierarchy.',{fields:{parentServiceId:'Choose a top-level service with no parent.'}});
+      const existing = id ? await queryOne('SELECT slug,parent_service_id FROM services WHERE id=?', [id]) : null;
+      if (existing && reserved.includes(`/services/${existing.slug}`) && data.slug !== existing.slug)
+        throw errors.conflict('This is a canonical service address. Unpublish it instead of changing its slug.');
+      if (data.status === 'published' && Object.hasOwn(SERVICE_ALIASES, `/services/${data.slug}`))
+        throw errors.conflict('This legacy address redirects to its canonical service. Keep this record as a draft and edit the canonical service instead.');
+      if (data.parentServiceId) {
+        const parent = await queryOne('SELECT id,parent_service_id FROM services WHERE id=?', [data.parentServiceId]);
+        const children = id ? await queryOne('SELECT id FROM services WHERE parent_service_id=? LIMIT 1', [id]) : null;
+        if (!parent || Number(parent.id) === id || parent.parent_service_id || children)
+          throw errors.invalid('Choose a top-level parent; a service cannot be its own parent or create a nested hierarchy.', {
+            fields: { parentServiceId: 'Choose a top-level service with no parent.' },
+          });
       }
       if (data.imageMediaId) await assertMediaExists([data.imageMediaId]);
     },
@@ -159,19 +170,19 @@ export function servicesRouter() {
       details_html: d.detailsHtml,
       meta_title: d.metaTitle,
       meta_description: d.metaDescription,
-      ...(d.priceMin!==undefined ? {price_min:d.priceMin||null}:{}),
-      ...(d.priceMax!==undefined ? {price_max:d.priceMax||null}:{}),
-      ...(d.currency!==undefined ? {currency:d.currency}:{}),
-      ...(d.priceUnit!==undefined ? {price_unit:d.priceUnit}:{}),
-      ...(d.showPrice!==undefined ? {show_price:d.showPrice?1:0}:{}),
-      ...Object.fromEntries(editorialFields.flatMap((k,i)=>d[k]===undefined?[]:[[editorialColumns[i],d[k]]])),
-      ...(d.noindex!==undefined ? {noindex:d.noindex?1:0}:{}),
-      ...(d.showInSolutions!==undefined ? {show_in_solutions:d.showInSolutions?1:0}:{}),
-      ...(d.focusKeyword!==undefined ? {focus_keyword:d.focusKeyword}:{}),
-      ...(d.secondaryKeywords!==undefined ? {secondary_keywords:d.secondaryKeywords}:{}),
-      ...(d.faqItems!==undefined ? {faq_items:JSON.stringify(d.faqItems)}:{}),
-      ...(d.parentServiceId!==undefined ? {parent_service_id:d.parentServiceId || null} : {}),
-      ...(d.relatedPaths!==undefined ? {related_paths:parseRelatedPaths(d.relatedPaths).join('\n')} : {}),
+      ...(d.priceMin !== undefined ? { price_min: d.priceMin || null } : {}),
+      ...(d.priceMax !== undefined ? { price_max: d.priceMax || null } : {}),
+      ...(d.currency !== undefined ? { currency: d.currency } : {}),
+      ...(d.priceUnit !== undefined ? { price_unit: d.priceUnit } : {}),
+      ...(d.showPrice !== undefined ? { show_price: d.showPrice ? 1 : 0 } : {}),
+      ...Object.fromEntries(editorialFields.flatMap((k, i) => (d[k] === undefined ? [] : [[editorialColumns[i], d[k]]]))),
+      ...(d.noindex !== undefined ? { noindex: d.noindex ? 1 : 0 } : {}),
+      ...(d.showInSolutions !== undefined ? { show_in_solutions: d.showInSolutions ? 1 : 0 } : {}),
+      ...(d.focusKeyword !== undefined ? { focus_keyword: d.focusKeyword } : {}),
+      ...(d.secondaryKeywords !== undefined ? { secondary_keywords: d.secondaryKeywords } : {}),
+      ...(d.faqItems !== undefined ? { faq_items: JSON.stringify(d.faqItems) } : {}),
+      ...(d.parentServiceId !== undefined ? { parent_service_id: d.parentServiceId || null } : {}),
+      ...(d.relatedPaths !== undefined ? { related_paths: parseRelatedPaths(d.relatedPaths).join('\n') } : {}),
       status: d.status,
       sort_order: d.sortOrder,
     }),
@@ -186,11 +197,11 @@ export function servicesRouter() {
       detailsHtml: r.details_html,
       metaTitle: r.meta_title,
       metaDescription: r.meta_description,
-      ...serviceCardFields(r,{admin:true}),
+      ...serviceCardFields(r, { admin: true }),
       ...serviceEditorial(r),
-      noindex:Boolean(r.noindex),
-      ...((r.faq_items ?? null) === null ? {faqItems:editorialFaqs(r.slug)} : {}),
-      showInSolutions: solutionCardVisible({slug:r.slug,showInSolutions:(r.show_in_solutions??null)===null?null:Boolean(r.show_in_solutions)}),
+      noindex: Boolean(r.noindex),
+      ...((r.faq_items ?? null) === null ? { faqItems: editorialFaqs(r.slug) } : {}),
+      showInSolutions: solutionCardVisible({ slug: r.slug, showInSolutions: (r.show_in_solutions ?? null) === null ? null : Boolean(r.show_in_solutions) }),
       parentServiceId: Number(r.parent_service_id) || 0,
       relatedPaths: r.related_paths || '',
       status: r.status,
@@ -286,7 +297,19 @@ export function teamRouter() {
     validate: async (data) => {
       if (data.photoMediaId) await assertMediaExists([data.photoMediaId]);
     },
-    toColumns: (d) => ({ name: d.name, role: d.role, education: d.education ?? '', experience: d.experience ?? '', bio: d.bio, expertise: d.expertise ?? '', responsibilities: d.responsibilities ?? '', photo_media_id: d.photoMediaId, photo_alt: d.photoAlt, status: d.status, sort_order: d.sortOrder }),
+    toColumns: (d) => ({
+      name: d.name,
+      role: d.role,
+      education: d.education ?? '',
+      experience: d.experience ?? '',
+      bio: d.bio,
+      expertise: d.expertise ?? '',
+      responsibilities: d.responsibilities ?? '',
+      photo_media_id: d.photoMediaId,
+      photo_alt: d.photoAlt,
+      status: d.status,
+      sort_order: d.sortOrder,
+    }),
     fromRow,
     present: async (rows) => {
       const map = await getMediaMap(rows.map((r) => r.photo_media_id));
@@ -353,17 +376,21 @@ export function redirectsRouter() {
     validate: async (data, id) => {
       const clash = await queryOne('SELECT id FROM redirects WHERE from_path = ? AND id <> ?', [data.fromPath, id ?? 0]);
       if (clash) throw errors.conflict('A redirect for that path already exists.', { fields: { fromPath: 'A redirect for this path already exists.' } });
-      const old=id ? await queryOne('SELECT from_path FROM redirects WHERE id=?',[id]) : null;
-      const base=(await getSetting('seo')).baseUrl;
-      if (old && Object.hasOwn(SERVICE_ALIASES,old.from_path) && old.from_path!==data.fromPath) throw errors.conflict('Canonical service redirects cannot be moved.');
-      if (Object.hasOwn(SERVICE_ALIASES,data.fromPath) && (!data.active || data.statusCode!==301 || sameOriginPath(data.toUrl,base)!==SERVICE_ALIASES[data.fromPath])) throw errors.conflict('This permanent service redirect must retain its canonical destination.');
-      if(data.active && Object.values(SERVICE_ALIASES).includes(data.fromPath)) throw errors.conflict('A canonical service URL cannot redirect elsewhere.');
-      const rows=await query('SELECT from_path,to_url,status_code FROM redirects WHERE active=1 AND id<>?',[id ?? 0]);
-      const graph=new Map(rows.map(r=>[r.from_path,{to:sameOriginPath(r.to_url,base),status:Number(r.status_code)}]));
-      if(data.active) graph.set(data.fromPath,{to:sameOriginPath(data.toUrl,base),status:data.statusCode});
-      if([...graph.keys()].some(path=>finalRedirect(path,graph)===null)) throw errors.conflict('That would leave a redirect loop. Resolve the conflicting redirects first.');
+      const old = id ? await queryOne('SELECT from_path FROM redirects WHERE id=?', [id]) : null;
+      const base = (await getSetting('seo')).baseUrl;
+      if (old && Object.hasOwn(SERVICE_ALIASES, old.from_path) && old.from_path !== data.fromPath) throw errors.conflict('Canonical service redirects cannot be moved.');
+      if (Object.hasOwn(SERVICE_ALIASES, data.fromPath) && (!data.active || data.statusCode !== 301 || sameOriginPath(data.toUrl, base) !== SERVICE_ALIASES[data.fromPath]))
+        throw errors.conflict('This permanent service redirect must retain its canonical destination.');
+      if (data.active && Object.values(SERVICE_ALIASES).includes(data.fromPath)) throw errors.conflict('A canonical service URL cannot redirect elsewhere.');
+      const rows = await query('SELECT from_path,to_url,status_code FROM redirects WHERE active=1 AND id<>?', [id ?? 0]);
+      const graph = new Map(rows.map((r) => [r.from_path, { to: sameOriginPath(r.to_url, base), status: Number(r.status_code) }]));
+      if (data.active) graph.set(data.fromPath, { to: sameOriginPath(data.toUrl, base), status: data.statusCode });
+      if ([...graph.keys()].some((path) => finalRedirect(path, graph) === null))
+        throw errors.conflict('That would leave a redirect loop. Resolve the conflicting redirects first.');
     },
-    beforeDelete: async row=>{if(Object.hasOwn(SERVICE_ALIASES,row.fromPath)) throw errors.conflict('This is a permanent canonical service redirect and cannot be deleted.');},
+    beforeDelete: async (row) => {
+      if (Object.hasOwn(SERVICE_ALIASES, row.fromPath)) throw errors.conflict('This is a permanent canonical service redirect and cannot be deleted.');
+    },
     toColumns: (d) => ({ from_path: d.fromPath, to_url: d.toUrl, status_code: d.statusCode, active: d.active ? 1 : 0 }),
     fromRow: (r) => ({ id: Number(r.id), fromPath: r.from_path, toUrl: r.to_url, statusCode: r.status_code, active: Boolean(r.active) }),
   });
@@ -520,9 +547,10 @@ export function projectsRouter() {
         conn,
       );
       if (data.sortOrder !== undefined) await query('UPDATE projects SET sort_order = ? WHERE id = ?', [data.sortOrder, id], conn);
-      const childrenChanged=JSON.stringify([before.tags,before.sections,before.images.map(({media:_media,...image})=>image)])!==JSON.stringify([data.tags,data.sections,data.images]);
+      const childrenChanged =
+        JSON.stringify([before.tags, before.sections, before.images.map(({ media: _media, ...image }) => image)]) !== JSON.stringify([data.tags, data.sections, data.images]);
       await writeProjectChildren(conn, id, data);
-      if(childrenChanged)await query('UPDATE projects SET updated_at=UTC_TIMESTAMP() WHERE id=?',[id],conn);
+      if (childrenChanged) await query('UPDATE projects SET updated_at=UTC_TIMESTAMP() WHERE id=?', [id], conn);
       const { cover: _c, updatedAt: _u, ...beforeFields } = before;
       await audit(req, 'project.update', 'project', id, safeDiff({ ...beforeFields, images: before.images.map(({ media: _m, ...i }) => i) }, { ...beforeFields, ...data }), conn);
     });

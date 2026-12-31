@@ -81,7 +81,17 @@ export const SETTINGS = {
     }),
   },
   seo: {
-    defaults: { baseUrl: '', defaultTitle: '', titleTemplate: '%s | Sikandar Iqbal', defaultDescription: '', defaultOgMediaId: null, robotsPolicy: 'index', allowTrainingBots: false, internationalCoverage: true, indexNowEnabled: false },
+    defaults: {
+      baseUrl: '',
+      defaultTitle: '',
+      titleTemplate: '%s | Sikandar Iqbal',
+      defaultDescription: '',
+      defaultOgMediaId: null,
+      robotsPolicy: 'index',
+      allowTrainingBots: false,
+      internationalCoverage: true,
+      indexNowEnabled: false,
+    },
     schema: z.object({
       baseUrl: z.union([
         z.literal(''),

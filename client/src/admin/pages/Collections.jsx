@@ -22,8 +22,17 @@ export function ServicesPage() {
         endpoint="/services"
         itemName="Service"
         prepare={withSlug('title')}
-        editorExtra={({value,onApply,items,id})=><><DraftGenerator value={value} onApply={onApply}/>{normalizeKeyword(value.focusKeyword)&&items.some(s=>s.id!==id&&normalizeKeyword(s.focusKeyword)===normalizeKeyword(value.focusKeyword))&&<p role="status" className="mb-3 text-sm text-danger">Another service targets this focus keyword. Review Admin → SEO → Keyword manager.</p>}</>}
-        fields={(services,editingId)=>[
+        editorExtra={({ value, onApply, items, id }) => (
+          <>
+            <DraftGenerator value={value} onApply={onApply} />
+            {normalizeKeyword(value.focusKeyword) && items.some((s) => s.id !== id && normalizeKeyword(s.focusKeyword) === normalizeKeyword(value.focusKeyword)) && (
+              <p role="status" className="mb-3 text-sm text-danger">
+                Another service targets this focus keyword. Review Admin → SEO → Keyword manager.
+              </p>
+            )}
+          </>
+        )}
+        fields={(services, editingId) => [
           { key: 'title', label: 'Title', type: 'text', max: 150, required: true },
           { key: 'slug', label: 'Address (slug)', type: 'text', help: 'Leave empty to generate it from the title. Shown as /services/your-slug' },
           { key: 'icon', label: 'Icon', type: 'icon' },
@@ -31,27 +40,96 @@ export function ServicesPage() {
             key: 'imageMediaId',
             label: 'Service image (optional)',
             type: 'mediaId',
-            help: 'Shown at the top of this service\'s page. On the homepage, Services and Solutions cards, the current services show their built-in set of three card photos instead; this image is used on the card only for a new service that has no photo set yet. A wide image (about 16:9) works best.',
+            help: "Shown at the top of this service's page. On the homepage, Services and Solutions cards, the current services show their built-in set of three card photos instead; this image is used on the card only for a new service that has no photo set yet. A wide image (about 16:9) works best.",
           },
-          { key: 'imageAlt', label: 'Image description (alt text)', type: 'text', max: 300, help: 'Inspect the actual uploaded image. A service title is not an image description.' },
+          {
+            key: 'imageAlt',
+            label: 'Image description (alt text)',
+            type: 'text',
+            max: 300,
+            help: 'Inspect the actual uploaded image. A service title is not an image description.',
+          },
           { key: 'summary', label: 'Card summary', type: 'textarea', max: 400 },
-          { key:'answerIntro', label:'Direct answer (40–60 words)', type:'textarea', max:3000, help:'Review the starter text. Describe this service without unconfirmed claims.' },
-          ...[{key:'scopeText',label:'What is included / possible scope'},{key:'processText',label:'Process'},{key:'priceFactors',label:'Price factors'},{key:'timelineFactors',label:'Timeline factors'},{key:'technologyText',label:'Technology considerations'}].map(f=>({...f,type:'textarea',max:3000})),
-          { key:'noindex',label:'Exclude service from search indexing',type:'toggle' },
+          {
+            key: 'answerIntro',
+            label: 'Direct answer (40–60 words)',
+            type: 'textarea',
+            max: 3000,
+            help: 'Review the starter text. Describe this service without unconfirmed claims.',
+          },
+          ...[
+            { key: 'scopeText', label: 'What is included / possible scope' },
+            { key: 'processText', label: 'Process' },
+            { key: 'priceFactors', label: 'Price factors' },
+            { key: 'timelineFactors', label: 'Timeline factors' },
+            { key: 'technologyText', label: 'Technology considerations' },
+          ].map((f) => ({ ...f, type: 'textarea', max: 3000 })),
+          { key: 'noindex', label: 'Exclude service from search indexing', type: 'toggle' },
           { key: 'detailsHtml', label: 'Full details', type: 'richtext', help: 'Describe the real scope of this service. Do not add prices or guarantees that are not confirmed.' },
           { key: 'metaTitle', label: 'SEO title (optional)', type: 'text', max: 110 },
           { key: 'metaDescription', label: 'Meta description (optional)', type: 'textarea', max: 320 },
-          { key: 'priceMin', label: 'Minimum price (0 = unset)', type: 'number', min:0, max:9999999999.99, step:0.01 },
-          { key: 'priceMax', label: 'Maximum price (0 = unset)', type: 'number', min:0, max:9999999999.99, step:0.01 },
-          { key: 'currency', label: 'Currency', type: 'select', default:'USD', options:['USD','EUR','GBP'].map(value=>({value,label:value})) },
-          { key: 'priceUnit', label: 'Billing unit', type: 'select', default:'project', options:['project','month','hour'].map(value=>({value,label:value})) },
-          { key: 'showInSolutions', label: 'Show card in Solutions and homepage', type: 'toggle', default:true, help:'The published service remains accessible in Services when this is disabled.' },
-          { key: 'showPrice', label: 'Publish approved price range', type: 'toggle', help:'Only enable after approving both amounts. Otherwise the public card says Custom quote.' },
-          { key: 'focusKeyword', label: 'Focus keyword (internal)', type:'text', max:200 },
-          { key: 'secondaryKeywords', label: 'Secondary keywords (internal)', type:'textarea', max:3000 },
-          { key: 'faqItems', label: 'Service FAQs', type:'list', max:20, itemLabel:'FAQ', fields:[{key:'question',label:'Question',type:'text',max:300,required:true},{key:'answer',label:'Answer (plain text)',type:'textarea',max:3000,required:true},{key:'status',label:'Publication status',type:'select',default:'draft',options:[{value:'draft',label:'Draft'},{value:'published',label:'Published'}]}] },
-          { key: 'parentServiceId' , label: 'Parent service', type: 'select', numeric: true, default:0, options:[{value:0,label:'None — top-level service'},...services.filter(s=>s.id!==editingId && (!s.parentServiceId || s.id===services.find(v=>v.id===editingId)?.parentServiceId)).map(s=>({value:s.id,label:s.title}))], help:'Only published parents appear in breadcrumbs and related service links.' },
-          { key: 'relatedPaths', label: 'Related industry, guide and portfolio pages', type: 'textarea', rows:5, max:6000, help:'One internal path per line, e.g. /education-website-development or /portfolio/uzengu-english-learning. Published targets gain reciprocal links; drafts and scheduled articles stay hidden.' },
+          { key: 'priceMin', label: 'Minimum price (0 = unset)', type: 'number', min: 0, max: 9999999999.99, step: 0.01 },
+          { key: 'priceMax', label: 'Maximum price (0 = unset)', type: 'number', min: 0, max: 9999999999.99, step: 0.01 },
+          { key: 'currency', label: 'Currency', type: 'select', default: 'USD', options: ['USD', 'EUR', 'GBP'].map((value) => ({ value, label: value })) },
+          { key: 'priceUnit', label: 'Billing unit', type: 'select', default: 'project', options: ['project', 'month', 'hour'].map((value) => ({ value, label: value })) },
+          {
+            key: 'showInSolutions',
+            label: 'Show card in Solutions and homepage',
+            type: 'toggle',
+            default: true,
+            help: 'The published service remains accessible in Services when this is disabled.',
+          },
+          {
+            key: 'showPrice',
+            label: 'Publish approved price range',
+            type: 'toggle',
+            help: 'Only enable after approving both amounts. Otherwise the public card says Custom quote.',
+          },
+          { key: 'focusKeyword', label: 'Focus keyword (internal)', type: 'text', max: 200 },
+          { key: 'secondaryKeywords', label: 'Secondary keywords (internal)', type: 'textarea', max: 3000 },
+          {
+            key: 'faqItems',
+            label: 'Service FAQs',
+            type: 'list',
+            max: 20,
+            itemLabel: 'FAQ',
+            fields: [
+              { key: 'question', label: 'Question', type: 'text', max: 300, required: true },
+              { key: 'answer', label: 'Answer (plain text)', type: 'textarea', max: 3000, required: true },
+              {
+                key: 'status',
+                label: 'Publication status',
+                type: 'select',
+                default: 'draft',
+                options: [
+                  { value: 'draft', label: 'Draft' },
+                  { value: 'published', label: 'Published' },
+                ],
+              },
+            ],
+          },
+          {
+            key: 'parentServiceId',
+            label: 'Parent service',
+            type: 'select',
+            numeric: true,
+            default: 0,
+            options: [
+              { value: 0, label: 'None — top-level service' },
+              ...services
+                .filter((s) => s.id !== editingId && (!s.parentServiceId || s.id === services.find((v) => v.id === editingId)?.parentServiceId))
+                .map((s) => ({ value: s.id, label: s.title })),
+            ],
+            help: 'Only published parents appear in breadcrumbs and related service links.',
+          },
+          {
+            key: 'relatedPaths',
+            label: 'Related industry, guide and portfolio pages',
+            type: 'textarea',
+            rows: 5,
+            max: 6000,
+            help: 'One internal path per line, e.g. /education-website-development or /portfolio/uzengu-english-learning. Published targets gain reciprocal links; drafts and scheduled articles stay hidden.',
+          },
           STATUS_FIELD,
         ]}
         columns={(s) => (
@@ -109,7 +187,10 @@ export function FaqsPage() {
 export function TeamPage() {
   return (
     <>
-      <PageTitle title="Team" description="People shown on the Who Are We page and in the “Meet the Team” section. Upload a real photo for each person; without one, their initials are shown." />
+      <PageTitle
+        title="Team"
+        description="People shown on the Who Are We page and in the “Meet the Team” section. Upload a real photo for each person; without one, their initials are shown."
+      />
       <CollectionManager
         title="Team members"
         endpoint="/team"

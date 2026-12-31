@@ -47,13 +47,13 @@ export const FONT_OPTIONS = {
 // Returns a list of human-readable problems; empty list means the theme is safe.
 export function validateTheme(theme) {
   const problems = [];
-  theme = {...DEFAULT_THEME,...theme};
-  for (const key of ['navy', 'blue', 'blueStrong', 'ice','red']) {
+  theme = { ...DEFAULT_THEME, ...theme };
+  for (const key of ['navy', 'blue', 'blueStrong', 'ice', 'red']) {
     if (!isHexColor(theme?.[key])) problems.push(`${key} must be a 6-digit hex colour such as #0B1F3A.`);
   }
   if (problems.length) return problems;
   const checks = [
-    ['Red on white',theme.red,'#FFFFFF',4.5],
+    ['Red on white', theme.red, '#FFFFFF', 4.5],
     ['Text colour (navy) on white', theme.navy, '#FFFFFF', 7],
     ['Text colour (navy) on the ice panel colour', theme.navy, theme.ice, 7],
     ['White text on the strong blue (buttons, links)', '#FFFFFF', theme.blueStrong, 4.5],
@@ -79,7 +79,20 @@ export function themeToCss(theme) {
 }
 
 export function themeVariables(theme) {
-  const t = {...DEFAULT_THEME,...theme};
+  const t = { ...DEFAULT_THEME, ...theme };
   const v = validateTheme(t).length ? DEFAULT_THEME : t;
-  return {'--color-navy':v.navy,'--color-blue':v.blue,'--color-blue-strong':v.blueStrong,'--color-ice':v.ice,'--color-deep':v.blueStrong,'--color-cyan':v.ice,'--tts-blue':v.blue,'--tts-blue-dark':`color-mix(in srgb, ${v.blueStrong} 85%, black)`,'--tts-red':v.red,'--tts-red-soft':`color-mix(in srgb, ${v.red} 10%, white)`,'--font-heading':FONT_OPTIONS[v.headingFont],'--font-body':FONT_OPTIONS[v.bodyFont]};
+  return {
+    '--color-navy': v.navy,
+    '--color-blue': v.blue,
+    '--color-blue-strong': v.blueStrong,
+    '--color-ice': v.ice,
+    '--color-deep': v.blueStrong,
+    '--color-cyan': v.ice,
+    '--tts-blue': v.blue,
+    '--tts-blue-dark': `color-mix(in srgb, ${v.blueStrong} 85%, black)`,
+    '--tts-red': v.red,
+    '--tts-red-soft': `color-mix(in srgb, ${v.red} 10%, white)`,
+    '--font-heading': FONT_OPTIONS[v.headingFont],
+    '--font-body': FONT_OPTIONS[v.bodyFont],
+  };
 }

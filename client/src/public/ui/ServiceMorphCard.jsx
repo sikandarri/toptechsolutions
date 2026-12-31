@@ -32,8 +32,30 @@ function MorphPhoto({ media, alt, layerKey }) {
 }
 
 // Icon for services added later in the admin: pick by topic.
-const ICON_FOR_ART = { software: 'custom-software-development', web: 'web-application-development', mobile: 'mobile-app-development', cloud: 'cloud-devops', ai: 'ai-automation', consult: 'it-consulting-support', store: 'ecommerce-development', seo: 'seo-services', audit: 'seo-services', marketing: 'digital-marketing' };
-const GROUP_FOR_ART = { software: 'Development', web: 'Development', mobile: 'Development', cloud: 'Cloud & AI', ai: 'Cloud & AI', consult: 'Support', store: 'E-commerce', seo: 'Marketing', audit: 'Marketing', marketing: 'Marketing' };
+const ICON_FOR_ART = {
+  software: 'custom-software-development',
+  web: 'web-application-development',
+  mobile: 'mobile-app-development',
+  cloud: 'cloud-devops',
+  ai: 'ai-automation',
+  consult: 'it-consulting-support',
+  store: 'ecommerce-development',
+  seo: 'seo-services',
+  audit: 'seo-services',
+  marketing: 'digital-marketing',
+};
+const GROUP_FOR_ART = {
+  software: 'Development',
+  web: 'Development',
+  mobile: 'Development',
+  cloud: 'Cloud & AI',
+  ai: 'Cloud & AI',
+  consult: 'Support',
+  store: 'E-commerce',
+  seo: 'Marketing',
+  audit: 'Marketing',
+  marketing: 'Marketing',
+};
 const CONTENT = /reels|video|social-media|content/;
 
 function serviceGroup(service) {
@@ -43,7 +65,20 @@ function serviceGroup(service) {
 
 export function ServiceIcon({ slug, topic, className = 'tsm-icon' }) {
   const body = SERVICE_ICONS[slug] || SERVICE_ICONS[ICON_FOR_ART[artFor(topic || slug)]] || SERVICE_ICONS['custom-software-development'];
-  return <svg className={className} viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: body }} />;
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 64 64"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      dangerouslySetInnerHTML={{ __html: body }}
+    />
+  );
 }
 
 // Touch screens have no hover: open the card nearest the middle of the screen instead.
@@ -65,7 +100,9 @@ function MorphShell({ to, tone, className = '', children }) {
   const active = useTouchOpen(ref);
   return (
     <li ref={ref} className="tsm-item">
-      <SmartLink to={to} className={`tsm-card tsm-${tone}${tone === 'navy' ? ' is-open' : ''}${active ? ' is-active' : ''} ${className}`}>{children}</SmartLink>
+      <SmartLink to={to} className={`tsm-card tsm-${tone}${tone === 'navy' ? ' is-open' : ''}${active ? ' is-active' : ''} ${className}`}>
+        {children}
+      </SmartLink>
     </li>
   );
 }
@@ -75,11 +112,16 @@ function ServicePhotoCard({ service, images }) {
   return (
     <li className="tsm-item tgc-li">
       <SmartLink to={`/services/${service.slug}`} className="tgc">
-        <span className="tgc-media"><CardGallery images={images} alt={service.imageAlt || `${service.title} by TopTechSolutions`} host=".tgc" /></span>
+        <span className="tgc-media">
+          <CardGallery images={images} alt={service.imageAlt || `${service.title} by TopTechSolutions`} host=".tgc" />
+        </span>
         <span className="tgc-body">
           <h3 className="tgc-title">{service.title}</h3>
           {service.summary && <span className="tgc-sum">{service.summary}</span>}
-          <span className="tgc-foot"><span className="tgc-price">{priceLabel(service)}</span><ArrowRight size={18} aria-hidden="true" /></span>
+          <span className="tgc-foot">
+            <span className="tgc-price">{priceLabel(service)}</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </span>
         </span>
       </SmartLink>
     </li>
@@ -106,7 +148,9 @@ function ServiceMorphCardPlain({ service, index = 0, tone }) {
         <h3 className="tsm-title">{service.title}</h3>
         {service.summary && <span className="tsm-sum">{service.summary}</span>}
       </span>
-      <span className="tsm-btn">{priceLabel(service)} <ArrowRight size={16} aria-hidden="true" /></span>
+      <span className="tsm-btn">
+        {priceLabel(service)} <ArrowRight size={16} aria-hidden="true" />
+      </span>
     </MorphShell>
   );
 }
@@ -117,20 +161,29 @@ export const HELP_CARD_SLOT = 'services-find-the-right-service';
 
 export function ServiceHelpCard({ index = 0, tone, photo = true }) {
   const image = useCardImage(HELP_CARD_SLOT);
-  if (photo) return (
-    <li className="tsm-item">
-      <SmartLink to="/contact" className="tgc tgc-help">
-        <span className="tgc-media">
-          {image ? <Picture media={image} alt="" sizes="400px" /> : <span className="tgc-help-art" aria-hidden="true"><MessageCircle size={56} strokeWidth={1.5} /></span>}
-        </span>
-        <span className="tgc-body">
-          <h3 className="tgc-title">Not sure which service you need?</h3>
-          <span className="tgc-sum">Tell us about the problem and we’ll suggest where to start.</span>
-          <span className="tgc-btn">Talk to us <ArrowRight size={16} aria-hidden="true" /></span>
-        </span>
-      </SmartLink>
-    </li>
-  );
+  if (photo)
+    return (
+      <li className="tsm-item">
+        <SmartLink to="/contact" className="tgc tgc-help">
+          <span className="tgc-media">
+            {image ? (
+              <Picture media={image} alt="" sizes="400px" />
+            ) : (
+              <span className="tgc-help-art" aria-hidden="true">
+                <MessageCircle size={56} strokeWidth={1.5} />
+              </span>
+            )}
+          </span>
+          <span className="tgc-body">
+            <h3 className="tgc-title">Not sure which service you need?</h3>
+            <span className="tgc-sum">Tell us about the problem and we’ll suggest where to start.</span>
+            <span className="tgc-btn">
+              Talk to us <ArrowRight size={16} aria-hidden="true" />
+            </span>
+          </span>
+        </SmartLink>
+      </li>
+    );
   return (
     <MorphShell to="/contact" tone={tone || (index % 3 === 1 ? 'blue' : 'navy')} className={`tsm-help${image ? ' has-image' : ''}`}>
       <span className="tsm-frame">
@@ -142,7 +195,9 @@ export function ServiceHelpCard({ index = 0, tone, photo = true }) {
         <h3 className="tsm-title">Not sure which service you need?</h3>
         <span className="tsm-sum">Tell us about the problem and we’ll suggest where to start.</span>
       </span>
-      <span className="tsm-btn">Talk to us <ArrowRight size={16} aria-hidden="true" /></span>
+      <span className="tsm-btn">
+        Talk to us <ArrowRight size={16} aria-hidden="true" />
+      </span>
     </MorphShell>
   );
 }
@@ -150,7 +205,9 @@ export function ServiceHelpCard({ index = 0, tone, photo = true }) {
 export function ServiceMorphGrid({ services, withHelp = false }) {
   return (
     <ul className="tsm-grid" role="list">
-      {services.map((s, i) => <ServiceMorphCard key={s.id ?? s.slug} service={s} index={i} />)}
+      {services.map((s, i) => (
+        <ServiceMorphCard key={s.id ?? s.slug} service={s} index={i} />
+      ))}
       {withHelp && <ServiceHelpCard index={services.length} />}
     </ul>
   );
@@ -179,11 +236,26 @@ export function ServiceMorphCarousel({ services, withHelp = false, featured = HO
     const top = rootRef.current?.getBoundingClientRect().top;
     if (top < 0) rootRef.current.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
-  const onKey = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(page + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(page - 1); } };
-  const onTouchStart = (e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; };
+  const onKey = (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      go(page + 1);
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      go(page - 1);
+    }
+  };
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+  };
   const onTouchEnd = (e) => {
     if (!touch.current) return;
-    const t = e.changedTouches[0]; const dx = t.clientX - touch.current.x; const dy = t.clientY - touch.current.y; touch.current = null;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touch.current.x;
+    const dy = t.clientY - touch.current.y;
+    touch.current = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(page + (dx < 0 ? 1 : -1));
   };
   return (
@@ -191,19 +263,41 @@ export function ServiceMorphCarousel({ services, withHelp = false, featured = HO
       <div className="tsm-viewport" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="tsm-track" style={{ '--page': page }}>
           {pages.map((group, pi) => (
-            <ul key={pi} role="list" className={`tsm-grid tsm-page${pi === page ? ' is-current' : ''}`} aria-hidden={pi !== page} inert={pi !== page} aria-label={`Services ${pi + 1} of ${pages.length}`}>
-              {group.map((it) => <Fragment key={it.key}>{it.node}</Fragment>)}
+            <ul
+              key={pi}
+              role="list"
+              className={`tsm-grid tsm-page${pi === page ? ' is-current' : ''}`}
+              aria-hidden={pi !== page}
+              inert={pi !== page}
+              aria-label={`Services ${pi + 1} of ${pages.length}`}
+            >
+              {group.map((it) => (
+                <Fragment key={it.key}>{it.node}</Fragment>
+              ))}
             </ul>
           ))}
         </div>
       </div>
       {pages.length > 1 && (
         <nav className="tsm-pager" aria-label="More services" onKeyDown={onKey}>
-          <button type="button" className="tsm-pager-arrow" onClick={() => go(page - 1)} disabled={page === 0} aria-label="Previous services"><ArrowLeft size={18} aria-hidden="true" /></button>
+          <button type="button" className="tsm-pager-arrow" onClick={() => go(page - 1)} disabled={page === 0} aria-label="Previous services">
+            <ArrowLeft size={18} aria-hidden="true" />
+          </button>
           {pages.map((_, pi) => (
-            <button key={pi} type="button" className={`tsm-pager-num${pi === page ? ' is-current' : ''}`} onClick={() => go(pi)} aria-current={pi === page ? 'true' : undefined} aria-label={`Page ${pi + 1}: services ${pi * perPage + 1}–${Math.min(items.length, (pi + 1) * perPage)}`}>{pi + 1}</button>
+            <button
+              key={pi}
+              type="button"
+              className={`tsm-pager-num${pi === page ? ' is-current' : ''}`}
+              onClick={() => go(pi)}
+              aria-current={pi === page ? 'true' : undefined}
+              aria-label={`Page ${pi + 1}: services ${pi * perPage + 1}–${Math.min(items.length, (pi + 1) * perPage)}`}
+            >
+              {pi + 1}
+            </button>
           ))}
-          <button type="button" className="tsm-pager-arrow" onClick={() => go(page + 1)} disabled={page === pages.length - 1} aria-label="Next services"><ArrowRight size={18} aria-hidden="true" /></button>
+          <button type="button" className="tsm-pager-arrow" onClick={() => go(page + 1)} disabled={page === pages.length - 1} aria-label="Next services">
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
         </nav>
       )}
     </div>

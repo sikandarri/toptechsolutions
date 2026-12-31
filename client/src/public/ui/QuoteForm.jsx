@@ -68,7 +68,16 @@ export function whatsappHref(number, service) {
   "See more services". Picking one immediately offers a WhatsApp chat about it, so the
   visitor does not have to fill in a form at all. One service at a time.
 */
-export function ServicePicker({ id, step, label = 'What do you need?', hint = 'Tap a service to chat with us on WhatsApp instantly, or leave your details below.', choices, value, onChange, error }) {
+export function ServicePicker({
+  id,
+  step,
+  label = 'What do you need?',
+  hint = 'Tap a service to chat with us on WhatsApp instantly, or leave your details below.',
+  choices,
+  value,
+  onChange,
+  error,
+}) {
   const { contact = {} } = useSite();
   const quickTitles = QUICK_SERVICES.map((q) => q.title);
   const more = [...choices.filter((c) => !quickTitles.includes(c.title)), { title: 'Other', icon: 'messages' }];
@@ -81,24 +90,39 @@ export function ServicePicker({ id, step, label = 'What do you need?', hint = 'T
     onChange([title]);
     const href = whatsappHref(contact.whatsapp, title === 'Other' ? '' : title);
     if (href && typeof window !== 'undefined' && !window.__TTS_NO_WA__) {
-      try { window.open(href, '_blank', 'noopener'); } catch { /* blocked: the panel link remains */ }
+      try {
+        window.open(href, '_blank', 'noopener');
+      } catch {
+        /* blocked: the panel link remains */
+      }
     }
   };
   const wa = whatsappHref(contact.whatsapp, current);
   const quickPicked = quickTitles.includes(current);
-  const waPanel = current && wa ? (
-    <div className="svq-wa" role="status">
-      <p><strong>{current}</strong> — WhatsApp opens with your message. Didn’t open? Use the button.</p>
-      <a href={wa} target="_blank" rel="noopener noreferrer" className="svq-wa-btn">
-        <SocialLogo platform="whatsapp" size={22} />
-        Chat on WhatsApp
-        <span className="sr-only"> (opens WhatsApp in a new tab)</span>
-      </a>
-    </div>
-  ) : null;
+  const waPanel =
+    current && wa ? (
+      <div className="svq-wa" role="status">
+        <p>
+          <strong>{current}</strong> — WhatsApp opens with your message. Didn’t open? Use the button.
+        </p>
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="svq-wa-btn">
+          <SocialLogo platform="whatsapp" size={22} />
+          Chat on WhatsApp
+          <span className="sr-only"> (opens WhatsApp in a new tab)</span>
+        </a>
+      </div>
+    ) : null;
   return (
     <fieldset id={id} tabIndex={-1} className="svq" aria-describedby={error ? `${id}-error` : undefined} data-invalid={error ? 'true' : undefined}>
-      <legend>{step ? <b className="q-step" aria-hidden="true">{step}</b> : null}<span>{label}</span><small>{hint}</small></legend>
+      <legend>
+        {step ? (
+          <b className="q-step" aria-hidden="true">
+            {step}
+          </b>
+        ) : null}
+        <span>{label}</span>
+        <small>{hint}</small>
+      </legend>
       <div className="svq-quick">
         {QUICK_SERVICES.map((q, i) => {
           const Ic = QUICK_ICONS[q.icon] || Store;
@@ -106,7 +130,9 @@ export function ServicePicker({ id, step, label = 'What do you need?', hint = 'T
           return (
             <label key={q.title} className={`svq-tile svq-c${i + 1}${on ? ' is-on' : ''}`}>
               <input type="radio" name={`${id}-service`} value={q.title} checked={on} onChange={() => {}} onClick={() => pick(q.title)} />
-              <span className="svq-tile-ic" aria-hidden="true">{on ? <Check size={30} strokeWidth={3} /> : <Ic size={34} strokeWidth={1.8} />}</span>
+              <span className="svq-tile-ic" aria-hidden="true">
+                {on ? <Check size={30} strokeWidth={3} /> : <Ic size={34} strokeWidth={1.8} />}
+              </span>
               <span className="svq-tile-title">{q.title}</span>
               <span className="svq-tile-text">{q.text}</span>
             </label>
@@ -125,7 +151,9 @@ export function ServicePicker({ id, step, label = 'What do you need?', hint = 'T
             return (
               <label key={c.title} className={`svp-item${on ? ' is-on' : ''}`}>
                 <input type="radio" name={`${id}-service`} value={c.title} checked={on} onChange={() => {}} onClick={() => pick(c.title)} />
-                <span className="svp-ic" aria-hidden="true">{on ? <Check size={16} strokeWidth={3} /> : <Icon name={c.icon || 'layers'} size={16} />}</span>
+                <span className="svp-ic" aria-hidden="true">
+                  {on ? <Check size={16} strokeWidth={3} /> : <Icon name={c.icon || 'layers'} size={16} />}
+                </span>
                 <span className="svp-label">{c.title}</span>
               </label>
             );
@@ -299,63 +327,70 @@ export function QuoteForm({ submitLabel = 'Get My Free Quote', preview = false }
           error={errors.services}
         />
       </div>
-      <p className="q-part sm:col-span-2"><b className="q-step" aria-hidden="true">2</b><span>Your details<small>Prefer a call back? Leave your name and number and we’ll get back to you.</small></span></p>
+      <p className="q-part sm:col-span-2">
+        <b className="q-step" aria-hidden="true">
+          2
+        </b>
+        <span>
+          Your details<small>Prefer a call back? Leave your name and number and we’ll get back to you.</small>
+        </span>
+      </p>
       <div className="q-details sm:col-span-2">
-      <FieldBox id={id('fullName')} icon={User} label="Your Name" required error={errors.fullName} className="q-f q-f-name">
-        <input
-          id={id('fullName')}
-          name="fullName"
-          type="text"
-          autoComplete="name"
-          required
-          maxLength={150}
-          placeholder="e.g. Muhammad Ali"
-          value={values.fullName}
-          onChange={set('fullName')}
-          {...describe('fullName')}
-        />
-      </FieldBox>
-      <FieldBox id={id('phone')} icon={Phone} label="Phone / WhatsApp" error={errors.phone} className="q-f q-f-phone">
-        <input
-          id={id('phone')}
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          inputMode="tel"
-          maxLength={30}
-          placeholder="e.g. +92 300 1234567"
-          value={values.phone}
-          onChange={set('phone')}
-          {...describe('phone')}
-        />
-      </FieldBox>
-      <FieldBox id={id('email')} icon={Mail} label="Email" error={errors.email} className="q-f q-f-email sm:col-span-2">
-        <input
-          id={id('email')}
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          maxLength={255}
-          placeholder="e.g. ali@email.com"
-          value={values.email}
-          onChange={set('email')}
-          {...describe('email')}
-        />
-      </FieldBox>
-      <FieldBox id={id('projectDetails')} icon={MessageSquareMore} label="Message" optional error={errors.projectDetails} className="q-f q-f-msg sm:col-span-2">
-        <textarea
-          id={id('projectDetails')}
-          name="projectDetails"
-          rows={3}
-          maxLength={5000}
-          placeholder="A line or two about what you need"
-          value={values.projectDetails}
-          onChange={set('projectDetails')}
-          className="resize-y"
-          {...describe('projectDetails')}
-        />
-      </FieldBox>
+        <FieldBox id={id('fullName')} icon={User} label="Your Name" required error={errors.fullName} className="q-f q-f-name">
+          <input
+            id={id('fullName')}
+            name="fullName"
+            type="text"
+            autoComplete="name"
+            required
+            maxLength={150}
+            placeholder="e.g. Muhammad Ali"
+            value={values.fullName}
+            onChange={set('fullName')}
+            {...describe('fullName')}
+          />
+        </FieldBox>
+        <FieldBox id={id('phone')} icon={Phone} label="Phone / WhatsApp" error={errors.phone} className="q-f q-f-phone">
+          <input
+            id={id('phone')}
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            maxLength={30}
+            placeholder="e.g. +92 300 1234567"
+            value={values.phone}
+            onChange={set('phone')}
+            {...describe('phone')}
+          />
+        </FieldBox>
+        <FieldBox id={id('email')} icon={Mail} label="Email" error={errors.email} className="q-f q-f-email sm:col-span-2">
+          <input
+            id={id('email')}
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            maxLength={255}
+            placeholder="e.g. ali@email.com"
+            value={values.email}
+            onChange={set('email')}
+            {...describe('email')}
+          />
+        </FieldBox>
+        <FieldBox id={id('projectDetails')} icon={MessageSquareMore} label="Message" optional error={errors.projectDetails} className="q-f q-f-msg sm:col-span-2">
+          <textarea
+            id={id('projectDetails')}
+            name="projectDetails"
+            rows={3}
+            maxLength={5000}
+            placeholder="A line or two about what you need"
+            value={values.projectDetails}
+            onChange={set('projectDetails')}
+            className="resize-y"
+            {...describe('projectDetails')}
+          />
+        </FieldBox>
       </div>
 
       {/* Honeypot: hidden from people and assistive technology; bots that fill it are flagged as spam. */}

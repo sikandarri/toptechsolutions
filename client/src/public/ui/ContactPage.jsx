@@ -14,7 +14,8 @@ import './contact.css';
 */
 
 const EASE = [0.22, 1, 0.36, 1];
-const reveal = (reduce, d = 0) => (reduce ? {} : { initial: { opacity: 0, y: 22 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.7, ease: EASE, delay: d } });
+const reveal = (reduce, d = 0) =>
+  reduce ? {} : { initial: { opacity: 0, y: 22 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.7, ease: EASE, delay: d } };
 
 function contactItems(contact) {
   const items = [];
@@ -42,15 +43,28 @@ export function ContactChannels({ id, data }) {
           {items.map((it, i) => {
             const inner = (
               <>
-                <span className="ctc-ic"><it.icon size={22} aria-hidden="true" /></span>
+                <span className="ctc-ic">
+                  <it.icon size={22} aria-hidden="true" />
+                </span>
                 <span className="ctc-label">{it.label}</span>
                 <span className="ctc-value">{it.value}</span>
-                {it.action ? <span className="ctc-action">{it.action}<ArrowUpRight size={15} aria-hidden="true" /></span> : null}
+                {it.action ? (
+                  <span className="ctc-action">
+                    {it.action}
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </span>
+                ) : null}
               </>
             );
             return (
               <m.li key={it.key} {...reveal(reduce, i * 0.06)}>
-                {it.href ? <a href={it.href} className="ctc-card" {...(it.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a> : <div className="ctc-card">{inner}</div>}
+                {it.href ? (
+                  <a href={it.href} className="ctc-card" {...(it.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                    {inner}
+                  </a>
+                ) : (
+                  <div className="ctc-card">{inner}</div>
+                )}
               </m.li>
             );
           })}
@@ -79,12 +93,21 @@ export function QuoteSection({ id, data, preview }) {
         <aside className="cq-aside">
           <p className="cq-eyebrow">{onContact ? 'How it works' : 'Start a project'}</p>
           <h2>{onContact ? 'Start your project in minutes' : data.heading || 'Get a free quote'}</h2>
-          <p className="cq-lead">{onContact ? 'No long forms. Tell us what you need and we’ll take it from there.' : data.intro || 'Tell us what you need, and we’ll get back to you with a tailored proposal.'}</p>
+          <p className="cq-lead">
+            {onContact
+              ? 'No long forms. Tell us what you need and we’ll take it from there.'
+              : data.intro || 'Tell us what you need, and we’ll get back to you with a tailored proposal.'}
+          </p>
           <ol className="cq-steps">
             {steps.map(([title, text], i) => (
               <li key={title}>
-                <span className="cq-num" aria-hidden="true">{i + 1}</span>
-                <span><strong>{title}</strong><span>{text}</span></span>
+                <span className="cq-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span>
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </span>
               </li>
             ))}
           </ol>

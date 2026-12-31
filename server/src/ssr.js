@@ -122,7 +122,7 @@ export async function mountSsr(app) {
 
       const build = async () => {
         const site = await getSite();
-        const route = await resolveRouteData(pathname,site);
+        const route = await resolveRouteData(pathname, site);
         const head = buildHead({ site, route, path: pathname });
         const data = { site, route, path: pathname };
         const { html } = render(pathname, data);

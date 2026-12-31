@@ -25,11 +25,22 @@ retentionStart.unref();
 retentionTimer.unref();
 
 // Periodic publication reconciliation catches future scheduled release times.
-let indexNowRunning=false;
-const runIndexNow=async()=>{if(indexNowRunning)return;indexNowRunning=true;try{await notifyIndexNow();}catch(err){logger.warn('indexnow_failed',{code:err.code||err.name});}finally{indexNowRunning=false;}};
-const indexNowStart=setTimeout(runIndexNow,120_000);
-const indexNowTimer=setInterval(runIndexNow,300_000);
-indexNowStart.unref();indexNowTimer.unref();
+let indexNowRunning = false;
+const runIndexNow = async () => {
+  if (indexNowRunning) return;
+  indexNowRunning = true;
+  try {
+    await notifyIndexNow();
+  } catch (err) {
+    logger.warn('indexnow_failed', { code: err.code || err.name });
+  } finally {
+    indexNowRunning = false;
+  }
+};
+const indexNowStart = setTimeout(runIndexNow, 120_000);
+const indexNowTimer = setInterval(runIndexNow, 300_000);
+indexNowStart.unref();
+indexNowTimer.unref();
 
 let closing = false;
 async function shutdown(signal) {
@@ -37,7 +48,8 @@ async function shutdown(signal) {
   closing = true;
   logger.info('server_stopping', { signal });
   clearInterval(retentionTimer);
-  clearTimeout(indexNowStart);clearInterval(indexNowTimer);
+  clearTimeout(indexNowStart);
+  clearInterval(indexNowTimer);
   server.close(async () => {
     await app.locals.close?.();
     await closePool();

@@ -19,7 +19,9 @@ export function StackCards({ buckets }) {
           <li key={name} className="tcc-card tsk-card" style={{ '--card': i }}>
             <Mark className="tsk-mark" size={112} strokeWidth={1.25} aria-hidden="true" />
             <div className="tcc-card-head">
-              <div className="tcc-label"><span>{name}</span></div>
+              <div className="tcc-label">
+                <span>{name}</span>
+              </div>
               {caption && <h3>{caption.replace(/\.$/, '')}</h3>}
             </div>
             <ul className="tsk-tools" aria-label={`${name} tools`}>

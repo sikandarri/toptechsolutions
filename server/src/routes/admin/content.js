@@ -7,7 +7,19 @@ import { cache } from '../../lib/cache.js';
 import { line, mediaIdField, pageSlugField } from '../../lib/fields.js';
 import { requirePermission } from '../../middleware/auth.js';
 import { assertMediaExists } from '../../services/media.js';
-import { buildPreview, createPage, deletePage, getPageForAdmin, listPages, listRevisions, publishPage, rollbackPage, saveDraft, unpublishPage, scheduleArticles } from '../../services/content.js';
+import {
+  buildPreview,
+  createPage,
+  deletePage,
+  getPageForAdmin,
+  listPages,
+  listRevisions,
+  publishPage,
+  rollbackPage,
+  saveDraft,
+  unpublishPage,
+  scheduleArticles,
+} from '../../services/content.js';
 import { SECTION_TYPES, emptySectionData } from '../../../../shared/sections.js';
 
 const draftSchema = z.object({ title: line(255, { required: true, label: 'The page title' }), content: z.object({ sections: z.array(z.any()) }) });
@@ -61,9 +73,9 @@ export function contentRouter() {
     ok(res, await getPageForAdmin(id), null, 201);
   });
 
-  pages.post('/articles/schedule', publish, async (req,res) => {
-    const {firstId,days} = parse(z.object({firstId:z.number().int().positive().nullable().default(null),days:z.number().int().min(1).max(90).default(2)}),req.body ?? {});
-    ok(res, await scheduleArticles(req,firstId,days));
+  pages.post('/articles/schedule', publish, async (req, res) => {
+    const { firstId, days } = parse(z.object({ firstId: z.number().int().positive().nullable().default(null), days: z.number().int().min(1).max(90).default(2) }), req.body ?? {});
+    ok(res, await scheduleArticles(req, firstId, days));
   });
 
   pages.get('/:id', async (req, res) => ok(res, await getPageForAdmin(idParam(req.params.id))));
@@ -81,17 +93,17 @@ export function contentRouter() {
     const before = await queryOne('SELECT meta_title, meta_description, canonical_url, noindex, og_media_id, category FROM pages WHERE id = ?', [id]);
     if (!before) throw errors.notFound('Page not found.');
     if (data.ogMediaId) await assertMediaExists([data.ogMediaId]);
-    const metaChanged=before.meta_title!==data.metaTitle || before.meta_description!==data.metaDescription || before.canonical_url!==data.canonicalUrl || Boolean(before.noindex)!==data.noindex || Number(before.og_media_id||0)!==Number(data.ogMediaId||0) || before.category!==data.category;
-    await query('UPDATE pages SET meta_title = ?, meta_description = ?, canonical_url = ?, noindex = ?, og_media_id = ?, category = ?, seo_updated_at = IF(?, UTC_TIMESTAMP(), seo_updated_at) WHERE id = ?', [
-      data.metaTitle,
-      data.metaDescription,
-      data.canonicalUrl,
-      data.noindex ? 1 : 0,
-      data.ogMediaId,
-      data.category,
-      metaChanged?1:0,
-      id,
-    ]);
+    const metaChanged =
+      before.meta_title !== data.metaTitle ||
+      before.meta_description !== data.metaDescription ||
+      before.canonical_url !== data.canonicalUrl ||
+      Boolean(before.noindex) !== data.noindex ||
+      Number(before.og_media_id || 0) !== Number(data.ogMediaId || 0) ||
+      before.category !== data.category;
+    await query(
+      'UPDATE pages SET meta_title = ?, meta_description = ?, canonical_url = ?, noindex = ?, og_media_id = ?, category = ?, seo_updated_at = IF(?, UTC_TIMESTAMP(), seo_updated_at) WHERE id = ?',
+      [data.metaTitle, data.metaDescription, data.canonicalUrl, data.noindex ? 1 : 0, data.ogMediaId, data.category, metaChanged ? 1 : 0, id],
+    );
     await audit(
       req,
       'page.meta_update',
@@ -207,10 +219,10 @@ export function contentRouter() {
     ok(res, { revisionId, page: await getPageForAdmin(id) });
   });
 
-  content.post('/:id/schedule', publish, async (req,res) => {
+  content.post('/:id/schedule', publish, async (req, res) => {
     const id = idParam(req.params.id);
-    const {scheduledAt} = parse(z.object({scheduledAt:z.string().datetime({offset:true})}),req.body ?? {});
-    await publishPage(req,id,'Scheduled from admin',scheduledAt);
+    const { scheduledAt } = parse(z.object({ scheduledAt: z.string().datetime({ offset: true }) }), req.body ?? {});
+    await publishPage(req, id, 'Scheduled from admin', scheduledAt);
     ok(res, await getPageForAdmin(id));
   });
 

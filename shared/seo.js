@@ -40,7 +40,7 @@ export function buildHead({ site, route, path }) {
   // The brand is an organisation; team members (when shown on a page) are people who work for it.
   const orgId = `${baseUrl}/#organization`;
   const organization = { '@type': 'Organization', '@id': orgId, name: brand.name, url: `${baseUrl}/` };
-  if (seo.internationalCoverage === true) organization.areaServed = serviceAreas.map(name=>({'@type':'Place',name}));
+  if (seo.internationalCoverage === true) organization.areaServed = serviceAreas.map((name) => ({ '@type': 'Place', name }));
   // Description is not always displayed in the shared footer; omit unverified claims.
   if (brand.logo?.url) organization.logo = absolute(baseUrl, brand.logo.url);
   const sameAs = (site?.social ?? []).map((s) => s.url).filter(Boolean);
@@ -69,7 +69,7 @@ export function buildHead({ site, route, path }) {
     const isHome = page.slug === 'home';
     title = page.metaTitle || (isHome ? seo.defaultTitle || siteName : withTemplate(page.title));
     description = page.metaDescription || description;
-    canonical = page.canonicalUrl ? absolute(baseUrl,page.canonicalUrl) : absolute(baseUrl, pagePath(page.slug));
+    canonical = page.canonicalUrl ? absolute(baseUrl, page.canonicalUrl) : absolute(baseUrl, pagePath(page.slug));
     noindex = noindex || Boolean(page.noindex);
     ogImage = page.ogImage || ogImage;
     modified = page.updatedAt || page.publishedAt || null;
@@ -103,7 +103,7 @@ export function buildHead({ site, route, path }) {
         publisher: { '@id': orgId },
       });
     } else {
-      crumbs.push(...pageBreadcrumbs(page,site));
+      crumbs.push(...pageBreadcrumbs(page, site));
     }
 
     // Person entries only where the team is actually visible on the page.
@@ -148,14 +148,14 @@ export function buildHead({ site, route, path }) {
     const s = route.solution;
     title = withTemplate(s.title);
     description = s.summary;
-    crumbs.push({name:'Solutions', path:'/solutions'}, {name:s.title,path:`/solutions/${s.slug}`});
+    crumbs.push({ name: 'Solutions', path: '/solutions' }, { name: s.title, path: `/solutions/${s.slug}` });
   } else if (route?.kind === 'service' && route.service) {
     const s = route.service;
     canonical = absolute(baseUrl, `/services/${s.slug}`);
     title = s.metaTitle || withTemplate(s.title);
     description = s.metaDescription || s.answerIntro || s.summary || description;
     noindex = noindex || Boolean(s.noindex);
-    crumbs.push(...serviceBreadcrumbs(s,site));
+    crumbs.push(...serviceBreadcrumbs(s, site));
     ogImage = s.image?.url || ogImage;
     modified = s.updatedAt || null;
     const serviceSchema = {
@@ -165,16 +165,29 @@ export function buildHead({ site, route, path }) {
       description: s.answerIntro || s.summary || undefined,
       url: absolute(baseUrl, `/services/${s.slug}`),
       provider: { '@id': orgId, '@type': 'Organization', name: brand.name },
-      ...(s.image?.url ? {image:absolute(baseUrl,s.image.url)} : {}),
+      ...(s.image?.url ? { image: absolute(baseUrl, s.image.url) } : {}),
     };
     if (seo.internationalCoverage === true) serviceSchema.areaServed = organization.areaServed;
     if (priceLabel(s) !== 'Custom quote') {
-      const unit = {hour:'HUR',month:'MON',project:null}[s.priceUnit];
-      serviceSchema.offers = {'@type':'AggregateOffer',lowPrice:s.priceMin,highPrice:s.priceMax,priceCurrency:s.currency,url:serviceSchema.url,description:priceLabel(s),...(unit?{priceSpecification:{'@type':'UnitPriceSpecification',minPrice:s.priceMin,maxPrice:s.priceMax,priceCurrency:s.currency,unitCode:unit}}:{})};
+      const unit = { hour: 'HUR', month: 'MON', project: null }[s.priceUnit];
+      serviceSchema.offers = {
+        '@type': 'AggregateOffer',
+        lowPrice: s.priceMin,
+        highPrice: s.priceMax,
+        priceCurrency: s.currency,
+        url: serviceSchema.url,
+        description: priceLabel(s),
+        ...(unit ? { priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: s.priceMin, maxPrice: s.priceMax, priceCurrency: s.currency, unitCode: unit } } : {}),
+      };
     }
     jsonLd.push(serviceSchema);
-    const faqs=visibleServiceFaqs(s);
-    if(faqs.length)jsonLd.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))});
+    const faqs = visibleServiceFaqs(s);
+    if (faqs.length)
+      jsonLd.push({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+      });
   } else {
     title = withTemplate('Page not found');
     description = 'The page you are looking for could not be found.';
@@ -182,7 +195,7 @@ export function buildHead({ site, route, path }) {
     canonical = '';
   }
 
-  if (route?.kind !== 'notfound' && brand.name) jsonLd.unshift({'@context':'https://schema.org',...organization});
+  if (route?.kind !== 'notfound' && brand.name) jsonLd.unshift({ '@context': 'https://schema.org', ...organization });
   if (crumbs.length && baseUrl) {
     jsonLd.push({
       '@context': 'https://schema.org',

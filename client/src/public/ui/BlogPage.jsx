@@ -31,12 +31,26 @@ const TONES = ['#1565c0', '#0d2946', '#0f766e', '#7c3aed', '#b45309'];
 
 // A typographic cover for guides without an image: category, title and a few text lines.
 export function ArticleCover({ article, index = 0, size = 'md' }) {
-  if (article.cover) return <Picture media={article.cover} alt={article.cover.alt || ''} sizes={size === 'lg' ? '(min-width: 64rem) 46vw, 92vw' : '(min-width: 64rem) 30vw, 92vw'} imgClassName="bc-img" />;
+  if (article.cover)
+    return (
+      <Picture
+        media={article.cover}
+        alt={article.cover.alt || ''}
+        sizes={size === 'lg' ? '(min-width: 64rem) 46vw, 92vw' : '(min-width: 64rem) 30vw, 92vw'}
+        imgClassName="bc-img"
+      />
+    );
   return (
     <div className={`bc-type bc-${size}`} style={{ '--tone': TONES[index % TONES.length] }} aria-hidden="true">
-      <span className="bc-type-icon"><BookOpen size={size === 'lg' ? 30 : 22} /></span>
+      <span className="bc-type-icon">
+        <BookOpen size={size === 'lg' ? 30 : 22} />
+      </span>
       <span className="bc-type-cat">{article.category}</span>
-      <span className="bc-type-lines"><i /><i /><i className="short" /></span>
+      <span className="bc-type-lines">
+        <i />
+        <i />
+        <i className="short" />
+      </span>
     </div>
   );
 }
@@ -52,10 +66,19 @@ export function BlogHeroLinks() {
       <p className="bhl-title">Latest reads</p>
       <ul>
         {latest.map((a, i) => (
-          <m.li key={a.slug} {...(reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, ease: EASE, delay: 0.45 + i * 0.08 } })}>
+          <m.li
+            key={a.slug}
+            {...(reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, ease: EASE, delay: 0.45 + i * 0.08 } })}
+          >
             <SmartLink to={`/${a.slug}`} className="bhl-link">
               <span className="bhl-num">{String(i + 1).padStart(2, '0')}</span>
-              <span className="bhl-text"><strong>{a.title}</strong><small><Clock size={12} aria-hidden="true" />{a.readingMinutes} min read · {a.category}</small></span>
+              <span className="bhl-text">
+                <strong>{a.title}</strong>
+                <small>
+                  <Clock size={12} aria-hidden="true" />
+                  {a.readingMinutes} min read · {a.category}
+                </small>
+              </span>
               <ArrowRight size={16} className="bhl-arrow" aria-hidden="true" />
             </SmartLink>
           </m.li>
@@ -70,34 +93,57 @@ export function BlogHeroVisual() {
   const { articles = [] } = useSite();
   const reduce = useReducedMotion();
   const [first, second] = articles;
-  const pop = (d, rot = 0) => (reduce ? {} : { initial: { opacity: 0, y: 26, rotate: 0 }, animate: { opacity: 1, y: 0, rotate: rot }, transition: { duration: 0.85, ease: EASE, delay: d } });
+  const pop = (d, rot = 0) =>
+    reduce ? {} : { initial: { opacity: 0, y: 26, rotate: 0 }, animate: { opacity: 1, y: 0, rotate: rot }, transition: { duration: 0.85, ease: EASE, delay: d } };
   return (
     <div className="bhv" aria-hidden="true">
       <div className="bhv-board">
         {second ? (
           <m.div className="bhv-card is-back" {...pop(0.15, 4)} style={reduce ? { rotate: 4 } : undefined}>
-            <div className="bhv-cover"><ArticleCover article={second} index={1} /></div>
+            <div className="bhv-cover">
+              <ArticleCover article={second} index={1} />
+            </div>
           </m.div>
         ) : null}
         {first ? (
           <m.div className="bhv-card" {...pop(0.35, -2)} style={reduce ? { rotate: -2 } : undefined}>
-            <div className="bhv-cover"><ArticleCover article={first} index={0} /></div>
+            <div className="bhv-cover">
+              <ArticleCover article={first} index={0} />
+            </div>
             <div className="bhv-body">
-              <span className="bhv-chip"><i />{first.category}</span>
+              <span className="bhv-chip">
+                <i />
+                {first.category}
+              </span>
               <strong>{first.title}</strong>
-              <small><Clock size={12} />{first.readingMinutes} min read{first.publishedAt ? ` · ${dateLabel(first.publishedAt)}` : ''}</small>
-              <span className="bhv-progress"><b /></span>
+              <small>
+                <Clock size={12} />
+                {first.readingMinutes} min read{first.publishedAt ? ` · ${dateLabel(first.publishedAt)}` : ''}
+              </small>
+              <span className="bhv-progress">
+                <b />
+              </span>
             </div>
           </m.div>
         ) : (
-          <div className="bhv-card"><div className="bhv-body"><span className="bhv-chip"><i />Guides</span><strong>Practical guides are on the way</strong></div></div>
+          <div className="bhv-card">
+            <div className="bhv-body">
+              <span className="bhv-chip">
+                <i />
+                Guides
+              </span>
+              <strong>Practical guides are on the way</strong>
+            </div>
+          </div>
         )}
-        <m.span className="bhv-badge" {...pop(0.8)}><BookOpen size={15} />Practical guides</m.span>
+        <m.span className="bhv-badge" {...pop(0.8)}>
+          <BookOpen size={15} />
+          Practical guides
+        </m.span>
       </div>
     </div>
   );
 }
-
 
 /* Blog listing: featured guide, search + category chips, grid with page numbers. */
 export function BlogIndex({ id, data = {} }) {
@@ -141,17 +187,50 @@ export function BlogIndex({ id, data = {} }) {
           {categories.length > 1 ? (
             <div className="gx-chips" role="group" aria-label="Filter by topic">
               {categories.map((c) => (
-                <button key={c} type="button" className={`gx-chip${c === cat ? ' is-on' : ''}`} aria-pressed={c === cat} onClick={() => { setCat(c); setPage(0); }}>
+                <button
+                  key={c}
+                  type="button"
+                  className={`gx-chip${c === cat ? ' is-on' : ''}`}
+                  aria-pressed={c === cat}
+                  onClick={() => {
+                    setCat(c);
+                    setPage(0);
+                  }}
+                >
                   {c === 'All' ? 'All guides' : c} <small>({c === 'All' ? pool.length : counts.get(c) || 0})</small>
                 </button>
               ))}
             </div>
-          ) : <span />}
+          ) : (
+            <span />
+          )}
           <div className="gx-search">
-            <label htmlFor={`${uid}-q`} className="sr-only">Search guides</label>
+            <label htmlFor={`${uid}-q`} className="sr-only">
+              Search guides
+            </label>
             <Search size={17} aria-hidden="true" />
-            <input id={`${uid}-q`} type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search guides, e.g. cost, SEO, timeline…" />
-            {q ? <button type="button" onClick={() => { setQ(''); setPage(0); }} aria-label="Clear search"><X size={15} /></button> : null}
+            <input
+              id={`${uid}-q`}
+              type="search"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setPage(0);
+              }}
+              placeholder="Search guides, e.g. cost, SEO, timeline…"
+            />
+            {q ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQ('');
+                  setPage(0);
+                }}
+                aria-label="Clear search"
+              >
+                <X size={15} />
+              </button>
+            ) : null}
           </div>
         </div>
         <p className="sr-only" aria-live="polite">{`${count} guide${count === 1 ? '' : 's'} shown`}</p>
@@ -160,18 +239,36 @@ export function BlogIndex({ id, data = {} }) {
 
         {shown.length ? (
           <ul ref={gridRef} className="gx-grid">
-            {shown.map((a, i) => <GuideCard key={a.slug} article={a} index={i + 1} />)}
+            {shown.map((a, i) => (
+              <GuideCard key={a.slug} article={a} index={i + 1} />
+            ))}
           </ul>
         ) : spot ? null : (
-          <div className="bix-empty"><Search size={22} aria-hidden="true" /><p>No guides match your search. Try another word or topic.</p></div>
+          <div className="bix-empty">
+            <Search size={22} aria-hidden="true" />
+            <p>No guides match your search. Try another word or topic.</p>
+          </div>
         )}
         {pages > 1 ? (
           <nav className="ar-pager" aria-label="Guide pages">
-            <button type="button" className="ar-pg ar-pg-arrow" onClick={() => goTo(Math.max(0, current - 1))} disabled={current === 0} aria-label="Previous page"><ArrowLeft size={18} /></button>
+            <button type="button" className="ar-pg ar-pg-arrow" onClick={() => goTo(Math.max(0, current - 1))} disabled={current === 0} aria-label="Previous page">
+              <ArrowLeft size={18} />
+            </button>
             {Array.from({ length: pages }, (_, n) => (
-              <button key={n} type="button" className={`ar-pg${n === current ? ' is-current' : ''}`} aria-current={n === current ? 'page' : undefined} aria-label={`Page ${n + 1}`} onClick={() => goTo(n)}>{n + 1}</button>
+              <button
+                key={n}
+                type="button"
+                className={`ar-pg${n === current ? ' is-current' : ''}`}
+                aria-current={n === current ? 'page' : undefined}
+                aria-label={`Page ${n + 1}`}
+                onClick={() => goTo(n)}
+              >
+                {n + 1}
+              </button>
             ))}
-            <button type="button" className="ar-pg ar-pg-arrow" onClick={() => goTo(Math.min(pages - 1, current + 1))} disabled={current === pages - 1} aria-label="Next page"><ArrowRight size={18} /></button>
+            <button type="button" className="ar-pg ar-pg-arrow" onClick={() => goTo(Math.min(pages - 1, current + 1))} disabled={current === pages - 1} aria-label="Next page">
+              <ArrowRight size={18} />
+            </button>
           </nav>
         ) : null}
         <GuidesExplore />

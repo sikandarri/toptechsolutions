@@ -28,7 +28,7 @@ describe('SEO head builder', () => {
     expect(head.canonical).toBe('https://example.test/');
     expect(head.robots).toContain('index, follow');
     const types = head.jsonLd.map((j) => j['@type']);
-    expect(types).toEqual(['Organization','WebSite']);
+    expect(types).toEqual(['Organization', 'WebSite']);
     // No sameAs without verified social links; never any ratings, reviews or business address.
     expect(head.jsonLd[0].sameAs).toBeUndefined();
     expect(head.jsonLd[0].name).toBe('TopTechSolutions');
@@ -43,7 +43,7 @@ describe('SEO head builder', () => {
   });
 
   it('team members become Person entries only where the team section is visible', () => {
-    const withTeam = { kind: 'page', page: { ...home.page, slug:'about', sections: [{ id: 'team', type: 'team' }] } };
+    const withTeam = { kind: 'page', page: { ...home.page, slug: 'about', sections: [{ id: 'team', type: 'team' }] } };
     const people = buildHead({ site, route: withTeam, path: '/' }).jsonLd.filter((j) => j['@type'] === 'Person');
     expect(people.map((p) => p.name)).toEqual(['Sikandar Iqbal', 'Muhammad Jamshaid']);
     expect(people[0]).toMatchObject({ jobTitle: 'Web Developer & Designer', worksFor: { '@id': 'https://example.test/#organization' } });
@@ -78,7 +78,7 @@ describe('SEO head builder', () => {
     };
     const head = buildHead({ site, route: project, path: '/portfolio/bellavista-restaurant' });
     expect(head.title).toBe('Bellavista Restaurant — Restaurant Website | TopTechSolutions');
-    expect(head.jsonLd.map((j) => j['@type'])).toEqual(['Organization','CreativeWork', 'BreadcrumbList']);
+    expect(head.jsonLd.map((j) => j['@type'])).toEqual(['Organization', 'CreativeWork', 'BreadcrumbList']);
     expect(head.jsonLd[2].itemListElement.map((i) => i.name)).toEqual(['Home', 'Portfolio', 'Bellavista Restaurant']);
     const missing = buildHead({ site, route: { kind: 'notfound' }, path: '/nope' });
     expect(missing.robots).toBe('noindex, nofollow');
@@ -86,7 +86,7 @@ describe('SEO head builder', () => {
   });
 
   it('escapes values when rendered to HTML', () => {
-    const evil = { ...home, page: { ...home.page, slug:'about', metaTitle: '"><script>alert(1)</script>', metaDescription: '</title><script>x</script>' } };
+    const evil = { ...home, page: { ...home.page, slug: 'about', metaTitle: '"><script>alert(1)</script>', metaDescription: '</title><script>x</script>' } };
     const html = renderHeadToString(
       buildHead({ site: { ...site, faqs: [{ id: 1, question: '</script><script>alert(2)</script>', answerHtml: '<p>a</p>', icon: 'clock' }] }, route: evil, path: '/' }),
     );

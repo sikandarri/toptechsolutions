@@ -23,7 +23,7 @@ async function loadRoute(pathname, signal) {
   const route = resolveRoute(pathname);
   const apiPath = apiPathForRoute(route);
   if (!apiPath) return { kind: 'notfound' };
-  const res = await fetch(apiPath, { signal, cache:'no-store', headers: { Accept: 'application/json' } });
+  const res = await fetch(apiPath, { signal, cache: 'no-store', headers: { Accept: 'application/json' } });
   if (res.status === 404) return { kind: 'notfound' };
   if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
   const data = (await res.json()).data;
@@ -31,8 +31,19 @@ async function loadRoute(pathname, signal) {
 }
 
 async function loadSite(signal) {
-  const response = await fetch('/api/public/site',{signal,cache:'no-store',headers:{Accept:'application/json'}});
-  if (response.status===503 && (await response.clone().json().catch(()=>null))?.error?.code==='maintenance') { window.location.reload(); throw new Error('Maintenance mode'); }
+  const response = await fetch('/api/public/site', { signal, cache: 'no-store', headers: { Accept: 'application/json' } });
+  if (
+    response.status === 503 &&
+    (
+      await response
+        .clone()
+        .json()
+        .catch(() => null)
+    )?.error?.code === 'maintenance'
+  ) {
+    window.location.reload();
+    throw new Error('Maintenance mode');
+  }
   if (!response.ok) throw new Error(`Site request failed: ${response.status}`);
   return (await response.json()).data;
 }
@@ -51,29 +62,51 @@ function WhatsAppAction() {
   const site = useSite();
   const { contact } = site;
   const number = String(contact?.whatsapp || '').replace(/\D/g, '');
-  const content = <><SocialLogo platform="whatsapp" size={25}/><span>Chat for Quote<small>WhatsApp</small></span></>;
-  return /^[1-9]\d{7,14}$/.test(number)
-    ? <a className="tts-whatsapp" href={`https://wa.me/${number}?text=${encodeURIComponent('Hello TopTechSolutions, I would like to discuss a project and get a quote.')}`} target="_blank" rel="noopener noreferrer" aria-label="Chat for a quote on WhatsApp">{content}</a>
-    : isPublicLink(site,"/contact") ? <Link className="tts-whatsapp" to="/contact" aria-label="Contact us for a quote"><SocialLogo platform="whatsapp" size={25}/><span>Discuss / Get a Quote<small>Contact us</small></span></Link> : null;
+  const content = (
+    <>
+      <SocialLogo platform="whatsapp" size={25} />
+      <span>
+        Chat for Quote<small>WhatsApp</small>
+      </span>
+    </>
+  );
+  return /^[1-9]\d{7,14}$/.test(number) ? (
+    <a
+      className="tts-whatsapp"
+      href={`https://wa.me/${number}?text=${encodeURIComponent('Hello TopTechSolutions, I would like to discuss a project and get a quote.')}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat for a quote on WhatsApp"
+    >
+      {content}
+    </a>
+  ) : isPublicLink(site, '/contact') ? (
+    <Link className="tts-whatsapp" to="/contact" aria-label="Contact us for a quote">
+      <SocialLogo platform="whatsapp" size={25} />
+      <span>
+        Discuss / Get a Quote<small>Contact us</small>
+      </span>
+    </Link>
+  ) : null;
 }
 
 // Shared chrome (header, main, footer) used by the live site and by the admin preview.
 export function SiteFrame({ site, children, mainRef }) {
   const { pathname } = useLocation();
-  const isHome = pathname === "/" || pathname === "/home";
+  const isHome = pathname === '/' || pathname === '/home';
   return (
     <SiteContext.Provider value={site}>
       <LazyMotion features={loadMotionFeatures}>
-        <div className={`tts-public${isHome ? " tts-home-fluent" : ""}`} style={themeVariables(site.theme)}>
-        <a href="#main" className="skip-link">
-          Skip to main content
-        </a>
-        <Header />
-        <main id="main" ref={mainRef} tabIndex={-1} className="outline-none">
-          {children}
-        </main>
-        <Footer />
-        <WhatsAppAction />
+        <div className={`tts-public${isHome ? ' tts-home-fluent' : ''}`} style={themeVariables(site.theme)}>
+          <a href="#main" className="skip-link">
+            Skip to main content
+          </a>
+          <Header />
+          <main id="main" ref={mainRef} tabIndex={-1} className="outline-none">
+            {children}
+          </main>
+          <Footer />
+          <WhatsAppAction />
         </div>
       </LazyMotion>
     </SiteContext.Provider>
@@ -85,15 +118,15 @@ export function SiteFrame({ site, children, mainRef }) {
 export function PublicApp({ initialData }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [site,setSite] = useState(initialData.site);
+  const [site, setSite] = useState(initialData.site);
   const current = `${location.pathname}${location.search}${location.hash}`;
-  const target = publicDestination(legacyHomeDestination(current),site.publicRedirects);
+  const target = publicDestination(legacyHomeDestination(current), site.publicRedirects);
   useEffect(() => {
     if (target && target !== current) {
-      if (/^\/(?!\/)/.test(target)) navigate(target,{replace:true});
+      if (/^\/(?!\/)/.test(target)) navigate(target, { replace: true });
       else window.location.replace(target);
     }
-  }, [target,current,navigate]);
+  }, [target, current, navigate]);
   const pathname = normalizePath(target && /^\/(?!\/)/.test(target) ? target : location.pathname);
   const [state, setState] = useState({ path: initialData.path, route: initialData.route });
   const [loading, setLoading] = useState(false);
@@ -107,7 +140,7 @@ export function PublicApp({ initialData }) {
     const controller = new AbortController();
     setLoading(true);
     Promise.all([loadRoute(pathname, controller.signal), loadSite(controller.signal)])
-      .then(([route,freshSite]) => {
+      .then(([route, freshSite]) => {
         setSite(freshSite);
         setFailed(false);
         setState({ path: pathname, route });
@@ -129,19 +162,27 @@ export function PublicApp({ initialData }) {
       if (running || document.visibilityState === 'hidden') return;
       running = true;
       try {
-        const [freshSite,route] = await Promise.all([loadSite(controller.signal),loadRoute(pathname,controller.signal)]);
+        const [freshSite, route] = await Promise.all([loadSite(controller.signal), loadRoute(pathname, controller.signal)]);
         if (!controller.signal.aborted) {
-          setSite(old=>JSON.stringify(old)===JSON.stringify(freshSite)?old:freshSite);
-          setState(old=>old.path===pathname && JSON.stringify(old.route)===JSON.stringify(route)?old:{path:pathname,route});
+          setSite((old) => (JSON.stringify(old) === JSON.stringify(freshSite) ? old : freshSite));
+          setState((old) => (old.path === pathname && JSON.stringify(old.route) === JSON.stringify(route) ? old : { path: pathname, route }));
         }
-      } catch { /* Keep the last working page on transient errors. */ }
-      finally { running=false; }
+      } catch {
+        /* Keep the last working page on transient errors. */
+      } finally {
+        running = false;
+      }
     };
-    const timer = window.setInterval(refresh,15000);
-    window.addEventListener('focus',refresh);
-    document.addEventListener('visibilitychange',refresh);
-    return ()=>{controller.abort();window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
-  },[pathname]);
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     applyHead({ site, route: state.route, path: state.path });
@@ -178,7 +219,14 @@ export function PublicApp({ initialData }) {
           <span className="sr-only">Loading page…</span>
         </div>
       ) : null}
-      {failed ? <LoadError onRetry={retry} /> : <><RouteContent key={state.path} route={state.route} />{state.route.kind !== 'notfound' && <RelatedContent path={state.path}/>}</>}
+      {failed ? (
+        <LoadError onRetry={retry} />
+      ) : (
+        <>
+          <RouteContent key={state.path} route={state.route} />
+          {state.route.kind !== 'notfound' && <RelatedContent path={state.path} />}
+        </>
+      )}
       <AnalyticsConsent />
     </SiteFrame>
   );

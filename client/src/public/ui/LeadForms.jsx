@@ -499,13 +499,32 @@ const topicIcon = (text) => TOPIC_ICONS.find(([re]) => re.test(text))?.[1] || 'c
 
 function ChipChoice({ id, name, label, options = [], value, onChange, error, tiles = false }) {
   return (
-    <fieldset id={id} tabIndex={-1} className={`cst-chips${tiles ? ' is-tiles' : ''}`} aria-describedby={error ? `${id}-error` : undefined} data-invalid={error ? 'true' : undefined}>
-      <legend>{label}<span className="text-danger" aria-hidden="true"> *</span></legend>
+    <fieldset
+      id={id}
+      tabIndex={-1}
+      className={`cst-chips${tiles ? ' is-tiles' : ''}`}
+      aria-describedby={error ? `${id}-error` : undefined}
+      data-invalid={error ? 'true' : undefined}
+    >
+      <legend>
+        {label}
+        <span className="text-danger" aria-hidden="true">
+          {' '}
+          *
+        </span>
+      </legend>
       <div>
         {options.map((o) => (
           <label key={o} className={`cst-chip${value === o ? ' is-on' : ''}`}>
             <input type="radio" name={name} value={o} checked={value === o} onChange={onChange} required aria-invalid={error ? 'true' : undefined} />
-            <span>{tiles ? <i className="cst-chip-ic" aria-hidden="true"><Icon name={topicIcon(o)} size={22} /></i> : null}{o}</span>
+            <span>
+              {tiles ? (
+                <i className="cst-chip-ic" aria-hidden="true">
+                  <Icon name={topicIcon(o)} size={22} />
+                </i>
+              ) : null}
+              {o}
+            </span>
           </label>
         ))}
       </div>
@@ -589,7 +608,9 @@ export function ConsultationForm({ preview = false, submitLabel = 'Book My Free 
           }}
         />
         <fieldset className="cst-step">
-          <legend><b>01</b>About you</legend>
+          <legend>
+            <b>01</b>About you
+          </legend>
           <div className="cst-fields">
             <ContactFields id={id} f={f} d={d} />
             <FieldBox id={id('phone')} icon={Phone} label="Phone / WhatsApp" optional error={f.errors.phone} className="sm:col-span-2">
@@ -609,7 +630,9 @@ export function ConsultationForm({ preview = false, submitLabel = 'Book My Free 
           </div>
         </fieldset>
         <fieldset className="cst-step">
-          <legend><b>02</b>Your project</legend>
+          <legend>
+            <b>02</b>Your project
+          </legend>
           <ServicePicker
             id={id('services')}
             label="Which services would you like to discuss?"
@@ -636,8 +659,18 @@ export function ConsultationForm({ preview = false, submitLabel = 'Book My Free 
           </FieldBox>
         </fieldset>
         <fieldset className="cst-step">
-          <legend><b>03</b>When suits you</legend>
-          <ChipChoice id={id('timeWindow')} name="timeWindow" label="Preferred Time" options={options.timeWindows} value={f.values.timeWindow} onChange={f.set('timeWindow')} error={f.errors.timeWindow} />
+          <legend>
+            <b>03</b>When suits you
+          </legend>
+          <ChipChoice
+            id={id('timeWindow')}
+            name="timeWindow"
+            label="Preferred Time"
+            options={options.timeWindows}
+            value={f.values.timeWindow}
+            onChange={f.set('timeWindow')}
+            error={f.errors.timeWindow}
+          />
           <div className="cst-fields">
             <FieldBox id={id('preferredDate')} icon={CalendarDays} label="Preferred Date" optional error={f.errors.preferredDate}>
               <input

@@ -21,7 +21,10 @@ const url = (path) => path;
 
 // "Get online. / Get noticed." — the accent line is drawn in the blue gradient.
 function headline(data) {
-  const lines = String(data.titleLine || 'Get online. / Get noticed.').split(' / ').map((s) => s.trim()).filter(Boolean);
+  const lines = String(data.titleLine || 'Get online. / Get noticed.')
+    .split(' / ')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const accent = String(data.titleAccent ?? 'Get noticed.').trim();
   const out = lines.map((text) => ({ text, accent: !!accent && text === accent }));
   if (accent && !lines.includes(accent)) out.push({ text: accent, accent: true });
@@ -58,11 +61,15 @@ export function TopTechHero({ id, data = {} }) {
           <div className="tt-inner">
             <div className="tt-copy">
               <motion.div {...enter(0)} className="tt-eyebrow">
-                <i aria-hidden="true"><b /><b /><b /></i>
+                <i aria-hidden="true">
+                  <b />
+                  <b />
+                  <b />
+                </i>
                 {eyebrow}
               </motion.div>
               <motion.h1 {...enter(0.06)} id={titleId}>
-                {lines.map((l, i) => (l.accent ? <span key={i}>{l.text}</span> : <Fragment key={i}>{l.text}{' '}</Fragment>))}
+                {lines.map((l, i) => (l.accent ? <span key={i}>{l.text}</span> : <Fragment key={i}>{l.text} </Fragment>))}
               </motion.h1>
               <motion.p {...enter(0.11)}>{paragraph}</motion.p>
               <motion.div {...enter(0.16)} className="tt-cta">

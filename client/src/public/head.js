@@ -6,10 +6,15 @@ export function applyHead({ site, route, path }) {
   if (typeof document === 'undefined') return;
   const head = buildHead({ site, route, path });
   document.title = head.title;
-  let favicon=document.head.querySelector('link[rel="icon"][data-head]');
-  if (!favicon) {favicon=document.createElement('link');favicon.rel='icon';favicon.setAttribute('data-head','');document.head.appendChild(favicon);}
-  const iconUrl=site.brand?.favicon?.thumbUrl || '/favicon.svg';
-  if (favicon.getAttribute('href')!==iconUrl) favicon.setAttribute('href',iconUrl);
+  let favicon = document.head.querySelector('link[rel="icon"][data-head]');
+  if (!favicon) {
+    favicon = document.createElement('link');
+    favicon.rel = 'icon';
+    favicon.setAttribute('data-head', '');
+    document.head.appendChild(favicon);
+  }
+  const iconUrl = site.brand?.favicon?.thumbUrl || '/favicon.svg';
+  if (favicon.getAttribute('href') !== iconUrl) favicon.setAttribute('href', iconUrl);
   document.head.querySelectorAll('meta[data-head], link[rel="canonical"][data-head], script[type="application/ld+json"][data-head]').forEach((el) => el.remove());
   for (const t of headTags(head)) {
     const el = document.createElement(t.tag);

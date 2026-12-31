@@ -1,9 +1,9 @@
 // Orthographic product stage. Project the approved surfaces onto meshes,
 // independent pivots and a rotating sphere. The unit frame is 1200 by 1000.
-import * as T from "three";
-import { angle, lift, zoom } from "./motion";
-import { modelY } from "./opening";
-import { frames, homes, movement, parts, relief } from "./parts";
+import * as T from 'three';
+import { angle, lift, zoom } from './motion';
+import { modelY } from './opening';
+import { frames, homes, movement, parts, relief } from './parts';
 
 function materialTexture(image) {
   const map = new T.Texture(image);
@@ -14,13 +14,8 @@ function materialTexture(image) {
 
 function surface(name, image, planet) {
   const [x, y, w, h] = frames[name];
-  const geo = new T.PlaneGeometry(
-    w,
-    h,
-    Math.max(4, Math.ceil(w / 7)),
-    Math.max(4, Math.ceil(h / 7)),
-  );
-  const pos = geo.getAttribute("position");
+  const geo = new T.PlaneGeometry(w, h, Math.max(4, Math.ceil(w / 7)), Math.max(4, Math.ceil(h / 7)));
+  const pos = geo.getAttribute('position');
   for (let k = 0; k < pos.count; k++) {
     const u = x + w / 2 + pos.getX(k),
       v = y + h / 2 - pos.getY(k);
@@ -63,9 +58,9 @@ function surface(name, image, planet) {
     uniform float spin;
     void main(){
       vec4 col=texture2D(art,coord);
-      ${name === "arrow" ? "col.a*=smoothstep(854.,876.,point.x);" : ""}
+      ${name === 'arrow' ? 'col.a*=smoothstep(854.,876.,point.x);' : ''}
       ${
-        name === "loupe"
+        name === 'loupe'
           ? `
         vec2 lensDelta=point-vec2(783.,958.);
         float radius=length(lensDelta/vec2(88.,83.));
@@ -77,14 +72,14 @@ function surface(name, image, planet) {
         vec3 focus=texture2D(planet,coordSphere).rgb;
         col.rgb=mix(col.rgb,focus*vec3(.84,.96,1.)+vec3(.035,.071,.142),inside*.85);
       `
-          : ""
+          : ''
       }
       ${
-        name === "browser"
+        name === 'browser'
           ? `float dist=distance(point,vec2(688.,390.));
         float ring=1.-smoothstep(2.,5.,abs(dist-(9.+tap*60.)));
         col.rgb=mix(col.rgb,vec3(0.63,0.94,1.),ring*sin(tap*3.14159265));`
-          : ""
+          : ''
       }
       float glint=pow(max(0.,1.-abs(coord.x+.32*coord.y-.59+tilt*1.8+edge*.12)),11.);
       col.rgb=col.rgb*(1.+light)+vec3(.64,.86,1.)*glint*abs(tilt)*.39;
@@ -136,7 +131,7 @@ export function setup(canvas, images) {
     canvas,
     alpha: true,
     antialias: true,
-    powerPreference: "high-performance",
+    powerPreference: 'high-performance',
   });
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-600, 600, 500, -500, 0.1, 4000);
@@ -148,10 +143,7 @@ export function setup(canvas, images) {
     scene.add(root);
     const objects = names.map((name, j) => {
       const pivot = new T.Group(),
-        obj =
-          name === "planet"
-            ? world(images.planet)
-            : surface(name, images[name], map);
+        obj = name === 'planet' ? world(images.planet) : surface(name, images[name], map);
       obj.renderOrder = i * 20 + j;
       root.add(pivot);
       pivot.add(obj);
@@ -170,18 +162,11 @@ export function setup(canvas, images) {
       const cycle = angle(i, clock);
       const rise = Math.sin(cycle) * (opening?.idle ?? 1);
       const shift = (lift(rise) * 1000 * 0.894427) / 13.7;
-      const yaw =
-        tilts[i].yaw +
-        (travel?.yaw ?? 0) +
-        Math.sin(cycle + 0.56) * 0.022 * (opening?.idle ?? 1);
+      const yaw = tilts[i].yaw + (travel?.yaw ?? 0) + Math.sin(cycle + 0.56) * 0.022 * (opening?.idle ?? 1);
       const pitch = tilts[i].pitch + (travel?.pitch ?? 0);
-      root.position.set(
-        (i % 2 ? 333.6 : -333.6) + (travel?.x ?? 0) * 1200,
-        500 - modelY[i] * 1000 - (travel?.y ?? 0) * 1000 + shift,
-        0,
-      );
+      root.position.set((i % 2 ? 333.6 : -333.6) + (travel?.x ?? 0) * 1200, 500 - modelY[i] * 1000 - (travel?.y ?? 0) * 1000 + shift, 0);
       root.scale.setScalar(scale * (travel?.scale ?? 1) * zoom(a));
-      root.rotation.set(pitch, yaw, travel?.roll ?? 0, "YXZ");
+      root.rotation.set(pitch, yaw, travel?.roll ?? 0, 'YXZ');
       const pose = movement(i, clocks[i], clock, a);
       objects.forEach(({ name, obj, pivot }) => {
         const state = pose[name];
@@ -189,7 +174,7 @@ export function setup(canvas, images) {
         pivot.rotation.z = -state.angle;
         pivot.scale.setScalar(state.scale);
         pivot.visible = state.alpha > 0.001;
-        if (name === "planet") {
+        if (name === 'planet') {
           obj.rotation.y = state.spin;
           obj.position.z = -93;
         } else {
@@ -198,9 +183,9 @@ export function setup(canvas, images) {
           u.light.value = state.light;
           u.strength.value = state.alpha;
           u.tilt.value = yaw;
-          if (name === "loupe") u.spin.value = pose.planet.spin;
-          if (name === "arrow") u.arc.value = state.angle;
-          if (name === "browser") u.tap.value = pose.pointer.ripple;
+          if (name === 'loupe') u.spin.value = pose.planet.spin;
+          if (name === 'arrow') u.arc.value = state.angle;
+          if (name === 'browser') u.tap.value = pose.pointer.ripple;
         }
       });
     });

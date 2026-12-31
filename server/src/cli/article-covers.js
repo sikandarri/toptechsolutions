@@ -31,15 +31,10 @@ export async function placeArticleCovers({ log = () => {} } = {}) {
     if (!page) continue;
     const title = `Article cover: ${slug}`;
     const existing = await queryOne('SELECT id FROM media_assets WHERE title = ? AND deleted_at IS NULL ORDER BY id LIMIT 1', [title]);
-    const mediaId = existing
-      ? Number(existing.id)
-      : await createAsset(await fs.readFile(path.join(DIR(), file)), { originalName: file, title, altText: slot?.card || page.title });
+    const mediaId = existing ? Number(existing.id) : await createAsset(await fs.readFile(path.join(DIR(), file)), { originalName: file, title, altText: slot?.card || page.title });
     await query('UPDATE pages SET og_media_id = ? WHERE id = ?', [mediaId, page.id]);
     done[key] = file;
-    await query(
-      'INSERT INTO settings (setting_key, value_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE value_json = VALUES(value_json)',
-      [SETTING, JSON.stringify(done)],
-    );
+    await query('INSERT INTO settings (setting_key, value_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE value_json = VALUES(value_json)', [SETTING, JSON.stringify(done)]);
     placed += 1;
     log(`article cover: ${slug}`);
   }

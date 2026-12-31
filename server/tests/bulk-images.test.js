@@ -5,7 +5,10 @@ import { query } from '../src/db.js';
 import { getApp, signIn } from './helpers.js';
 import { matchSlot } from '../../shared/imageSlots.js';
 
-const png = (r = 40) => sharp({ create: { width: 900, height: 540, channels: 4, background: { r, g: 120, b: 200, alpha: 1 } } }).png().toBuffer();
+const png = (r = 40) =>
+  sharp({ create: { width: 900, height: 540, channels: 4, background: { r, g: 120, b: 200, alpha: 1 } } })
+    .png()
+    .toBuffer();
 const parse = (v) => (typeof v === 'string' ? JSON.parse(v) : v);
 
 describe('bulk image upload', () => {

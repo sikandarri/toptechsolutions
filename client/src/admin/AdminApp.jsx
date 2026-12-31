@@ -91,7 +91,9 @@ export function AdminApp() {
       <AuthProvider>
         <FeedbackProvider>
           <UnsavedProvider>
-            <div className="tts-admin"><AdminRoutes /></div>
+            <div className="tts-admin">
+              <AdminRoutes />
+            </div>
           </UnsavedProvider>
         </FeedbackProvider>
       </AuthProvider>

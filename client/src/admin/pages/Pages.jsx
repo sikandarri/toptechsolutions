@@ -90,11 +90,67 @@ export function PagesList() {
                         {p.title}
                       </Link>
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-xs">{p.path}{p.redirectTo && <span className="block text-slate mt-1">→ {p.redirectTo}</span>}</td>
+                    <td className="px-4 py-2.5 font-mono text-xs">
+                      {p.path}
+                      {p.redirectTo && <span className="block text-slate mt-1">→ {p.redirectTo}</span>}
+                    </td>
                     <td className="px-4 py-2.5">
                       <PageStatus page={p} />
                     </td>
-                    <td className="px-4 py-2.5">{formatDate(p.publishedAt)}{auth.can('content:publish') && !p.published && !p.scheduled && !p.category && <Button className="ml-3" size="sm" onClick={async()=>{if(!await feedback.confirm({title:`Publish ${p.title}?`,message:"Publishes the saved draft and makes its configured navigation links available.",confirmLabel:"Publish"}))return;try{await api.post(`/content/${p.id}/publish`,{});reload();feedback.success("Page published.");}catch(e){feedback.error(e);}}}>Publish</Button>}{auth.can('content:publish') && p.slug!=='home' && (p.published || p.scheduled) && <Button className="ml-3" size="sm" onClick={async()=>{if(!await feedback.confirm({title:`Unpublish ${p.title}?`,message:"This hides the page and cancels any scheduled release.",confirmLabel:"Unpublish",danger:true}))return;try{await api.post(`/pages/${p.id}/unpublish`);reload();feedback.success("Page hidden from the website.");}catch(e){feedback.error(e);}}}>Unpublish</Button>}</td>
+                    <td className="px-4 py-2.5">
+                      {formatDate(p.publishedAt)}
+                      {auth.can('content:publish') && !p.published && !p.scheduled && !p.category && (
+                        <Button
+                          className="ml-3"
+                          size="sm"
+                          onClick={async () => {
+                            if (
+                              !(await feedback.confirm({
+                                title: `Publish ${p.title}?`,
+                                message: 'Publishes the saved draft and makes its configured navigation links available.',
+                                confirmLabel: 'Publish',
+                              }))
+                            )
+                              return;
+                            try {
+                              await api.post(`/content/${p.id}/publish`, {});
+                              reload();
+                              feedback.success('Page published.');
+                            } catch (e) {
+                              feedback.error(e);
+                            }
+                          }}
+                        >
+                          Publish
+                        </Button>
+                      )}
+                      {auth.can('content:publish') && p.slug !== 'home' && (p.published || p.scheduled) && (
+                        <Button
+                          className="ml-3"
+                          size="sm"
+                          onClick={async () => {
+                            if (
+                              !(await feedback.confirm({
+                                title: `Unpublish ${p.title}?`,
+                                message: 'This hides the page and cancels any scheduled release.',
+                                confirmLabel: 'Unpublish',
+                                danger: true,
+                              }))
+                            )
+                              return;
+                            try {
+                              await api.post(`/pages/${p.id}/unpublish`);
+                              reload();
+                              feedback.success('Page hidden from the website.');
+                            } catch (e) {
+                              feedback.error(e);
+                            }
+                          }}
+                        >
+                          Unpublish
+                        </Button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -405,7 +461,21 @@ export function PageEditor() {
         }
       />
 
-      {page.redirectTo && <Card><p className="text-sm">This historical solution page now redirects to <a href={page.redirectTo} target="_blank" rel="noopener noreferrer" className="font-bold text-blue-strong">{page.redirectTo}</a>. Existing drafts and revisions remain editable for reference. To change the live service, use <Link className="font-bold text-blue-strong" to="/admin/services">Services</Link>.</p></Card>}
+      {page.redirectTo && (
+        <Card>
+          <p className="text-sm">
+            This historical solution page now redirects to{' '}
+            <a href={page.redirectTo} target="_blank" rel="noopener noreferrer" className="font-bold text-blue-strong">
+              {page.redirectTo}
+            </a>
+            . Existing drafts and revisions remain editable for reference. To change the live service, use{' '}
+            <Link className="font-bold text-blue-strong" to="/admin/services">
+              Services
+            </Link>
+            .
+          </p>
+        </Card>
+      )}
       <div role="tablist" aria-label="Page editor" className="mb-4 flex gap-1 border-b border-line">
         {tabs.map(([key, label]) => (
           <button
@@ -508,7 +578,7 @@ export function PageEditor() {
             ) : null}
             {canPublish && (page.published || page.scheduled) && page.slug !== 'home' ? (
               <Button variant="ghost" onClick={unpublish}>
-                {page.scheduled ? "Cancel scheduled publication" : "Unpublish this page"}
+                {page.scheduled ? 'Cancel scheduled publication' : 'Unpublish this page'}
               </Button>
             ) : null}
           </div>

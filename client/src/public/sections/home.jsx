@@ -60,16 +60,38 @@ export function Band({ id, tone, className = '', children, ...rest }) {
 export function ImageCard({ to, media, alt, title, text, icon, linkLabel = 'Explore details', headingTag: H = 'h3', tags = [], gallery = null }) {
   return (
     <li className="img-card group">
-      {gallery ? <div className="img-card-media is-gallery"><CardGallery images={gallery} alt={title} host=".img-card" /></div> : <div className="img-card-media">
-        {media ? (
-          <Picture media={media} alt={alt ?? ''} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw" imgClassName="img-card-img" />
-        ) : (
-          <div className="img-card-fallback tts-image-fallback" aria-hidden="true">
-            <CardThumbnail topic={`${title} ${icon || ""}`}/>
-          </div>
-        )}
-        {tags.length ? <div className="tts-project-tags"><span>Built with / technologies</span><div>{tags.map(tag => <span key={tag}>{tag}</span>)}</div></div> : to ? <div className="tts-project-tags"><span>{title}</span><div><span>View project details</span></div></div> : null}
-      </div>}
+      {gallery ? (
+        <div className="img-card-media is-gallery">
+          <CardGallery images={gallery} alt={title} host=".img-card" />
+        </div>
+      ) : (
+        <div className="img-card-media">
+          {media ? (
+            <Picture media={media} alt={alt ?? ''} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw" imgClassName="img-card-img" />
+          ) : (
+            <div className="img-card-fallback tts-image-fallback" aria-hidden="true">
+              <CardThumbnail topic={`${title} ${icon || ''}`} />
+            </div>
+          )}
+          {tags.length ? (
+            <div className="tts-project-tags">
+              <span>Built with / technologies</span>
+              <div>
+                {tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            </div>
+          ) : to ? (
+            <div className="tts-project-tags">
+              <span>{title}</span>
+              <div>
+                <span>View project details</span>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      )}
       <div className="flex flex-1 flex-col p-5 lg:p-6">
         <H className="text-xl font-extrabold leading-snug">
           {to ? (
@@ -209,7 +231,12 @@ export function Services({ id, data }) {
   const site = useSite();
   const services = site.services || [];
   if (!services.length) return null;
-  return <Band id={id} tone={data.tone} className="tts-preview-band"><SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro}/><ServiceMorphGrid services={services} withHelp={isPublicLink(site,'/contact')}/></Band>;
+  return (
+    <Band id={id} tone={data.tone} className="tts-preview-band">
+      <SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro} />
+      <ServiceMorphGrid services={services} withHelp={isPublicLink(site, '/contact')} />
+    </Band>
+  );
 }
 
 /* 5 — Featured Projects */
@@ -269,7 +296,19 @@ export function Projects({ id, data }) {
       <ul className={`grid gap-6 md:grid-cols-2 lg:grid-cols-3 ${hasIntro ? 'mt-6' : ''}`}>
         {projects.map((p) => (
           <li key={p.id} className="panel tts-project-card relative px-4 pb-4 pt-6">
-            <div className="tts-project-fallback"><LaptopFrame media={p.cover} alt={p.coverAlt || `Preview of the ${p.name} website`} title={p.name} />{p.tags?.length ? <div className="tts-project-tags"><span>Built with / technologies</span><div>{p.tags.map(tag=><span key={tag}>{tag}</span>)}</div></div> : null}</div>
+            <div className="tts-project-fallback">
+              <LaptopFrame media={p.cover} alt={p.coverAlt || `Preview of the ${p.name} website`} title={p.name} />
+              {p.tags?.length ? (
+                <div className="tts-project-tags">
+                  <span>Built with / technologies</span>
+                  <div>
+                    {p.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
             <div className="mt-4 flex items-start justify-between gap-3 px-2">
               <div>
                 <h3 className="text-lg font-extrabold">
@@ -302,15 +341,45 @@ export function Projects({ id, data }) {
 
 /* 6 — Why Work With Me */
 export function Differentiators({ id, data }) {
-  const items = (data.items ?? []).filter(i=>i.title);
-  return <section id={id} className="page-container tts-content-section"><SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro}/><ul className="tts-link-grid">{items.map((item,i)=><li key={i} className={`tts-preview-tile tts-inner-tile tts-tile-${i%4}`}><CardThumbnail media={item.image?.media} alt={item.image?.alt} topic={`${item.title} ${item.icon}`} slot={cardSlotKey('about', item.title)}/><h3>{item.title}</h3><p>{item.text}</p></li>)}</ul></section>;
+  const items = (data.items ?? []).filter((i) => i.title);
+  return (
+    <section id={id} className="page-container tts-content-section">
+      <SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro} />
+      <ul className="tts-link-grid">
+        {items.map((item, i) => (
+          <li key={i} className={`tts-preview-tile tts-inner-tile tts-tile-${i % 4}`}>
+            <CardThumbnail media={item.image?.media} alt={item.image?.alt} topic={`${item.title} ${item.icon}`} slot={cardSlotKey('about', item.title)} />
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 /* 7 — How I Work */
 export function Process({ id, data }) {
-  const steps=(data.steps ?? []).filter(s=>s.title);
-  if(!steps.length) return null;
-  return <section id={id} className="page-container tts-content-section"><SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro}/><ol className="tts-roadmap tts-roadmap-detailed mt-8">{steps.map((step,i)=><li key={i}><div className="tts-roadmap-icon"><Icon name={step.icon || 'layers'} size={30}/></div><span className="tts-step-number">{String(i+1).padStart(2,'0')}</span><h3>{step.title}</h3>{step.text && <p>{step.text}</p>}<CardThumbnail media={step.image?.media} alt={step.image?.alt} topic={`${step.title} ${step.icon}`}/></li>)}</ol></section>;
+  const steps = (data.steps ?? []).filter((s) => s.title);
+  if (!steps.length) return null;
+  return (
+    <section id={id} className="page-container tts-content-section">
+      <SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro} />
+      <ol className="tts-roadmap tts-roadmap-detailed mt-8">
+        {steps.map((step, i) => (
+          <li key={i}>
+            <div className="tts-roadmap-icon">
+              <Icon name={step.icon || 'layers'} size={30} />
+            </div>
+            <span className="tts-step-number">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{step.title}</h3>
+            {step.text && <p>{step.text}</p>}
+            <CardThumbnail media={step.image?.media} alt={step.image?.alt} topic={`${step.title} ${step.icon}`} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
 /* 8 — Tools I Use */
@@ -372,6 +441,41 @@ export function Tools({ id, data }) {
 /* 9 — About Me (compact) */
 export function About({ id, data }) {
   const media = data.image?.media;
-  const points=(data.points ?? []).filter(p=>p.text);
-  return <section id={id} className="page-container tts-content-section"><div className="tts-company-story"><div className="tts-company-story-art">{media ? <Picture media={media} alt={data.image.alt || media.alt} sizes="(min-width: 64rem) 36vw, 90vw" imgClassName="tts-company-photo"/> : <ProductArt art="consult"/>}</div><div className="tts-company-story-copy"><SectionIntro eyebrow={data.eyebrow} heading={data.heading}/>{data.body && <p className="mt-4 whitespace-pre-line text-slate">{data.body}</p>}{points.length>0 && <ul className="tts-company-points">{points.map((p,i)=><li key={i}><Icon name="check" size={19}/><span>{p.title && <strong className="block">{p.title}</strong>}{p.text}</span></li>)}</ul>}{data.cta?.label && data.cta?.url && <SmartLink to={data.cta.url} className="btn btn-primary mt-6">{data.cta.label}<ArrowRight size={18}/></SmartLink>}</div></div></section>;
+  const points = (data.points ?? []).filter((p) => p.text);
+  return (
+    <section id={id} className="page-container tts-content-section">
+      <div className="tts-company-story">
+        <div className="tts-company-story-art">
+          {media ? (
+            <Picture media={media} alt={data.image.alt || media.alt} sizes="(min-width: 64rem) 36vw, 90vw" imgClassName="tts-company-photo" />
+          ) : (
+            <ProductArt art="consult" />
+          )}
+        </div>
+        <div className="tts-company-story-copy">
+          <SectionIntro eyebrow={data.eyebrow} heading={data.heading} />
+          {data.body && <p className="mt-4 whitespace-pre-line text-slate">{data.body}</p>}
+          {points.length > 0 && (
+            <ul className="tts-company-points">
+              {points.map((p, i) => (
+                <li key={i}>
+                  <Icon name="check" size={19} />
+                  <span>
+                    {p.title && <strong className="block">{p.title}</strong>}
+                    {p.text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {data.cta?.label && data.cta?.url && (
+            <SmartLink to={data.cta.url} className="btn btn-primary mt-6">
+              {data.cta.label}
+              <ArrowRight size={18} />
+            </SmartLink>
+          )}
+        </div>
+      </div>
+    </section>
+  );
 }

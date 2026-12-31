@@ -23,7 +23,7 @@ export async function buildSitemapXml() {
 // robots.txt is a crawling hint, not access control: /admin and /api/admin are protected by authentication.
 export async function buildRobotsTxt() {
   const settings = await getAllSettings();
-  return robotsText(settings.seo,settings.maintenance.enabled);
+  return robotsText(settings.seo, settings.maintenance.enabled);
 }
 
 // llms.txt is an informal, non-standard convention. It is generated only from published,
@@ -38,18 +38,18 @@ export async function buildLlmsTxt() {
   if (description) lines.push(`> ${description}`, '');
   const entries = await listSitemapEntries();
   const pages = [];
-  let hasVisibleFaq=false;
+  let hasVisibleFaq = false;
   for (const e of entries) {
     if (e.path.startsWith('/portfolio/') || e.path.startsWith('/services/')) continue;
     const slug = e.path === '/' ? 'home' : e.path.startsWith('/solutions/') ? `solution-${e.path.split('/')[2]}` : e.path.slice(1);
     const page = await getPublishedPage(slug);
     if (page) {
-      if(slug!=='home' && page.sections.some(s=>s.visible!==false&&s.type==='faq'))hasVisibleFaq=true;
+      if (slug !== 'home' && page.sections.some((s) => s.visible !== false && s.type === 'faq')) hasVisibleFaq = true;
       pages.push(`- [${page.title}](${base}${pagePath(slug)})${page.metaDescription ? `: ${page.metaDescription}` : ''}`);
     }
   }
   if (pages.length) lines.push('## Pages', ...pages, '');
-  const indexableServices = site.services.filter(s=>entries.some(e=>e.path===`/services/${s.slug}`));
+  const indexableServices = site.services.filter((s) => entries.some((e) => e.path === `/services/${s.slug}`));
   if (indexableServices.length) {
     lines.push('## Services', ...indexableServices.map((s) => `- [${s.title}](${base}/services/${s.slug})${s.summary ? `: ${s.summary}` : ''}`), '');
   }

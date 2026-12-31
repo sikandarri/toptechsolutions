@@ -148,10 +148,10 @@ export async function createApp({ ssr = true, limits = {} } = {}) {
 
   /* --------------------------- Crawler endpoints -------------------------- */
   // IndexNow ownership key is deliberately public, not an API credential.
-  app.get(/^\/[A-Za-z0-9-]{8,128}\.txt$/, async (req,res,next)=>{
-    const key=configuredIndexNowKey();
-    if(!key || req.path!==`/${key}.txt` || !(await getSetting('seo')).indexNowEnabled)return next();
-    res.set('Cache-Control','no-store');
+  app.get(/^\/[A-Za-z0-9-]{8,128}\.txt$/, async (req, res, next) => {
+    const key = configuredIndexNowKey();
+    if (!key || req.path !== `/${key}.txt` || !(await getSetting('seo')).indexNowEnabled) return next();
+    res.set('Cache-Control', 'no-store');
     return res.type('text/plain').send(key);
   });
   app.get('/sitemap.xml', async (req, res) => {

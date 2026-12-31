@@ -77,39 +77,73 @@ export function pageForPublicView(page, pathname) {
   };
   const [title, heading, intro] = definitions[slug];
   const header = { id: 'view-header', type: 'page_header', data: { eyebrow: title, heading, intro } };
-  const grid = (items) => ({ id: 'view-grid', type: 'link_grid', data: { heading:'', intro:'', items:items.map(([title,text,icon,url])=>({title,text,icon,url})) } });
+  const grid = (items) => ({ id: 'view-grid', type: 'link_grid', data: { heading: '', intro: '', items: items.map(([title, text, icon, url]) => ({ title, text, icon, url })) } });
   let content;
-  if (slug==='solutions') content=[{id:'solutions',type:'solution_grid',data:{heading:'Explore all solutions',intro:'',tone:'light'}}];
-  else if (slug==='custom-solutions') content=[grid([
-    ['ERP systems','Unify financial and operational workflows.','layers','/services/custom-software-development'],
-    ['CRM platforms','Manage relationships and follow-up.','user','/services/custom-software-development'],
-    ['Inventory management','Track stock and orders.','shopping-cart','/services/custom-software-development'],
-    ['Booking and appointment systems','Manage appointments and availability.','calendar','/services/web-application-development'],
-    ['Business administration portals','Manage roles, reports and approvals.','layers','/services/custom-software-development'],
-    ['Customer management platforms','Give customers access to their information.','user','/services/web-application-development'],
-    ['Learning management systems','Manage users, roles and operational information.','monitor-code','/services/web-application-development'],
-    ['Custom SaaS products','Plan a purpose-built application for your users.','code','/services/saas-development'],
-    ['AI-powered assistants','Explore practical business automation.','sparkles','/services/ai-automation'],
-  ])];
-  else if (slug==='challenges') content=[grid([
-    ['My website is not generating customers','Improve the customer journey and website structure.','monitor-code','/solutions'],
-    ['My business is not ranking on Google','Find search and performance improvements.','search','/free-website-audit'],
-    ['My website is slow and outdated','Identify technical and usability issues.','rocket','/free-website-audit'],
-    ['My processes are inefficient','Explore connected business systems.','layers','/custom-solutions'],
-    ['I want customized business software','Discuss a system built for your business.','code','/services/custom-software-development'],
-    ['I want to use AI in my business','Explore automation possibilities.','sparkles','/services/ai-automation'],
-  ])];
-  else if (slug==='technology') content=[{id:'architecture',type:'architecture_diagram',data:{heading:'Full-stack architecture',intro:'Illustrative architecture; the technology stack is selected for each project.',items:ARCHITECTURE_STAGES}},...(page.sections||[]).filter(s=>s.visible!==false && s.type==='tools')];
-  else if (slug==='process') content=[{id:'roadmap',type:'process_roadmap',data:{heading:'Six steps from idea to launch',steps:PROCESS_STEPS}}];
-  else content=[];
-  if (!content.length) content=[grid([['Explore our capabilities','View the company and service information.','code','/about']])];
-  const cta = { id:'view-cta', type:'cta_banner', data:{heading:'Ready to get started?',text:'Tell us your goals and we’ll discuss a suitable technology approach.',cta:{label:'Book a Free Consultation',url:'/free-consultation'}} };
-  return {...page, slug, title, category:'', metaTitle:`${title} | TopTechSolutions`, metaDescription:intro, canonicalUrl:'',sections:[header,...content,cta]};
+  if (slug === 'solutions') content = [{ id: 'solutions', type: 'solution_grid', data: { heading: 'Explore all solutions', intro: '', tone: 'light' } }];
+  else if (slug === 'custom-solutions')
+    content = [
+      grid([
+        ['ERP systems', 'Unify financial and operational workflows.', 'layers', '/services/custom-software-development'],
+        ['CRM platforms', 'Manage relationships and follow-up.', 'user', '/services/custom-software-development'],
+        ['Inventory management', 'Track stock and orders.', 'shopping-cart', '/services/custom-software-development'],
+        ['Booking and appointment systems', 'Manage appointments and availability.', 'calendar', '/services/web-application-development'],
+        ['Business administration portals', 'Manage roles, reports and approvals.', 'layers', '/services/custom-software-development'],
+        ['Customer management platforms', 'Give customers access to their information.', 'user', '/services/web-application-development'],
+        ['Learning management systems', 'Manage users, roles and operational information.', 'monitor-code', '/services/web-application-development'],
+        ['Custom SaaS products', 'Plan a purpose-built application for your users.', 'code', '/services/saas-development'],
+        ['AI-powered assistants', 'Explore practical business automation.', 'sparkles', '/services/ai-automation'],
+      ]),
+    ];
+  else if (slug === 'challenges')
+    content = [
+      grid([
+        ['My website is not generating customers', 'Improve the customer journey and website structure.', 'monitor-code', '/solutions'],
+        ['My business is not ranking on Google', 'Find search and performance improvements.', 'search', '/free-website-audit'],
+        ['My website is slow and outdated', 'Identify technical and usability issues.', 'rocket', '/free-website-audit'],
+        ['My processes are inefficient', 'Explore connected business systems.', 'layers', '/custom-solutions'],
+        ['I want customized business software', 'Discuss a system built for your business.', 'code', '/services/custom-software-development'],
+        ['I want to use AI in my business', 'Explore automation possibilities.', 'sparkles', '/services/ai-automation'],
+      ]),
+    ];
+  else if (slug === 'technology')
+    content = [
+      {
+        id: 'architecture',
+        type: 'architecture_diagram',
+        data: { heading: 'Full-stack architecture', intro: 'Illustrative architecture; the technology stack is selected for each project.', items: ARCHITECTURE_STAGES },
+      },
+      ...(page.sections || []).filter((s) => s.visible !== false && s.type === 'tools'),
+    ];
+  else if (slug === 'process') content = [{ id: 'roadmap', type: 'process_roadmap', data: { heading: 'Six steps from idea to launch', steps: PROCESS_STEPS } }];
+  else content = [];
+  if (!content.length) content = [grid([['Explore our capabilities', 'View the company and service information.', 'code', '/about']])];
+  const cta = {
+    id: 'view-cta',
+    type: 'cta_banner',
+    data: {
+      heading: 'Ready to get started?',
+      text: 'Tell us your goals and we’ll discuss a suitable technology approach.',
+      cta: { label: 'Book a Free Consultation', url: '/free-consultation' },
+    },
+  };
+  return { ...page, slug, title, category: '', metaTitle: `${title} | TopTechSolutions`, metaDescription: intro, canonicalUrl: '', sections: [header, ...content, cta] };
 }
 
 // Legacy homepage anchors previously used by published CMS content and bookmarks.
-const HOME_ANCHORS = {quote:'/contact',services:'/solutions',portfolio:'/portfolio',about:'/about',process:'/process',tools:'/technology',packages:'/packages',industries:'/industries',blog:'/blog',audit:'/free-website-audit',consultation:'/free-consultation'};
+const HOME_ANCHORS = {
+  quote: '/contact',
+  services: '/solutions',
+  portfolio: '/portfolio',
+  about: '/about',
+  process: '/process',
+  tools: '/technology',
+  packages: '/packages',
+  industries: '/industries',
+  blog: '/blog',
+  audit: '/free-website-audit',
+  consultation: '/free-consultation',
+};
 export function legacyHomeDestination(url) {
   const match = /^\/#([a-z-]+)$/.exec(String(url || ''));
-  return match && Object.hasOwn(HOME_ANCHORS,match[1]) ? HOME_ANCHORS[match[1]] : url;
+  return match && Object.hasOwn(HOME_ANCHORS, match[1]) ? HOME_ANCHORS[match[1]] : url;
 }

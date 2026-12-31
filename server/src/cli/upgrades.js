@@ -80,15 +80,34 @@ async function setMetaIfUnchanged(conn, slug, column, oldValues, value) {
   await query(`UPDATE pages SET ${column} = ? WHERE slug = ? AND ${column} IN (${placeholders})`, [value, slug, ...oldValues], conn);
 }
 
-async function createManagedPage(conn,slug,title,sections,description='',live=true) {
-  if (await queryOne('SELECT id FROM pages WHERE slug = ?', [slug],conn)) return;
-  const {content,errors}=sanitizeContent({sections:sections.map(s=>({...s,visible:s.visible!==false}))});
-  if(errors.length) throw new Error(`CMS upgrade ${slug}: ${errors.join('; ')}`);
-  const json=JSON.stringify(content);
-  const row=await query('INSERT INTO pages (slug,title,is_system,meta_description,draft_json,draft_dirty) VALUES (?,?,1,?,?,?)',[slug,title,description,json,live?0:1],conn);
-  if(live){const rev=await query("INSERT INTO content_revisions (page_id,kind,title,note,content_json) VALUES (?,'seed',?,'Managed redesign',?)",[row.insertId,title,json],conn);await query('UPDATE pages SET published_revision_id=?,published_at=UTC_TIMESTAMP() WHERE id=?',[rev.insertId,row.insertId],conn);}
+async function createManagedPage(conn, slug, title, sections, description = '', live = true) {
+  if (await queryOne('SELECT id FROM pages WHERE slug = ?', [slug], conn)) return;
+  const { content, errors } = sanitizeContent({ sections: sections.map((s) => ({ ...s, visible: s.visible !== false })) });
+  if (errors.length) throw new Error(`CMS upgrade ${slug}: ${errors.join('; ')}`);
+  const json = JSON.stringify(content);
+  const row = await query(
+    'INSERT INTO pages (slug,title,is_system,meta_description,draft_json,draft_dirty) VALUES (?,?,1,?,?,?)',
+    [slug, title, description, json, live ? 0 : 1],
+    conn,
+  );
+  if (live) {
+    const rev = await query("INSERT INTO content_revisions (page_id,kind,title,note,content_json) VALUES (?,'seed',?,'Managed redesign',?)", [row.insertId, title, json], conn);
+    await query('UPDATE pages SET published_revision_id=?,published_at=UTC_TIMESTAMP() WHERE id=?', [rev.insertId, row.insertId], conn);
+  }
 }
-const managedGrid=(id,heading,items)=>({id,type:'link_grid',visible:true,data:{eyebrow:'',heading,intro:'',items:items.map(([title,text,icon,url])=>({title,text,icon,url,image:{mediaId:null,alt:''}})),cta:{label:'',url:''},tone:'light'}});
+const managedGrid = (id, heading, items) => ({
+  id,
+  type: 'link_grid',
+  visible: true,
+  data: {
+    eyebrow: '',
+    heading,
+    intro: '',
+    items: items.map(([title, text, icon, url]) => ({ title, text, icon, url, image: { mediaId: null, alt: '' } })),
+    cta: { label: '', url: '' },
+    tone: 'light',
+  },
+});
 const UPGRADES = [
   {
     name: '2026-11-rebrand-toptechsolutions-team',
@@ -585,55 +604,113 @@ const UPGRADES = [
     },
   },
   {
-    name:'2026-12-managed-redesign-and-blog-schedule-v1',
+    name: '2026-12-managed-redesign-and-blog-schedule-v1',
     async run(conn) {
-      for(const [slug,source] of Object.entries(PUBLIC_VIEW_SOURCES)) {
-        const row=await queryOne('SELECT p.published_revision_id,p.draft_json,r.content_json FROM pages p LEFT JOIN content_revisions r ON r.id=p.published_revision_id WHERE p.slug=?',[source],conn);
-        if(!row) continue;
-        const view=pageForPublicView({sections:JSON.parse(row.content_json || row.draft_json).sections},`/${slug}`);
-        await createManagedPage(conn,slug,view.title,view.sections,view.metaDescription,Boolean(row.published_revision_id));
+      for (const [slug, source] of Object.entries(PUBLIC_VIEW_SOURCES)) {
+        const row = await queryOne(
+          'SELECT p.published_revision_id,p.draft_json,r.content_json FROM pages p LEFT JOIN content_revisions r ON r.id=p.published_revision_id WHERE p.slug=?',
+          [source],
+          conn,
+        );
+        if (!row) continue;
+        const view = pageForPublicView({ sections: JSON.parse(row.content_json || row.draft_json).sections }, `/${slug}`);
+        await createManagedPage(conn, slug, view.title, view.sections, view.metaDescription, Boolean(row.published_revision_id));
       }
-      const solutionsPage=await queryOne("SELECT published_revision_id FROM pages WHERE slug='solutions'",[],conn);
-      for(const s of SOLUTIONS) await createManagedPage(conn,`solution-${s.slug}`,s.title,[
-        {id:'header',type:'page_header',data:{eyebrow:'Digital solutions',heading:s.title,intro:s.summary}},
-        {id:'features',type:'rich_text',data:{heading:'What we can deliver',html:`<ul>${s.items.map(x=>`<li>${x}</li>`).join('')}</ul>`}},
-        {id:'cta',type:'cta_banner',data:{heading:'Discuss your requirements',text:'Tell us about your project.',cta:{label:'Book a Free Consultation',url:'/free-consultation'}}}
-      ],s.summary,Boolean(solutionsPage?.published_revision_id));
+      const solutionsPage = await queryOne("SELECT published_revision_id FROM pages WHERE slug='solutions'", [], conn);
+      for (const s of SOLUTIONS)
+        await createManagedPage(
+          conn,
+          `solution-${s.slug}`,
+          s.title,
+          [
+            { id: 'header', type: 'page_header', data: { eyebrow: 'Digital solutions', heading: s.title, intro: s.summary } },
+            { id: 'features', type: 'rich_text', data: { heading: 'What we can deliver', html: `<ul>${s.items.map((x) => `<li>${x}</li>`).join('')}</ul>` } },
+            {
+              id: 'cta',
+              type: 'cta_banner',
+              data: { heading: 'Discuss your requirements', text: 'Tell us about your project.', cta: { label: 'Book a Free Consultation', url: '/free-consultation' } },
+            },
+          ],
+          s.summary,
+          Boolean(solutionsPage?.published_revision_id),
+        );
       // New destinations only; existing hidden links are never recreated or re-enabled.
-      if(!(await queryOne("SELECT id FROM navigation_items WHERE location='header' AND url='/solutions'",[],conn))) {
-        const services=await queryOne("SELECT sort_order FROM navigation_items WHERE location='header' AND url='/services' ORDER BY id LIMIT 1",[],conn);
-        const order=services?.sort_order ?? 20;
-        await query("UPDATE navigation_items SET sort_order=sort_order+1 WHERE location='header' AND sort_order>=?",[order],conn);
-        await query("INSERT INTO navigation_items(location,label,url,sort_order,visible) VALUES ('header','Solutions','/solutions',?,1)",[order],conn);
+      if (!(await queryOne("SELECT id FROM navigation_items WHERE location='header' AND url='/solutions'", [], conn))) {
+        const services = await queryOne("SELECT sort_order FROM navigation_items WHERE location='header' AND url='/services' ORDER BY id LIMIT 1", [], conn);
+        const order = services?.sort_order ?? 20;
+        await query("UPDATE navigation_items SET sort_order=sort_order+1 WHERE location='header' AND sort_order>=?", [order], conn);
+        await query("INSERT INTO navigation_items(location,label,url,sort_order,visible) VALUES ('header','Solutions','/solutions',?,1)", [order], conn);
       }
-      await updateSetting(conn,'theme',v=> {
-        const legacy=['#0f4c5c','#0b1f3a'].includes(String(v.navy).toLowerCase()) && ['#118aa3','#1684e8'].includes(String(v.blue).toLowerCase());
-        return legacy ? {...v,...DEFAULT_THEME} : {...DEFAULT_THEME,...v};
+      await updateSetting(conn, 'theme', (v) => {
+        const legacy = ['#0f4c5c', '#0b1f3a'].includes(String(v.navy).toLowerCase()) && ['#118aa3', '#1684e8'].includes(String(v.blue).toLowerCase());
+        return legacy ? { ...v, ...DEFAULT_THEME } : { ...DEFAULT_THEME, ...v };
       });
-      const starterHeroIds=new Set((await query("SELECT id FROM media_assets WHERE title IN ('Web development illustration','hero — developer at coding screens')",[],conn)).map(m=>Number(m.id)));
-      await updatePage(conn,'home',sections=>{
-        const out=sections.map(sec=>{
-          if(sec.type==='hero') {
-            // Preserve custom copy; adopt the already-approved redesigned headline for known starter content.
-            if(['Your Business. Your Vision.','We build scalable software solutions'].includes(sec.data.titleLine)) sec.data={...sec.data,eyebrow:'Your full-stack technology partner',titleLine:'Complex Challenges.',titleAccent:'Intelligent Digital Solutions.',paragraph:'We build scalable websites, custom software, mobile applications and AI-powered systems that help businesses operate smarter and grow faster.',primaryCta:{label:'Book a Free Consultation',url:'/free-consultation'},secondaryCta:{label:'Free Website Audit',url:'/free-website-audit'}};
-          }
-          if(sec.type==='hero' && starterHeroIds.has(Number(sec.data.image?.mediaId))) sec.data.image={mediaId:null,alt:''};
-          if(sec.type==='services') return {...sec,type:'solution_grid'};
-          return sec;
-        });
-        const at=out.findIndex(s=>s.type==='solution_grid');
-        if(!out.some(s=>s.id==='business-challenges')) out.splice(at<0?1:at,0,managedGrid('business-challenges','What’s holding your business back?',[
-          ['My website is not generating customers','Improve your customer journey.','monitor-code','/services'],['My business is not ranking on Google','Find technical and content opportunities.','search','/free-website-audit'],['My website is slow and outdated','Identify performance issues.','rocket','/free-website-audit'],['My processes are inefficient','Connect systems and reduce repetitive work.','wrench','/custom-solutions'],['I need customized business software','Build a system around your requirements.','layers','/custom-solutions'],['I want to use AI in my business','Explore practical automation.','sparkles','/solutions/ai-automation']
-        ]));
-        if(!out.some(s=>s.id==='custom-systems-preview')) out.splice(Math.max(1,out.findIndex(s=>s.type==='solution_grid')+1),0,managedGrid('custom-systems-preview','Built around your business.',[['Customized systems','Software designed around your workflows.','layers','/custom-solutions']]));
-        return out;
-      },'Make redesigned homepage previews editable');
+      const starterHeroIds = new Set(
+        (await query("SELECT id FROM media_assets WHERE title IN ('Web development illustration','hero — developer at coding screens')", [], conn)).map((m) => Number(m.id)),
+      );
+      await updatePage(
+        conn,
+        'home',
+        (sections) => {
+          const out = sections.map((sec) => {
+            if (sec.type === 'hero') {
+              // Preserve custom copy; adopt the already-approved redesigned headline for known starter content.
+              if (['Your Business. Your Vision.', 'We build scalable software solutions'].includes(sec.data.titleLine))
+                sec.data = {
+                  ...sec.data,
+                  eyebrow: 'Your full-stack technology partner',
+                  titleLine: 'Complex Challenges.',
+                  titleAccent: 'Intelligent Digital Solutions.',
+                  paragraph: 'We build scalable websites, custom software, mobile applications and AI-powered systems that help businesses operate smarter and grow faster.',
+                  primaryCta: { label: 'Book a Free Consultation', url: '/free-consultation' },
+                  secondaryCta: { label: 'Free Website Audit', url: '/free-website-audit' },
+                };
+            }
+            if (sec.type === 'hero' && starterHeroIds.has(Number(sec.data.image?.mediaId))) sec.data.image = { mediaId: null, alt: '' };
+            if (sec.type === 'services') return { ...sec, type: 'solution_grid' };
+            return sec;
+          });
+          const at = out.findIndex((s) => s.type === 'solution_grid');
+          if (!out.some((s) => s.id === 'business-challenges'))
+            out.splice(
+              at < 0 ? 1 : at,
+              0,
+              managedGrid('business-challenges', 'What’s holding your business back?', [
+                ['My website is not generating customers', 'Improve your customer journey.', 'monitor-code', '/services'],
+                ['My business is not ranking on Google', 'Find technical and content opportunities.', 'search', '/free-website-audit'],
+                ['My website is slow and outdated', 'Identify performance issues.', 'rocket', '/free-website-audit'],
+                ['My processes are inefficient', 'Connect systems and reduce repetitive work.', 'wrench', '/custom-solutions'],
+                ['I need customized business software', 'Build a system around your requirements.', 'layers', '/custom-solutions'],
+                ['I want to use AI in my business', 'Explore practical automation.', 'sparkles', '/solutions/ai-automation'],
+              ]),
+            );
+          if (!out.some((s) => s.id === 'custom-systems-preview'))
+            out.splice(
+              Math.max(1, out.findIndex((s) => s.type === 'solution_grid') + 1),
+              0,
+              managedGrid('custom-systems-preview', 'Built around your business.', [
+                ['Customized systems', 'Software designed around your workflows.', 'layers', '/custom-solutions'],
+              ]),
+            );
+          return out;
+        },
+        'Make redesigned homepage previews editable',
+      );
       // The first existing article remains live; all other existing published articles are queued.
       // Unpublished drafts, revisions, categories, and editor changes are never deleted.
-      const rows=await query("SELECT id,published_at FROM pages WHERE category<>'' AND published_revision_id IS NOT NULL AND slug<>'home' ORDER BY COALESCE(published_at,created_at),id FOR UPDATE",[],conn);
-      const now=new Date();
-      for(const [i,row] of rows.entries()) await query('UPDATE pages SET published_at=? WHERE id=?',[i===0 && row.published_at && new Date(row.published_at)<=now ? row.published_at : publicationTime(now,i,2),row.id],conn);
-    }
+      const rows = await query(
+        "SELECT id,published_at FROM pages WHERE category<>'' AND published_revision_id IS NOT NULL AND slug<>'home' ORDER BY COALESCE(published_at,created_at),id FOR UPDATE",
+        [],
+        conn,
+      );
+      const now = new Date();
+      for (const [i, row] of rows.entries())
+        await query(
+          'UPDATE pages SET published_at=? WHERE id=?',
+          [i === 0 && row.published_at && new Date(row.published_at) <= now ? row.published_at : publicationTime(now, i, 2), row.id],
+          conn,
+        );
+    },
   },
   {
     name: '2026-12-distinct-header-solutions-services-v1',
@@ -658,111 +735,174 @@ const UPGRADES = [
       await addProjectAndToolContent(conn);
     },
   },
-  { name: '2026-12-homepage-about-positioning-v2', async run(conn) { await updatePage(conn, 'home', enrichCompany, 'Refresh About Us positioning and benefits'); } },
-  { name: '2026-12-homepage-about-highlights-v1', async run(conn) { await updatePage(conn, 'home', addCompanyHighlights, 'Add About Us highlights beside the team photo'); } },
-  { name: '2026-12-homepage-plain-copy-v1', async run(conn) { await updatePage(conn, 'home', plainCopy, 'Plain-language homepage copy'); } },
+  {
+    name: '2026-12-homepage-about-positioning-v2',
+    async run(conn) {
+      await updatePage(conn, 'home', enrichCompany, 'Refresh About Us positioning and benefits');
+    },
+  },
+  {
+    name: '2026-12-homepage-about-highlights-v1',
+    async run(conn) {
+      await updatePage(conn, 'home', addCompanyHighlights, 'Add About Us highlights beside the team photo');
+    },
+  },
+  {
+    name: '2026-12-homepage-plain-copy-v1',
+    async run(conn) {
+      await updatePage(conn, 'home', plainCopy, 'Plain-language homepage copy');
+    },
+  },
   {
     name: '2026-12-home-hero-website-copy-v1',
     async run(conn) {
-      await updatePage(conn, 'home', (sections) => sections.map((section) => section.type !== 'hero' ? section : {
-        ...section,
-        data: {
-          ...section.data,
-          eyebrow: 'Still Don’t Have a Website?',
-          titleLine: 'Give Your Next Customer',
-          titleAccent: 'a Reason to Choose You.',
-          paragraph: 'Turn “Do you have a website?” into “Here’s our link.” Showcase your products, services, and work in one professional place, making it easy for customers to trust you and get in touch.',
-          primaryCta: { ...section.data?.primaryCta, label: 'Get My Website Quote', url: section.data?.primaryCta?.url || '/#quote' },
-          secondaryCta: { ...section.data?.secondaryCta, label: 'See What We Can Build', url: section.data?.secondaryCta?.url || '/portfolio' },
-          note: 'Tell us about your business. Get a clear plan, timeline, and price before you commit.',
-        },
-      }), 'Update hero copy for businesses without a website');
+      await updatePage(
+        conn,
+        'home',
+        (sections) =>
+          sections.map((section) =>
+            section.type !== 'hero'
+              ? section
+              : {
+                  ...section,
+                  data: {
+                    ...section.data,
+                    eyebrow: 'Still Don’t Have a Website?',
+                    titleLine: 'Give Your Next Customer',
+                    titleAccent: 'a Reason to Choose You.',
+                    paragraph:
+                      'Turn “Do you have a website?” into “Here’s our link.” Showcase your products, services, and work in one professional place, making it easy for customers to trust you and get in touch.',
+                    primaryCta: { ...section.data?.primaryCta, label: 'Get My Website Quote', url: section.data?.primaryCta?.url || '/#quote' },
+                    secondaryCta: { ...section.data?.secondaryCta, label: 'See What We Can Build', url: section.data?.secondaryCta?.url || '/portfolio' },
+                    note: 'Tell us about your business. Get a clear plan, timeline, and price before you commit.',
+                  },
+                },
+          ),
+        'Update hero copy for businesses without a website',
+      );
     },
   },
   {
     name: '2026-12-hero-build-link-services-v1',
     async run(conn) {
-      await updatePage(conn, 'home', (sections) => sections.map((section) => (
-        section.type === 'hero' && section.data?.secondaryCta?.label === 'See What We Can Build'
-          ? { ...section, data: { ...section.data, secondaryCta: { ...section.data.secondaryCta, url: '/services' } } }
-          : section
-      )), 'Point “See What We Can Build” to services');
+      await updatePage(
+        conn,
+        'home',
+        (sections) =>
+          sections.map((section) =>
+            section.type === 'hero' && section.data?.secondaryCta?.label === 'See What We Can Build'
+              ? { ...section, data: { ...section.data, secondaryCta: { ...section.data.secondaryCta, url: '/services' } } }
+              : section,
+          ),
+        'Point “See What We Can Build” to services',
+      );
     },
   },
   {
     name: '2026-12-hero-first-choice-2027-v1',
     async run(conn) {
-      await updatePage(conn, 'home', (sections) => sections.map((section) => section.type !== 'hero' ? section : {
-        ...section,
-        data: {
-          ...section.data,
-          titleLine: 'Your Next Customer / Is Looking Online.',
-          titleAccent: 'Be Their First Choice in 2027.',
-          paragraph: 'Build a stronger digital presence with professional websites, targeted digital marketing, custom software, and AI automation. We create solutions around your business goals to help you reach customers, improve operations, and support growth. Discuss your project with us for a tailored plan and quote.',
-        },
-      }), 'Hero headline: first choice in 2027');
+      await updatePage(
+        conn,
+        'home',
+        (sections) =>
+          sections.map((section) =>
+            section.type !== 'hero'
+              ? section
+              : {
+                  ...section,
+                  data: {
+                    ...section.data,
+                    titleLine: 'Your Next Customer / Is Looking Online.',
+                    titleAccent: 'Be Their First Choice in 2027.',
+                    paragraph:
+                      'Build a stronger digital presence with professional websites, targeted digital marketing, custom software, and AI automation. We create solutions around your business goals to help you reach customers, improve operations, and support growth. Discuss your project with us for a tailored plan and quote.',
+                  },
+                },
+          ),
+        'Hero headline: first choice in 2027',
+      );
     },
   },
   {
     name: '2026-12-home-guides-four-v1',
     async run(conn) {
-      await updatePage(conn, 'home', (sections) => sections.map((section) => (
-        section.type === 'article_list' && section.data?.limit === '3' && section.data?.showSearch === false
-          ? { ...section, data: { ...section.data, limit: '4' } }
-          : section
-      )), 'Show four latest guides in one row');
+      await updatePage(
+        conn,
+        'home',
+        (sections) =>
+          sections.map((section) =>
+            section.type === 'article_list' && section.data?.limit === '3' && section.data?.showSearch === false ? { ...section, data: { ...section.data, limit: '4' } } : section,
+          ),
+        'Show four latest guides in one row',
+      );
     },
   },
   {
     name: '2026-12-home-recent-projects-heading-v1',
     async run(conn) {
-      await updatePage(conn, 'home', (sections) => sections.map((section) => (
-        section.type === 'projects' && section.data?.heading === 'Our Portfolio'
-          ? { ...section, data: { ...section.data, heading: 'Our Recent Projects' } }
-          : section
-      )), 'Rename the homepage portfolio heading to Our Recent Projects');
+      await updatePage(
+        conn,
+        'home',
+        (sections) =>
+          sections.map((section) =>
+            section.type === 'projects' && section.data?.heading === 'Our Portfolio' ? { ...section, data: { ...section.data, heading: 'Our Recent Projects' } } : section,
+          ),
+        'Rename the homepage portfolio heading to Our Recent Projects',
+      );
     },
   },
   {
     name: '2026-12-home-cinematic-hero-v1',
     async run(conn) {
-      await updatePage(conn, 'home', (sections) => sections.map((section) => {
-        if (section.type === 'hero') return {
-          ...section,
-          data: {
-            ...section.data,
-            eyebrow: 'Global Technology & Digital Solutions',
-            titleLine: 'Your Challenge. / Our Technology. / Your Success.',
-            titleAccent: 'Our Technology.',
-            paragraph: 'Tell us what’s holding your business back. We’ll work through the problem with you and build the website or software that solves it.',
-            primaryCta: { label: 'Get a Free Consultation', url: section.data?.primaryCta?.url || '/free-consultation' },
-            secondaryCta: { label: 'Explore Our Services', url: '/services' },
-            note: '',
-          },
-        };
-        // The hero shows these four as trust points.
-        if (section.type === 'capabilities') return {
-          ...section,
-          visible: true, // must be published for the hero to read it; the homepage never shows it as its own band
-          data: {
-            ...section.data,
-            items: [
-              { icon: 'code', title: 'Custom Software Development', text: '' },
-              { icon: 'sparkles', title: 'AI & Business Automation', text: '' },
-              { icon: 'rocket', title: 'Digital Growth Solutions', text: '' },
-              { icon: 'headset', title: 'Dedicated Technical Support', text: '' },
-            ],
-          },
-        };
-        return section;
-      }), 'Cinematic hero: new headline, intro, buttons and trust points');
+      await updatePage(
+        conn,
+        'home',
+        (sections) =>
+          sections.map((section) => {
+            if (section.type === 'hero')
+              return {
+                ...section,
+                data: {
+                  ...section.data,
+                  eyebrow: 'Global Technology & Digital Solutions',
+                  titleLine: 'Your Challenge. / Our Technology. / Your Success.',
+                  titleAccent: 'Our Technology.',
+                  paragraph: 'Tell us what’s holding your business back. We’ll work through the problem with you and build the website or software that solves it.',
+                  primaryCta: { label: 'Get a Free Consultation', url: section.data?.primaryCta?.url || '/free-consultation' },
+                  secondaryCta: { label: 'Explore Our Services', url: '/services' },
+                  note: '',
+                },
+              };
+            // The hero shows these four as trust points.
+            if (section.type === 'capabilities')
+              return {
+                ...section,
+                visible: true, // must be published for the hero to read it; the homepage never shows it as its own band
+                data: {
+                  ...section.data,
+                  items: [
+                    { icon: 'code', title: 'Custom Software Development', text: '' },
+                    { icon: 'sparkles', title: 'AI & Business Automation', text: '' },
+                    { icon: 'rocket', title: 'Digital Growth Solutions', text: '' },
+                    { icon: 'headset', title: 'Dedicated Technical Support', text: '' },
+                  ],
+                },
+              };
+            return section;
+          }),
+        'Cinematic hero: new headline, intro, buttons and trust points',
+      );
     },
   },
   {
     // Owner request: stop showing these four tools. They are set to draft, so they can be re-published in the admin.
     name: '2026-12-hide-four-tools-v1',
     async run(conn) {
-      await query("UPDATE tools SET status='draft' WHERE logo_key IN ('vitest','playwright','postgresql','mongoose') OR LOWER(label) IN ('vitest','playwright','postgresql','mongoose')", [], conn);
+      await query(
+        "UPDATE tools SET status='draft' WHERE logo_key IN ('vitest','playwright','postgresql','mongoose') OR LOWER(label) IN ('vitest','playwright','postgresql','mongoose')",
+        [],
+        conn,
+      );
     },
   },
   {
@@ -771,7 +911,9 @@ const UPGRADES = [
     async run(conn) {
       await query(
         "UPDATE projects SET summary = ? WHERE (slug LIKE 'vekzor%' OR name LIKE 'Vekzor%') AND (summary IS NULL OR TRIM(summary) = '')",
-        ['A factory-direct website for a custom sportswear manufacturer in Sialkot, Pakistan. Buyers browse the catalogue of T-shirts, tanks, polos, tracksuits and teamwear, and send custom-order and quote requests straight to the factory, including over WhatsApp.'],
+        [
+          'A factory-direct website for a custom sportswear manufacturer in Sialkot, Pakistan. Buyers browse the catalogue of T-shirts, tanks, polos, tracksuits and teamwear, and send custom-order and quote requests straight to the factory, including over WhatsApp.',
+        ],
         conn,
       );
     },
@@ -781,31 +923,82 @@ const UPGRADES = [
     // carry the enquiry actions) and keep the database chips in line with the published tools.
     name: '2026-12-technology-page-tidy-v1',
     async run(conn) {
-      await updatePage(conn, 'technology', (sections) => sections
-        .filter((s) => !(s.type === 'cta_banner' && /ready to get started/i.test(s.data?.heading || '')))
-        .map((s) => (s.type !== 'architecture_diagram' ? s : { ...s, data: { ...s.data, items: (s.data.items || []).map((it) => (
-          /data/i.test(it.title || '') ? { ...it, technology: String(it.technology || '').replace(/\s*·\s*PostgreSQL/i, '').replace(/PostgreSQL\s*·\s*/i, '') + (/mysql/i.test(it.technology || '') ? '' : ' · MySQL') } : it)) } })),
-      'Technology page tidy');
+      await updatePage(
+        conn,
+        'technology',
+        (sections) =>
+          sections
+            .filter((s) => !(s.type === 'cta_banner' && /ready to get started/i.test(s.data?.heading || '')))
+            .map((s) =>
+              s.type !== 'architecture_diagram'
+                ? s
+                : {
+                    ...s,
+                    data: {
+                      ...s.data,
+                      items: (s.data.items || []).map((it) =>
+                        /data/i.test(it.title || '')
+                          ? {
+                              ...it,
+                              technology:
+                                String(it.technology || '')
+                                  .replace(/\s*·\s*PostgreSQL/i, '')
+                                  .replace(/PostgreSQL\s*·\s*/i, '') + (/mysql/i.test(it.technology || '') ? '' : ' · MySQL'),
+                            }
+                          : it,
+                      ),
+                    },
+                  },
+            ),
+        'Technology page tidy',
+      );
     },
   },
   {
     // The architecture section now shows this website as a real example; the intro says so.
     name: '2026-12-technology-real-example-v1',
     async run(conn) {
-      await updatePage(conn, 'technology', (sections) => sections.map((s) => (
-        s.type === 'architecture_diagram' && /illustrative architecture/i.test(s.data?.intro || '')
-          ? { ...s, data: { ...s.data, intro: 'A real example: how this website is built and what happens when you open one of its pages. For your project, we choose the stack that fits it.' } }
-          : s)), 'Architecture intro: real example');
+      await updatePage(
+        conn,
+        'technology',
+        (sections) =>
+          sections.map((s) =>
+            s.type === 'architecture_diagram' && /illustrative architecture/i.test(s.data?.intro || '')
+              ? {
+                  ...s,
+                  data: {
+                    ...s.data,
+                    intro: 'A real example: how this website is built and what happens when you open one of its pages. For your project, we choose the stack that fits it.',
+                  },
+                }
+              : s,
+          ),
+        'Architecture intro: real example',
+      );
     },
   },
   {
     // The architecture section now uses a fictional demo site (a dental clinic) with an interactive route map.
     name: '2026-12-technology-demo-example-v1',
     async run(conn) {
-      await updatePage(conn, 'technology', (sections) => sections.map((s) => (
-        s.type === 'architecture_diagram' && /illustrative architecture|^a real example/i.test(s.data?.intro || '')
-          ? { ...s, data: { ...s.data, intro: 'A demo project: a booking website for a fictional dental clinic and the stack behind it. Pick an action to see the route each request takes. For your project, we choose the stack that fits.' } }
-          : s)), 'Architecture intro: demo project');
+      await updatePage(
+        conn,
+        'technology',
+        (sections) =>
+          sections.map((s) =>
+            s.type === 'architecture_diagram' && /illustrative architecture|^a real example/i.test(s.data?.intro || '')
+              ? {
+                  ...s,
+                  data: {
+                    ...s.data,
+                    intro:
+                      'A demo project: a booking website for a fictional dental clinic and the stack behind it. Pick an action to see the route each request takes. For your project, we choose the stack that fits.',
+                  },
+                }
+              : s,
+          ),
+        'Architecture intro: demo project',
+      );
     },
   },
   {
@@ -834,7 +1027,8 @@ const UPGRADES = [
       await removeFirstScreenshots(conn);
       await addProjectScreenshots(conn);
     },
-  },  {
+  },
+  {
     // The 3D launch hero: its own headline, intro and buttons become the homepage hero copy
     // (still editable in Admin → Pages → Home → Hero).
     name: '2026-12-launch-hero-copy-v1',
@@ -868,26 +1062,54 @@ const UPGRADES = [
     // the header menu; the logo already links to the homepage.
     name: '2026-12-who-we-are-page-v1',
     async run(conn) {
-      await createManagedPage(conn, 'who-we-are', 'Who Are We', [
-        {
-          id: 'mission',
-          type: 'mission',
-          data: {
-            eyebrow: 'Our mission',
-            heading: 'Who Are We',
-            statement:
-              'Our mission is to build software that fits your business, not the other way round.\n\nWe have expertise in both traditional programming and modern AI-assisted development (vibe coding). A solid understanding of programming fundamentals lets us use AI tools to work faster while we still review, test and fully understand every line of code we deliver. That combination is how we develop fully customized solutions built around each client\u2019s business requirements.',
-            points: [
-              { icon: 'code', title: 'Traditional programming', text: 'Well-structured code built on a solid understanding of programming fundamentals.' },
-              { icon: 'sparkles', title: 'AI-assisted development', text: 'Modern AI tools (vibe coding) to prototype and deliver faster, always reviewed by developers who understand the code.' },
-              { icon: 'layers', title: 'Fully customized solutions', text: 'Every website, web app and system is planned around your business requirements, not a template.' },
-            ],
-            badges: true,
+      await createManagedPage(
+        conn,
+        'who-we-are',
+        'Who Are We',
+        [
+          {
+            id: 'mission',
+            type: 'mission',
+            data: {
+              eyebrow: 'Our mission',
+              heading: 'Who Are We',
+              statement:
+                'Our mission is to build software that fits your business, not the other way round.\n\nWe have expertise in both traditional programming and modern AI-assisted development (vibe coding). A solid understanding of programming fundamentals lets us use AI tools to work faster while we still review, test and fully understand every line of code we deliver. That combination is how we develop fully customized solutions built around each client\u2019s business requirements.',
+              points: [
+                { icon: 'code', title: 'Traditional programming', text: 'Well-structured code built on a solid understanding of programming fundamentals.' },
+                {
+                  icon: 'sparkles',
+                  title: 'AI-assisted development',
+                  text: 'Modern AI tools (vibe coding) to prototype and deliver faster, always reviewed by developers who understand the code.',
+                },
+                { icon: 'layers', title: 'Fully customized solutions', text: 'Every website, web app and system is planned around your business requirements, not a template.' },
+              ],
+              badges: true,
+            },
           },
-        },
-        { id: 'team', type: 'team', data: { eyebrow: '', heading: 'Meet the Team', intro: 'The people behind TopTechSolutions: who they are, what they specialise in and what they take care of on your project.', layout: 'profiles' } },
-        { id: 'cta', type: 'cta_banner', data: { heading: 'Let\u2019s Discuss Your Project', text: 'Tell us what you need and we\u2019ll get back to you with a tailored proposal.', cta: { label: 'Contact Us', url: '/contact' }, image: { mediaId: null, alt: '' } } },
-      ], 'Who are TopTechSolutions? Our mission, our approach to traditional and AI-assisted development, and the team behind your project.');
+          {
+            id: 'team',
+            type: 'team',
+            data: {
+              eyebrow: '',
+              heading: 'Meet the Team',
+              intro: 'The people behind TopTechSolutions: who they are, what they specialise in and what they take care of on your project.',
+              layout: 'profiles',
+            },
+          },
+          {
+            id: 'cta',
+            type: 'cta_banner',
+            data: {
+              heading: 'Let\u2019s Discuss Your Project',
+              text: 'Tell us what you need and we\u2019ll get back to you with a tailored proposal.',
+              cta: { label: 'Contact Us', url: '/contact' },
+              image: { mediaId: null, alt: '' },
+            },
+          },
+        ],
+        'Who are TopTechSolutions? Our mission, our approach to traditional and AI-assisted development, and the team behind your project.',
+      );
       const home = await queryOne("SELECT id FROM navigation_items WHERE location = 'header' AND url = '/' AND label = 'Home'", [], conn);
       if (home) await query("UPDATE navigation_items SET label = 'Who Are We', url = '/who-we-are' WHERE id = ?", [home.id], conn);
     },
@@ -949,8 +1171,14 @@ const UPGRADES = [
     // A reassuring, prominent message under "Get a Free Quote" (only if none is set).
     name: '2026-12-contact-reassurance-v1',
     async run(conn) {
-      const NOTE = 'No need to worry. Whether your website is outdated, slow, or not bringing in customers and sales, tell us what\u2019s going on. We\u2019ll look at the problem with you and recommend the right way to fix it.';
-      await updatePage(conn, 'contact', (sections) => sections.map((s) => (s.type === 'page_header' && !s.data?.note ? { ...s, data: { ...s.data, note: NOTE } } : s)), 'Contact: reassurance message');
+      const NOTE =
+        'No need to worry. Whether your website is outdated, slow, or not bringing in customers and sales, tell us what\u2019s going on. We\u2019ll look at the problem with you and recommend the right way to fix it.';
+      await updatePage(
+        conn,
+        'contact',
+        (sections) => sections.map((s) => (s.type === 'page_header' && !s.data?.note ? { ...s, data: { ...s.data, note: NOTE } } : s)),
+        'Contact: reassurance message',
+      );
     },
   },
   {
@@ -985,7 +1213,10 @@ const UPGRADES = [
         (sections) =>
           sections.map((s) => {
             if (s.type !== 'mission' || typeof s.data?.statement !== 'string') return s;
-            const [lead, ...rest] = s.data.statement.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+            const [lead, ...rest] = s.data.statement
+              .split(/\n\s*\n/)
+              .map((x) => x.trim())
+              .filter(Boolean);
             if (rest.length !== LONG.length || !rest.every((para, i) => para.startsWith(LONG[i]))) return s;
             return { ...s, data: { ...s.data, statement: `${lead}\n\n${BRIEF}` } };
           }),

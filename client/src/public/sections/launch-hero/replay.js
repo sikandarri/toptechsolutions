@@ -1,4 +1,4 @@
-import { openingEnd } from "./opening.js";
+import { openingEnd } from './opening.js';
 
 // Only local part timers live here. The page intro alone controls the
 // service positions, launch scales, T box, shadows and beam reveals.

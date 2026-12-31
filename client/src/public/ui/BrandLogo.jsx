@@ -101,7 +101,7 @@ export function ToolLogo({ logoKey, size = 36 }) {
     const color = logoKey === 'react' ? '#0A9BC4' : logoKey === 'express' ? '#111827' : undefined;
     return <SimpleIcon icon={icon} size={size} color={color} />;
   }
-  if (logoKey === 'playwright') return <MonitorCheck size={size} color="#256348" aria-hidden="true"/>;
+  if (logoKey === 'playwright') return <MonitorCheck size={size} color="#256348" aria-hidden="true" />;
   if (logoKey === 'vscode') return <CodeXml size={size} color="#0E6E82" strokeWidth={2.25} aria-hidden="true" focusable="false" />;
   return <Wrench size={size} color="#3f5068" aria-hidden="true" focusable="false" />;
 }

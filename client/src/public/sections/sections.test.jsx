@@ -59,14 +59,26 @@ describe('public page rendering', () => {
   });
 
   it('renders managed company points and all published tools directly on the homepage', () => {
-    const page = { ...homePage, sections: [
-      { id: 'about', type: 'about', data: { heading: 'Company', body: 'Connected software for bookings.', points: [{ title: 'Booking workflow', text: 'Track each request.' }] } },
-      { id: 'stack', type: 'tools', data: { heading: 'Our Technology Stack' } },
-    ] };
-    renderWithSite(<HomePreview page={page}/>, { siteData: { ...site, tools: [
-      { id: 1, label: 'React', logoKey: 'react' },
-      { id: 2, label: 'Custom CMS tool', logoKey: 'generic' },
-    ] } });
+    const page = {
+      ...homePage,
+      sections: [
+        {
+          id: 'about',
+          type: 'about',
+          data: { heading: 'Company', body: 'Connected software for bookings.', points: [{ title: 'Booking workflow', text: 'Track each request.' }] },
+        },
+        { id: 'stack', type: 'tools', data: { heading: 'Our Technology Stack' } },
+      ],
+    };
+    renderWithSite(<HomePreview page={page} />, {
+      siteData: {
+        ...site,
+        tools: [
+          { id: 1, label: 'React', logoKey: 'react' },
+          { id: 2, label: 'Custom CMS tool', logoKey: 'generic' },
+        ],
+      },
+    });
     expect(screen.getByText('Connected software for bookings.')).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Booking workflow' })).toBeVisible();
     expect(screen.getByText('Track each request.')).toBeVisible();

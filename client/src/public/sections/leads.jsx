@@ -21,7 +21,9 @@ export function AuditTool({ id, data, preview }) {
   return (
     <section id={id} className="page-container tts-content-section">
       <SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro} className="mb-8 max-w-3xl" />
-      <div className="tts-audit-workspace"><WebsiteAudit preview={preview}/></div>
+      <div className="tts-audit-workspace">
+        <WebsiteAudit preview={preview} />
+      </div>
     </section>
   );
 }
@@ -30,7 +32,13 @@ export function AuditTool({ id, data, preview }) {
 export function Consultation({ id, preview }) {
   return (
     <section id={id} className="page-container tts-content-section cq is-contact">
-      <m.div className="cq-card" initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+      <m.div
+        className="cq-card"
+        initial={{ opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      >
         <ConsultationForm preview={preview} />
       </m.div>
     </section>
@@ -40,7 +48,7 @@ export function Consultation({ id, preview }) {
 /* Two highlighted cards: free audit and free consultation. */
 export function LeadChoices({ id, data }) {
   const site = useSite();
-  const cards = [data.audit, data.consult].filter((c) => c?.title && isPublicLink(site,c.url));
+  const cards = [data.audit, data.consult].filter((c) => c?.title && isPublicLink(site, c.url));
   if (!cards.length) return null;
   return (
     <Band id={id} tone={data.tone} className="py-12 lg:py-16">
@@ -48,7 +56,7 @@ export function LeadChoices({ id, data }) {
       <ul className="mt-9 grid gap-5 md:grid-cols-2">
         {cards.map((c, i) => (
           <li key={i} className={`lead-card ${i === 0 ? 'lead-card-primary' : ''}`}>
-            <CardThumbnail topic={`${c.title} ${c.icon}`} slot={cardSlotKey('free-offers', c.title)}/>
+            <CardThumbnail topic={`${c.title} ${c.icon}`} slot={cardSlotKey('free-offers', c.title)} />
             <h3 className="mt-4 text-2xl font-extrabold">{c.title}</h3>
             {c.text ? <p className="lead-card-text mt-2">{c.text}</p> : null}
             {c.ctaLabel && c.url ? (
@@ -121,7 +129,10 @@ export function ArticleList({ id, data }) {
               id={`${uid}-q`}
               type="search"
               value={q}
-              onChange={(e) => { setQ(e.target.value); setPage(0); }}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setPage(0);
+              }}
               placeholder="Search guides — e.g. Search Console, ChatGPT, ranking…"
               className="min-h-12 w-full rounded-full border border-line bg-white pl-12 pr-4 text-base shadow-[var(--shadow-card)] outline-none focus:border-blue-strong focus:ring-2 focus:ring-blue/30"
             />
@@ -132,7 +143,10 @@ export function ArticleList({ id, data }) {
                 key={c}
                 type="button"
                 aria-pressed={cat === c}
-                onClick={() => { setCat(c); setPage(0); }}
+                onClick={() => {
+                  setCat(c);
+                  setPage(0);
+                }}
                 className={`min-h-10 rounded-full border px-4 text-sm font-bold transition-colors duration-300 ${
                   cat === c ? 'border-blue-strong bg-blue-strong text-white' : 'border-line bg-white text-navy hover:border-blue-strong'
                 }`}
@@ -152,19 +166,40 @@ export function ArticleList({ id, data }) {
             <li key={a.slug} className="ar-card" style={{ '--i': i }}>
               <div className="ar-media">
                 {a.cover ? (
-                  <Picture media={a.cover} alt={a.cover.alt || ""} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw" imgClassName="ar-img" />
+                  <Picture media={a.cover} alt={a.cover.alt || ''} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 92vw" imgClassName="ar-img" />
                 ) : (
-                  <div className="tts-article-placeholder ar-img"><CardThumbnail topic={`${a.title} ${a.category}`} /></div>
+                  <div className="tts-article-placeholder ar-img">
+                    <CardThumbnail topic={`${a.title} ${a.category}`} />
+                  </div>
                 )}
-                <span className="ar-cat"><i aria-hidden="true" />{a.category}</span>
+                <span className="ar-cat">
+                  <i aria-hidden="true" />
+                  {a.category}
+                </span>
               </div>
               <div className="ar-body">
-                <p className="ar-meta"><Clock size={13} aria-hidden="true" />{a.readingMinutes} min read{a.publishedAt ? <><span aria-hidden="true">·</span><time dateTime={a.publishedAt}>{dateLabel(a.publishedAt)}</time></> : null}</p>
+                <p className="ar-meta">
+                  <Clock size={13} aria-hidden="true" />
+                  {a.readingMinutes} min read
+                  {a.publishedAt ? (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <time dateTime={a.publishedAt}>{dateLabel(a.publishedAt)}</time>
+                    </>
+                  ) : null}
+                </p>
                 <h3 className="ar-title">
-                  <SmartLink to={`/${a.slug}`} className="ar-link">{a.title}</SmartLink>
+                  <SmartLink to={`/${a.slug}`} className="ar-link">
+                    {a.title}
+                  </SmartLink>
                 </h3>
                 {a.excerpt ? <p className="ar-text">{a.excerpt}</p> : null}
-                <span className="ar-more" aria-hidden="true">Read article <span className="ar-arrow"><ArrowRight size={16} /></span></span>
+                <span className="ar-more" aria-hidden="true">
+                  Read article{' '}
+                  <span className="ar-arrow">
+                    <ArrowRight size={16} />
+                  </span>
+                </span>
               </div>
             </li>
           ))}
@@ -174,11 +209,24 @@ export function ArticleList({ id, data }) {
       )}
       {pages > 1 ? (
         <nav className="ar-pager" aria-label="Article pages">
-          <button type="button" className="ar-pg ar-pg-arrow" onClick={() => goTo(Math.max(0, current - 1))} disabled={current === 0} aria-label="Previous page"><ArrowLeft size={18} /></button>
+          <button type="button" className="ar-pg ar-pg-arrow" onClick={() => goTo(Math.max(0, current - 1))} disabled={current === 0} aria-label="Previous page">
+            <ArrowLeft size={18} />
+          </button>
           {Array.from({ length: pages }, (_, n) => (
-            <button key={n} type="button" className={`ar-pg${n === current ? ' is-current' : ''}`} aria-current={n === current ? 'page' : undefined} aria-label={`Page ${n + 1}`} onClick={() => goTo(n)}>{n + 1}</button>
+            <button
+              key={n}
+              type="button"
+              className={`ar-pg${n === current ? ' is-current' : ''}`}
+              aria-current={n === current ? 'page' : undefined}
+              aria-label={`Page ${n + 1}`}
+              onClick={() => goTo(n)}
+            >
+              {n + 1}
+            </button>
           ))}
-          <button type="button" className="ar-pg ar-pg-arrow" onClick={() => goTo(Math.min(pages - 1, current + 1))} disabled={current === pages - 1} aria-label="Next page"><ArrowRight size={18} /></button>
+          <button type="button" className="ar-pg ar-pg-arrow" onClick={() => goTo(Math.min(pages - 1, current + 1))} disabled={current === pages - 1} aria-label="Next page">
+            <ArrowRight size={18} />
+          </button>
         </nav>
       ) : null}
       {data.cta?.label && data.cta?.url ? (

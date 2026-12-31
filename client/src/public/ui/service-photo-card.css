@@ -1,53 +1,261 @@
 /* Service card with a photo set (see CardGallery). Same hover language as the rest of the
    site: border darkens and a flat light-blue ring appears, no lift. */
-.tgc{ position:relative; display:flex; flex:1; flex-direction:column; overflow:hidden; border:1px solid #d6e1ee; border-radius:22px; background:#fff; color:inherit; text-decoration:none; box-shadow:0 0 0 0 #e4edf8; transition:box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .3s ease; }
-.tgc:hover, .tgc:focus-visible{ border-color:#bccde2; box-shadow:0 0 0 12px #e4edf8; }
-.tgc:focus-visible{ outline:3px solid #1565c0; outline-offset:3px; }
-.tgc-media{ display:block; margin:8px 8px 0; overflow:hidden; border-radius:16px; border:1px solid #e3ebf5; }
-.tgc-media picture, .tgc-media > picture img{ display:block; width:100%; aspect-ratio:1/1; object-fit:cover; }
-.tgc-body{ display:flex; flex:1; flex-direction:column; padding:1rem 1.15rem 1.2rem; }
+.tgc {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #d6e1ee;
+  border-radius: 22px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 0 0 0 #e4edf8;
+  transition:
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+.tgc:hover,
+.tgc:focus-visible {
+  border-color: #bccde2;
+  box-shadow: 0 0 0 12px #e4edf8;
+}
+.tgc:focus-visible {
+  outline: 3px solid #1565c0;
+  outline-offset: 3px;
+}
+.tgc-media {
+  display: block;
+  margin: 8px 8px 0;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #e3ebf5;
+}
+.tgc-media picture,
+.tgc-media > picture img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+}
+.tgc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem 1.15rem 1.2rem;
+}
 
-.tgc-title{ margin:0; color:#0d2946; font-size:1.15rem; font-weight:850; line-height:1.25; }
-.tgc-sum{ display:-webkit-box; margin-top:.4rem; overflow:hidden; color:#52657c; font-size:.9rem; line-height:1.5; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-.tgc-btn{ display:inline-flex; align-self:flex-start; align-items:center; gap:.4rem; margin-top:auto; padding:.55rem 1rem; border-radius:999px; background:#1565c0; color:#fff; font-size:.86rem; font-weight:800; transition:background-color .3s ease; }
-.tgc-body > :is(.tgc-sum, .tgc-title){ margin-bottom:.9rem; }
-.tgc:hover .tgc-btn{ background:#0d2946; }
-.tgc-help-art{ display:grid; place-items:center; aspect-ratio:1/1; background:radial-gradient(120% 80% at 80% 0%, #1d4f86 0%, #0d2946 60%, #0a1f36 100%); color:#fff; }
-@media (prefers-reduced-motion: reduce) { .tgc{ transition:none; } }
+.tgc-title {
+  margin: 0;
+  color: #0d2946;
+  font-size: 1.15rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+.tgc-sum {
+  display: -webkit-box;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  color: #52657c;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.tgc-btn {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: #1565c0;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  transition: background-color 0.3s ease;
+}
+.tgc-body > :is(.tgc-sum, .tgc-title) {
+  margin-bottom: 0.9rem;
+}
+.tgc:hover .tgc-btn {
+  background: #0d2946;
+}
+.tgc-help-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1/1;
+  background: radial-gradient(120% 80% at 80% 0%, #1d4f86 0%, #0d2946 60%, #0a1f36 100%);
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tgc {
+    transition: none;
+  }
+}
 /* v93: quieter card footer (price as text, arrow at the end) and the full summary, not cut off. */
-.tgc-sum{ display:block; overflow:visible; -webkit-line-clamp:unset; }
-.tgc-foot{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:auto; padding-top:.8rem; border-top:1px solid #e3ebf5; color:#0d2946; }
-.tgc-price{ color:#52657c; font-size:.86rem; font-weight:700; }
-.tgc-foot svg{ color:#1565c0; transition:transform .25s ease; }
-.tgc:hover .tgc-foot svg, .tgc:focus-visible .tgc-foot svg{ transform:translateX(3px); }
-@media (prefers-reduced-motion: reduce) { .tgc-foot svg{ transition:none; } }
+.tgc-sum {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.tgc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e3ebf5;
+  color: #0d2946;
+}
+.tgc-price {
+  color: #52657c;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.tgc-foot svg {
+  color: #1565c0;
+  transition: transform 0.25s ease;
+}
+.tgc:hover .tgc-foot svg,
+.tgc:focus-visible .tgc-foot svg {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tgc-foot svg {
+    transition: none;
+  }
+}
 
 /* v95: the same card for "What we focus on" and "What's holding your business back". */
-.tgc-li{ display:flex; min-width:0; }
-.tgc-static{ cursor:default; }
-.tgc-static:hover{ border-color:#d6e1ee; }
-.tgc-kicker{ margin-bottom:.35rem; color:#1565c0; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-.tgc-checks{ display:grid; gap:.45rem; margin:.55rem 0 0; padding:0; list-style:none; color:#52657c; font-size:.9rem; line-height:1.5; }
-.tgc-checks li{ display:flex; gap:.5rem; align-items:flex-start; }
-.tgc-checks svg{ flex:none; margin-top:.25rem; color:#1565c0; }
+.tgc-li {
+  display: flex;
+  min-width: 0;
+}
+.tgc-static {
+  cursor: default;
+}
+.tgc-static:hover {
+  border-color: #d6e1ee;
+}
+.tgc-kicker {
+  margin-bottom: 0.35rem;
+  color: #1565c0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tgc-checks {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: #52657c;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.tgc-checks li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.tgc-checks svg {
+  flex: none;
+  margin-top: 0.25rem;
+  color: #1565c0;
+}
 
 /* v96: solutions page cards use this card too; the filter counts stay neutral. */
-.spc.tgc-li{ padding:0; border:0; background:none; box-shadow:none; }
-.tgc-media .spc-fallback{ display:grid; place-items:center; aspect-ratio:1/1; background:#eaf2fc; color:#1565c0; }
-.spg-tabs .pw-chip small{ background:#eaf0f7 !important; color:#52657c !important; }
-.spg-tabs .pw-chip.is-on small{ background:rgb(255 255 255/18%) !important; color:#fff !important; }
+.spc.tgc-li {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.tgc-media .spc-fallback {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1/1;
+  background: #eaf2fc;
+  color: #1565c0;
+}
+.spg-tabs .pw-chip small {
+  background: #eaf0f7 !important;
+  color: #52657c !important;
+}
+.spg-tabs .pw-chip.is-on small {
+  background: rgb(255 255 255/18%) !important;
+  color: #fff !important;
+}
 
 /* v118: colourful call-to-action at the foot of every photo card ("See how we help", price). */
-.tgc-li{ --ca:#2563eb; --cb:#06b6d4; }
-.tgc-li:nth-child(4n+2){ --ca:#7c3aed; --cb:#ec4899; }
-.tgc-li:nth-child(4n+3){ --ca:#ea580c; --cb:#f59e0b; }
-.tgc-li:nth-child(4n+4){ --ca:#16a34a; --cb:#65a30d; }
-.tgc-li .tgc-foot{ justify-content:space-between; padding:.7rem .75rem .7rem 1rem; border:0; border-radius:999px; background:linear-gradient(135deg, color-mix(in srgb,var(--ca) 10%,#fff), color-mix(in srgb,var(--cb) 12%,#fff)); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ca) 22%,transparent); transition:background .3s ease, box-shadow .3s ease; }
-.tgc-li .tgc-price{ color:color-mix(in srgb,var(--ca) 82%,#0b1a33); font-size:.92rem; font-weight:700; letter-spacing:-.01em; }
-.tgc-li .tgc-foot svg{ box-sizing:content-box; width:16px; height:16px; padding:.45rem; border-radius:50%; background:linear-gradient(135deg,var(--ca),var(--cb)); color:#fff; box-shadow:0 8px 16px -8px var(--ca); }
-.tgc-li .tgc:is(:hover,:focus-visible) .tgc-foot{ background:linear-gradient(135deg,var(--ca),var(--cb)); box-shadow:0 12px 24px -14px var(--ca); }
-.tgc-li .tgc:is(:hover,:focus-visible) .tgc-price{ color:#fff; }
-.tgc-li .tgc:is(:hover,:focus-visible) .tgc-foot svg{ background:#fff; color:var(--ca); }
-.tgc-li .tgc-body{ gap:0; }
-.tgc-li .tgc-sum{ margin-bottom:1.1rem; }
-@media (prefers-reduced-motion: reduce){ .tgc-li .tgc-foot{ transition:none; } }
+.tgc-li {
+  --ca: #2563eb;
+  --cb: #06b6d4;
+}
+.tgc-li:nth-child(4n + 2) {
+  --ca: #7c3aed;
+  --cb: #ec4899;
+}
+.tgc-li:nth-child(4n + 3) {
+  --ca: #ea580c;
+  --cb: #f59e0b;
+}
+.tgc-li:nth-child(4n + 4) {
+  --ca: #16a34a;
+  --cb: #65a30d;
+}
+.tgc-li .tgc-foot {
+  justify-content: space-between;
+  padding: 0.7rem 0.75rem 0.7rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ca) 10%, #fff), color-mix(in srgb, var(--cb) 12%, #fff));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ca) 22%, transparent);
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.tgc-li .tgc-price {
+  color: color-mix(in srgb, var(--ca) 82%, #0b1a33);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.tgc-li .tgc-foot svg {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 0.45rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ca), var(--cb));
+  color: #fff;
+  box-shadow: 0 8px 16px -8px var(--ca);
+}
+.tgc-li .tgc:is(:hover, :focus-visible) .tgc-foot {
+  background: linear-gradient(135deg, var(--ca), var(--cb));
+  box-shadow: 0 12px 24px -14px var(--ca);
+}
+.tgc-li .tgc:is(:hover, :focus-visible) .tgc-price {
+  color: #fff;
+}
+.tgc-li .tgc:is(:hover, :focus-visible) .tgc-foot svg {
+  background: #fff;
+  color: var(--ca);
+}
+.tgc-li .tgc-body {
+  gap: 0;
+}
+.tgc-li .tgc-sum {
+  margin-bottom: 1.1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tgc-li .tgc-foot {
+    transition: none;
+  }
+}
