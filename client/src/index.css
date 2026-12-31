@@ -1823,12 +1823,6 @@
 .tts-public .tts-package-card.package-highlight > span:first-child {
   background: var(--tts-red);
 }
-.tts-public .tts-team-card {
-  border-top: 3px solid var(--tts-blue);
-}
-.tts-public .tts-team-card:nth-child(even) {
-  border-top-color: var(--tts-red);
-}
 .tts-public .tts-roadmap-detailed {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
