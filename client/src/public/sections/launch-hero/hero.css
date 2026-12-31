@@ -149,22 +149,30 @@
 .tt-hero .tt-stage {
   position: relative;
   border-top: 1px solid #1d418d0d;
-  background: radial-gradient(ellipse 49% 64% at 83% 42%, #bddfffad 0, #e0eeff91 52%, transparent 95%), linear-gradient(114deg, #fff0 6%, #f8fbff80 48%, #edf5ff80 100%);
+  isolation: isolate;
   overflow: clip;
+}
+/* The stage's own blue fades out at the bottom, so the page grid runs on without an edge. */
+.tt-hero .tt-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 49% 64% at 83% 42%, #bddfffad 0, #e0eeff91 52%, transparent 95%), linear-gradient(114deg, #fff0 6%, #f8fbff80 48%, #edf5ff80 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
 .tt-inner {
   width: min(87%, 1580px);
   margin: 0 auto;
   display: grid;
   grid-template-columns: 44% 58%;
-  align-items: center;
-  min-height: clamp(555px, calc(100svh - clamp(80px, 6.57vw, 110px) - 1px), 990px);
-  padding: clamp(12px, 1.6vw, 25px) 0 clamp(38px, 3vw, 56px);
+  align-items: start;
+  padding: clamp(6px, 0.7vw, 12px) 0 clamp(28px, 2.4vw, 44px);
 }
 .tt-copy {
   position: relative;
   z-index: 1;
-  padding: 36px 0 0;
+  padding: clamp(36px, 4.6vw, 84px) 0 0;
 }
 .tt-eyebrow {
   display: flex;
@@ -211,6 +219,13 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   padding-right: 0.08em;
+}
+/* Selected text: the letters are see-through over the gradient, so they need their own colour. */
+.tt-hero h1::selection,
+.tt-hero h1 span::selection {
+  background: #1259f2;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
 }
 .tt-hero p {
   font-size: clamp(17px, 1.38vw, 24px);
@@ -413,16 +428,15 @@
   }
 }
 @media (max-width: 850px), (max-width: 1050px) and (max-aspect-ratio: 9/10) {
-  .tt-hero .tt-stage {
+  .tt-hero .tt-stage::before {
     background: radial-gradient(ellipse 90% 52% at 56% 81%, #cbe2ffbd, transparent 92%), linear-gradient(164deg, #fff0, #f1f7ff80 75%, #eff6ff80);
   }
   .tt-hero .tt-inner {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    align-items: center;
     width: 100%;
-    min-height: calc(100svh - 73px);
-    padding: clamp(34px, 5.2vh, 65px) 0 clamp(30px, 5vh, 56px);
+    padding: clamp(24px, 3.6vh, 44px) 0 clamp(12px, 2vh, 24px);
   }
   .tt-hero .tt-copy {
     padding: 0;
@@ -490,8 +504,7 @@
     font-size: 16px;
   }
   .tt-hero .tt-inner {
-    padding-top: 26px;
-    min-height: calc(100svh - 64px);
+    padding-top: 22px;
   }
   .tt-hero .tt-cta {
     gap: 15px;
@@ -615,7 +628,6 @@
 }
 @media (max-width: 529px) and (max-height: 685px) {
   .tt-hero .tt-inner {
-    min-height: calc(100svh - 63px);
     padding-block: 14px;
   }
   .tt-hero .tt-eyebrow {

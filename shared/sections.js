@@ -72,6 +72,16 @@ export const SECTION_TYPES = {
       cta('primaryCta', 'Primary button'),
       cta('secondaryCta', 'Secondary button'),
       text('note', 'Small note under the buttons', 200),
+      {
+        key: 'proof',
+        label: 'Social proof under the text (homepage)',
+        type: 'group',
+        fields: [
+          toggle('topRated', 'Show "Top Rated on Upwork & Fiverr"'),
+          text('customers', 'Number of customers, e.g. 400+ (counts up; empty = hidden)', 12),
+          text('customersLabel', 'Text beside the number', 40),
+        ],
+      },
       image('image', 'Hero image', 'Use a verified portrait or an illustration. Never publish an AI-generated sample as a real photo.'),
       {
         key: 'imageMode',
@@ -94,6 +104,44 @@ export const SECTION_TYPES = {
           text('caption', 'Caption (must make clear this is a conceptual demo)', 160),
           image('beforeImage', 'Before image (optional)', 'Leave empty to use the built-in illustrative mock-up.'),
           image('afterImage', 'After image (optional)', 'Leave empty to use the built-in illustrative mock-up.'),
+        ],
+      },
+    ],
+  },
+  reviews: {
+    label: 'Client reviews (two moving bars)',
+    description:
+      'Real client reviews from Fiverr and Upwork. They run in two bars under the hero; a click opens the review link in a new tab. Reviews 1, 3, 5… go to the upper bar and 2, 4, 6… to the lower one. The bars show as soon as there is one review. Only add reviews that clients really wrote.',
+    fields: [
+      text('heading', 'Heading above the bars (optional)', 120),
+      {
+        key: 'items',
+        label: 'Reviews',
+        type: 'list',
+        itemLabel: 'Review',
+        max: 60,
+        fields: [
+          {
+            key: 'platform',
+            label: 'Platform',
+            type: 'select',
+            options: [
+              { value: 'fiverr', label: 'Fiverr' },
+              { value: 'upwork', label: 'Upwork' },
+            ],
+            default: 'fiverr',
+          },
+          text('name', 'Client name', 60),
+          text('place', 'Country or project (optional)', 60),
+          {
+            key: 'stars',
+            label: 'Stars',
+            type: 'select',
+            options: ['5', '4', '3', '2', '1'].map((n) => ({ value: n, label: `${n} ${n === '1' ? 'star' : 'stars'}` })),
+            default: '5',
+          },
+          area('text', 'Review text', 600),
+          { key: 'url', label: 'Link to the review on Fiverr or Upwork', type: 'url' },
         ],
       },
     ],

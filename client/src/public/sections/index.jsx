@@ -6,6 +6,7 @@ import { SolutionGrid } from '../ui/SolutionGrid.jsx';
 import { About, Capabilities, Differentiators, Hero, Process, Projects, Services, Tools } from './home.jsx';
 import { ArticleList, AuditTool, Consultation, LeadChoices } from './leads.jsx';
 import { Mission, TeamProfiles } from './WhoWeAre.jsx';
+import { Reviews } from './Reviews.jsx';
 import { Breadcrumbs, ContactDetails, CtaBanner, Faq, ImageText, PageHeader, Quote, RichText, ServicesDetail, Team, LinkGrid, Packages } from './more.jsx';
 
 // Section type → component. Keys match shared/sections.js.
@@ -15,6 +16,7 @@ const COMPONENTS = {
   architecture_diagram: ArchitectureDiagram,
   process_roadmap: ProcessRoadmap,
   capabilities: Capabilities,
+  reviews: Reviews,
   services: Services,
   services_detail: ServicesDetail,
   projects: Projects,

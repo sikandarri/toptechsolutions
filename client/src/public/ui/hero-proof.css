@@ -1,0 +1,136 @@
+/* Social proof strip under the hero text: two parts with a thin line between them. */
+.hpf {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  margin-top: clamp(24px, 2.4vw, 42px);
+  border: 1px solid #d5e3f8;
+  border-radius: 1.25rem;
+  background: rgb(255 255 255/82%);
+  box-shadow: 0 22px 44px -32px rgb(18 85 214/55%);
+}
+.hpf-part {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: clamp(0.85rem, 1.1vw, 1.15rem) clamp(1rem, 1.5vw, 1.5rem);
+}
+.hpf-part + .hpf-part {
+  border-left: 1px solid #d5e3f8;
+}
+.hpf-logos {
+  display: flex;
+}
+.hpf-logo {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgb(11 26 51/60%);
+  transition: transform 0.2s ease;
+}
+.hpf-logo + .hpf-logo {
+  margin-left: -0.6rem;
+}
+.hpf-logo.is-upwork {
+  background: #14a800;
+}
+.hpf-logo.is-fiverr {
+  background: #1dbf73;
+}
+a.hpf-logo:hover {
+  z-index: 1;
+  transform: translateY(-2px);
+}
+.hpf-text {
+  display: grid;
+  gap: 0.15rem;
+  color: #4b5c77;
+  font-size: 0.95rem;
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.hpf-text strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #0b1835;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.hpf-text strong svg {
+  color: #e0a100;
+}
+.hpf-number {
+  color: #1259f2;
+  font-size: clamp(1.9rem, 2.5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hpf-digits {
+  display: inline-block;
+  text-align: right;
+}
+.hpf-label {
+  max-width: 6.2em;
+  color: #0b1835;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+/* Phones: the text goes under the number, so both parts fit side by side. */
+@media (max-width: 480px) {
+  .hpf-part {
+    gap: 0.55rem;
+    padding: 0.75rem 0.75rem;
+    text-align: left;
+  }
+  .hpf-part:has(.hpf-number) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.15rem;
+  }
+  .hpf-logo {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-width: 2px;
+  }
+  .hpf-logo svg {
+    transform: scale(0.8);
+  }
+  .hpf-text {
+    font-size: 0.78rem;
+  }
+  .hpf-text strong {
+    font-size: 0.95rem;
+  }
+  .hpf-number {
+    font-size: 1.45rem;
+  }
+  .hpf-label {
+    max-width: none;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 372px) {
+  .hpf-part {
+    gap: 0.4rem;
+    padding-inline: 0.55rem;
+  }
+  .hpf-text {
+    font-size: 0.72rem;
+  }
+  .hpf-label {
+    font-size: 0.7rem;
+  }
+}

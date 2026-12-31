@@ -1,0 +1,168 @@
+/* Client reviews: two moving bars under the hero. */
+.rvw {
+  display: grid;
+  gap: 1rem;
+  padding: 0.75rem 0 clamp(2rem, 4vw, 3.5rem);
+  overflow: hidden;
+}
+.rvw-title {
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+.rvw-row {
+  overflow: hidden;
+  padding-block: 0.35rem 0.9rem;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.rvw-strip {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: rvw-left 60s linear infinite;
+}
+.rvw-row ul {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 1rem 0 0;
+  list-style: none;
+}
+.rvw-row.is-right .rvw-strip {
+  animation-name: rvw-right;
+}
+@keyframes rvw-left {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes rvw-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.rvw-row:hover .rvw-strip,
+.rvw-row:focus-within .rvw-strip,
+.rvw-row:active .rvw-strip {
+  animation-play-state: paused;
+}
+.rvw-row li {
+  display: flex;
+}
+.rvw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: clamp(17rem, 24vw, 22.5rem);
+  padding: 1.1rem 1.2rem;
+  border: 1px solid #d9e5f6;
+  border-radius: 1.15rem;
+  background: #fff;
+  color: #3f5068;
+  text-decoration: none;
+  box-shadow: 0 14px 28px -24px rgb(18 60 140/60%);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+a.rvw-card:hover,
+a.rvw-card:focus-visible {
+  border-color: #1565c0;
+  box-shadow: 0 18px 32px -22px rgb(18 85 214/70%);
+}
+.rvw-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.rvw-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  color: #fff;
+}
+.rvw-logo.is-fiverr {
+  background: #1dbf73;
+}
+.rvw-logo.is-upwork {
+  background: #14a800;
+}
+.rvw-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.rvw-who strong {
+  overflow: hidden;
+  color: #0b1835;
+  font-size: 0.98rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rvw-who small {
+  color: #5b6f86;
+  font-size: 0.8rem;
+}
+.rvw-stars {
+  display: flex;
+  flex: none;
+  gap: 1px;
+  color: #d5dde8;
+}
+.rvw-stars .is-on {
+  color: #f0a400;
+  fill: currentColor;
+}
+.rvw-text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.rvw-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: auto;
+  color: #1255d6;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.rvw-more.is-plain {
+  color: #5b6f86;
+}
+/* Narrow cards: the stars go on their own line, so the client's name has room. */
+@media (max-width: 75rem) {
+  .rvw-top {
+    flex-wrap: wrap;
+    row-gap: 0.55rem;
+  }
+  .rvw-stars {
+    flex-basis: 100%;
+  }
+}
+/* Less motion: the bars stand still and can be scrolled by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .rvw-row {
+    overflow-x: auto;
+    mask-image: none;
+    padding-inline: 1rem;
+  }
+  .rvw-row .rvw-strip {
+    animation: none;
+  }
+  .rvw-row li[aria-hidden='true'],
+  .rvw-row ul[aria-hidden='true'] {
+    display: none;
+  }
+}

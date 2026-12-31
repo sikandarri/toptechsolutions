@@ -1224,6 +1224,30 @@ const UPGRADES = [
       );
     },
   },
+  {
+    // Homepage hero: the two buttons give way to the social proof strip (only while they hold the
+    // original labels), and an empty "Client reviews" section is ready right below the hero.
+    name: '2026-12-hero-proof-and-reviews-v1',
+    async run(conn) {
+      const ORIGINAL = { primaryCta: 'Free consultation', secondaryCta: 'View our work' };
+      await updatePage(
+        conn,
+        'home',
+        (sections) => {
+          const out = sections.map((s) => {
+            if (s.type !== 'hero') return s;
+            const data = { ...s.data, proof: s.data?.proof ?? { topRated: true, customers: '400+', customersLabel: 'Satisfied customers' } };
+            for (const [key, label] of Object.entries(ORIGINAL)) if (data[key]?.label === label) data[key] = { label: '', url: '' };
+            return { ...s, data };
+          });
+          const hero = out.findIndex((s) => s.type === 'hero');
+          if (hero >= 0 && !out.some((s) => s.type === 'reviews')) out.splice(hero + 1, 0, { id: 'reviews', type: 'reviews', visible: true, data: { heading: '', items: [] } });
+          return out;
+        },
+        'Home: social proof under the hero, client reviews section',
+      );
+    },
+  },
 ];
 
 export async function runUpgrades({ log = console.log } = {}) {

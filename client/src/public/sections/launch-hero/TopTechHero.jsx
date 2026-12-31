@@ -6,6 +6,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { motion, MotionConfig, useReducedMotion } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SmartLink } from '../../ui/SmartLink.jsx';
+import { HeroProof } from '../../ui/HeroProof.jsx';
 import Showcase from './Showcase.jsx';
 import './hero.css';
 
@@ -50,8 +51,9 @@ export function TopTechHero({ id, data = {} }) {
   const lines = headline(data);
   const eyebrow = data.eyebrow || 'Development & marketing';
   const paragraph = data.paragraph || 'We build custom websites and web apps, then help customers find you through search and social media.';
-  const primary = data.primaryCta?.label ? data.primaryCta : { label: 'Free consultation', url: '/free-consultation' };
-  const secondary = data.secondaryCta?.label ? data.secondaryCta : { label: 'View our work', url: '/portfolio' };
+  // The buttons show only when they have a label in the admin.
+  const primary = data.primaryCta?.label ? data.primaryCta : null;
+  const secondary = data.secondaryCta?.label ? data.secondaryCta : null;
   const titleId = `${id || 'hero'}-title`;
 
   return (
@@ -72,13 +74,22 @@ export function TopTechHero({ id, data = {} }) {
                 {lines.map((l, i) => (l.accent ? <span key={i}>{l.text}</span> : <Fragment key={i}>{l.text} </Fragment>))}
               </motion.h1>
               <motion.p {...enter(0.11)}>{paragraph}</motion.p>
-              <motion.div {...enter(0.16)} className="tt-cta">
-                <SmartLink to={primary.url} className="tt-primary">
-                  {primary.label} <ArrowUpRight size={19} aria-hidden="true" />
-                </SmartLink>
-                <SmartLink to={secondary.url} className="tt-more">
-                  {secondary.label} <ArrowRight size={19} aria-hidden="true" />
-                </SmartLink>
+              {primary || secondary ? (
+                <motion.div {...enter(0.16)} className="tt-cta">
+                  {primary ? (
+                    <SmartLink to={primary.url} className="tt-primary">
+                      {primary.label} <ArrowUpRight size={19} aria-hidden="true" />
+                    </SmartLink>
+                  ) : null}
+                  {secondary ? (
+                    <SmartLink to={secondary.url} className="tt-more">
+                      {secondary.label} <ArrowRight size={19} aria-hidden="true" />
+                    </SmartLink>
+                  ) : null}
+                </motion.div>
+              ) : null}
+              <motion.div {...enter(0.18)}>
+                <HeroProof proof={data.proof} reduced={reduced} />
               </motion.div>
             </div>
             <Showcase services={services} url={url} reduced={reduced} />

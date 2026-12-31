@@ -88,19 +88,26 @@ export function HomePreview({ page, preview = false }) {
     if (destinations[type]) return <Preview key={id} id={id} data={data} kind={type} />;
     return <SectionBlock key={id} section={s} preview={preview} />;
   };
+  // The phone-only "Experts in" strip follows the hero, or the review bars when they come next.
+  const heroAt = sections.findIndex((s) => s.type === 'hero');
+  const next = sections[heroAt + 1];
+  const expertsAfter = next?.type === 'reviews' && next.data?.items?.length ? next.id : sections[heroAt]?.id;
+  const experts = (
+    <div className="mh">
+      <MobileExperts />
+    </div>
+  );
   return (
     <>
       {!hasHero && <h1 className="page-container section-title py-8">{page.title}</h1>}
       {sections.map((s) => {
         const block = render(s);
         if (!block) return null;
-        if (s.type === 'hero')
+        if (s.type === 'hero' || s.type === 'reviews')
           return (
             <Fragment key={s.id}>
               {block}
-              <div className="mh">
-                <MobileExperts />
-              </div>
+              {hasHero && s.id === expertsAfter ? experts : null}
             </Fragment>
           );
         if (!hasHero || !hasMobileVersion(s)) return <Fragment key={s.id}>{block}</Fragment>;

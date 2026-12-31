@@ -169,7 +169,7 @@ const SERVICE_ALIASES = Object.freeze({
   "/services/e-commerce-solutions": "/services/ecommerce-development"
 });
 const servicePath = (slug) => `/services/${slug}`;
-const split = (url2) => {
+const split$1 = (url2) => {
   const match = /^([^?#]*)(.*)$/.exec(url2);
   return [match[1].replace(/\/+$/, "") || "/", match[2]];
 };
@@ -185,13 +185,13 @@ function sameOriginPath(url2, baseUrl) {
 }
 function canonicalServiceLink(url2) {
   if (!local(url2)) return url2;
-  const [path, suffix] = split(url2);
+  const [path, suffix] = split$1(url2);
   return Object.hasOwn(SERVICE_ALIASES, path) ? SERVICE_ALIASES[path] + suffix : url2;
 }
 function publicDestination(url2, redirects = {}, baseUrl) {
   url2 = sameOriginPath(url2, baseUrl);
   if (!local(url2)) return url2;
-  const [path, suffix] = split(url2);
+  const [path, suffix] = split$1(url2);
   const destination = Object.hasOwn(redirects, path) ? redirects[path] : void 0;
   if (destination === null) return "";
   return destination ? destination + (/[?#]/.test(destination) ? "" : suffix) : canonicalServiceLink(url2);
@@ -776,6 +776,16 @@ const heading3 = [text("eyebrow", "Eyebrow (small label)", 60), text("heading", 
       cta("primaryCta", "Primary button"),
       cta("secondaryCta", "Secondary button"),
       text("note", "Small note under the buttons", 200),
+      {
+        key: "proof",
+        label: "Social proof under the text (homepage)",
+        type: "group",
+        fields: [
+          toggle("topRated", 'Show "Top Rated on Upwork & Fiverr"'),
+          text("customers", "Number of customers, e.g. 400+ (counts up; empty = hidden)", 12),
+          text("customersLabel", "Text beside the number", 40)
+        ]
+      },
       image("image", "Hero image", "Use a verified portrait or an illustration. Never publish an AI-generated sample as a real photo."),
       {
         key: "imageMode",
@@ -798,6 +808,41 @@ const heading3 = [text("eyebrow", "Eyebrow (small label)", 60), text("heading", 
           text("caption", "Caption (must make clear this is a conceptual demo)", 160),
           image("beforeImage", "Before image (optional)", "Leave empty to use the built-in illustrative mock-up."),
           image("afterImage", "After image (optional)", "Leave empty to use the built-in illustrative mock-up.")
+        ]
+      }
+    ]
+  },
+  reviews: {
+    fields: [
+      text("heading", "Heading above the bars (optional)", 120),
+      {
+        key: "items",
+        label: "Reviews",
+        type: "list",
+        itemLabel: "Review",
+        max: 60,
+        fields: [
+          {
+            key: "platform",
+            label: "Platform",
+            type: "select",
+            options: [
+              { value: "fiverr", label: "Fiverr" },
+              { value: "upwork", label: "Upwork" }
+            ],
+            default: "fiverr"
+          },
+          text("name", "Client name", 60),
+          text("place", "Country or project (optional)", 60),
+          {
+            key: "stars",
+            label: "Stars",
+            type: "select",
+            options: ["5", "4", "3", "2", "1"].map((n) => ({ value: n, label: `${n} ${n === "1" ? "star" : "stars"}` })),
+            default: "5"
+          },
+          area("text", "Review text", 600),
+          { key: "url", label: "Link to the review on Fiverr or Upwork", type: "url" }
         ]
       }
     ]
@@ -1356,13 +1401,13 @@ function Header() {
     ) : null })
   ] });
 }
-const PLATFORMS = [
+const PLATFORMS$1 = [
   ["fiverr", "Fiverr"],
   ["upwork", "Upwork"]
 ];
 function TopRatedBadges({ compact = false, className = "" }) {
   const { social = [] } = useSite();
-  return /* @__PURE__ */ jsx("ul", { className: `trb${compact ? " is-compact" : ""} ${className}`, "aria-label": "Top Rated profiles", children: PLATFORMS.map(([platform, name]) => {
+  return /* @__PURE__ */ jsx("ul", { className: `trb${compact ? " is-compact" : ""} ${className}`, "aria-label": "Top Rated profiles", children: PLATFORMS$1.map(([platform, name]) => {
     const url2 = social.find((s) => s.platform === platform)?.url;
     const inner = /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx("span", { className: `trb-logo is-${platform}`, "aria-hidden": "true", children: /* @__PURE__ */ jsx(SocialLogo, { platform, size: compact ? 18 : 22 }) }),
@@ -6010,12 +6055,59 @@ function TeamProfiles({ id, data = {} }) {
     ] }, m2.id)) })
   ] });
 }
+const NAMES = { fiverr: "Fiverr", upwork: "Upwork" };
+const MIN_CARDS = 8;
+function Card({ review, hidden }) {
+  const platform = NAMES[review.platform] ? review.platform : "fiverr";
+  const stars = Math.min(5, Math.max(1, Number(review.stars) || 5));
+  const body = /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsxs("span", { className: "rvw-top", children: [
+      /* @__PURE__ */ jsx("span", { className: `rvw-logo is-${platform}`, "aria-hidden": "true", children: /* @__PURE__ */ jsx(SocialLogo, { platform, size: 18 }) }),
+      /* @__PURE__ */ jsxs("span", { className: "rvw-who", children: [
+        /* @__PURE__ */ jsx("strong", { children: review.name || `${NAMES[platform]} client` }),
+        review.place ? /* @__PURE__ */ jsx("small", { children: review.place }) : null
+      ] }),
+      /* @__PURE__ */ jsx("span", { className: "rvw-stars", role: "img", "aria-label": `${stars} out of 5 stars`, children: [1, 2, 3, 4, 5].map((n) => /* @__PURE__ */ jsx(Star, { size: 14, "aria-hidden": "true", className: n <= stars ? "is-on" : "" }, n)) })
+    ] }),
+    /* @__PURE__ */ jsx("span", { className: "rvw-text", children: review.text }),
+    review.url ? /* @__PURE__ */ jsxs("span", { className: "rvw-more", children: [
+      "Read it on ",
+      NAMES[platform],
+      " ",
+      /* @__PURE__ */ jsx(ArrowUpRight, { size: 14, "aria-hidden": "true" })
+    ] }) : /* @__PURE__ */ jsxs("span", { className: "rvw-more is-plain", children: [
+      "From ",
+      NAMES[platform]
+    ] })
+  ] });
+  return review.url ? /* @__PURE__ */ jsxs("a", { href: review.url, target: "_blank", rel: "noopener noreferrer", className: "rvw-card", tabIndex: hidden ? -1 : void 0, children: [
+    body,
+    /* @__PURE__ */ jsx("span", { className: "sr-only", children: " (opens in a new tab)" })
+  ] }) : /* @__PURE__ */ jsx("div", { className: "rvw-card", children: body });
+}
+function Row({ reviews, direction }) {
+  const set2 = Array.from({ length: Math.ceil(MIN_CARDS / reviews.length) }, () => reviews).flat();
+  return /* @__PURE__ */ jsx("div", { className: `rvw-row is-${direction}`, children: /* @__PURE__ */ jsx("div", { className: "rvw-strip", style: { animationDuration: `${set2.length * 7}s` }, children: [0, 1].map((copy) => /* @__PURE__ */ jsx("ul", { "aria-hidden": copy ? "true" : void 0, children: set2.map((r, i) => /* @__PURE__ */ jsx("li", { "aria-hidden": !copy && i >= reviews.length ? "true" : void 0, children: /* @__PURE__ */ jsx(Card, { review: r, hidden: copy > 0 || i >= reviews.length }) }, i)) }, copy)) }) });
+}
+function Reviews({ id, data = {} }) {
+  const { social = [] } = useSite();
+  const all = (data.items || []).filter((r) => String(r.text || "").trim()).map((r) => ({ ...r, url: r.url || social.find((s) => s.platform === r.platform)?.url || "" }));
+  if (!all.length) return null;
+  const upper = all.length < 4 ? all : all.filter((_, i) => i % 2 === 0);
+  const lower = all.length < 4 ? [...all].reverse() : all.filter((_, i) => i % 2 === 1);
+  return /* @__PURE__ */ jsxs("section", { id, className: "rvw", "aria-label": data.heading || "Client reviews from Fiverr and Upwork", children: [
+    data.heading ? /* @__PURE__ */ jsx("h2", { className: "page-container section-title rvw-title", children: data.heading }) : null,
+    /* @__PURE__ */ jsx(Row, { reviews: upper, direction: "right" }),
+    /* @__PURE__ */ jsx(Row, { reviews: lower, direction: "left" })
+  ] });
+}
 const COMPONENTS = {
   hero: Hero,
   solution_grid: SolutionGrid,
   architecture_diagram: ArchitectureDiagram,
   process_roadmap: ProcessRoadmap,
   capabilities: Capabilities,
+  reviews: Reviews,
   services: Services,
   services_detail: ServicesDetail,
   projects: Projects,
@@ -6865,6 +6957,89 @@ function RecentProjects({ id, data = {}, projects = [] }) {
       ] }, p.id);
     }) })
   ] }) });
+}
+const PLATFORMS = [
+  ["upwork", "Upwork"],
+  ["fiverr", "Fiverr"]
+];
+function split(value) {
+  const m2 = String(value || "").match(/^(\D*)(\d[\d,]*)(.*)$/);
+  return m2 ? { before: m2[1], number: Number(m2[2].replace(/,/g, "")), after: m2[3] } : null;
+}
+function CountUp({ value, reduced }) {
+  const parts2 = split(value);
+  const target = parts2?.number ?? 0;
+  const ref = useRef(null);
+  const [shown, setShown] = useState(target);
+  useEffect(() => {
+    if (reduced || !target || typeof IntersectionObserver === "undefined") {
+      setShown(target);
+      return void 0;
+    }
+    let frame = 0;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const step = (now) => {
+        const t2 = Math.min(1, Math.max(0, (now - start) / 2200));
+        setShown(Math.round(target * (1 - (1 - t2) ** 4)));
+        if (t2 < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    });
+    io.observe(ref.current);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [target, reduced]);
+  const width = target.toLocaleString("en-US").length;
+  if (!parts2) return /* @__PURE__ */ jsx("strong", { className: "hpf-number", children: value });
+  return /* @__PURE__ */ jsxs("strong", { className: "hpf-number", ref, children: [
+    /* @__PURE__ */ jsxs("span", { "aria-hidden": "true", children: [
+      parts2.before,
+      /* @__PURE__ */ jsx("span", { className: "hpf-digits", style: { minWidth: `calc(${width}ch - ${width * 0.045}em)` }, children: shown.toLocaleString("en-US") }),
+      parts2.after
+    ] }),
+    /* @__PURE__ */ jsx("span", { className: "sr-only", children: value })
+  ] });
+}
+function HeroProof({ proof, reduced = false }) {
+  const { social = [] } = useSite();
+  const customers = String(proof?.customers || "").trim();
+  if (!proof || !proof.topRated && !customers) return null;
+  return /* @__PURE__ */ jsxs("div", { className: "hpf", children: [
+    proof.topRated ? /* @__PURE__ */ jsxs("div", { className: "hpf-part", children: [
+      /* @__PURE__ */ jsx("span", { className: "hpf-logos", children: PLATFORMS.map(([platform, name]) => {
+        const url2 = social.find((s) => s.platform === platform)?.url;
+        const logo = /* @__PURE__ */ jsx(SocialLogo, { platform, size: 20 });
+        return url2 ? /* @__PURE__ */ jsx(
+          "a",
+          {
+            href: url2,
+            target: "_blank",
+            rel: "noopener noreferrer me",
+            className: `hpf-logo is-${platform}`,
+            "aria-label": `Our ${name} profile (opens in a new tab)`,
+            children: logo
+          },
+          platform
+        ) : /* @__PURE__ */ jsx("span", { className: `hpf-logo is-${platform}`, "aria-hidden": "true", children: logo }, platform);
+      }) }),
+      /* @__PURE__ */ jsxs("span", { className: "hpf-text", children: [
+        /* @__PURE__ */ jsxs("strong", { children: [
+          /* @__PURE__ */ jsx(Award, { size: 17, "aria-hidden": "true" }),
+          "Top Rated"
+        ] }),
+        /* @__PURE__ */ jsx("span", { children: "on Upwork & Fiverr" })
+      ] })
+    ] }) : null,
+    customers ? /* @__PURE__ */ jsxs("div", { className: "hpf-part", children: [
+      /* @__PURE__ */ jsx(CountUp, { value: customers, reduced }),
+      /* @__PURE__ */ jsx("span", { className: "hpf-label", children: proof.customersLabel || "Satisfied customers" })
+    ] }) : null
+  ] });
 }
 const flightEnd = 1.48;
 const connectedAt = 2.16;
@@ -7955,8 +8130,8 @@ function TopTechHero({ id, data = {} }) {
   const lines = headline(data);
   const eyebrow = data.eyebrow || "Development & marketing";
   const paragraph = data.paragraph || "We build custom websites and web apps, then help customers find you through search and social media.";
-  const primary = data.primaryCta?.label ? data.primaryCta : { label: "Free consultation", url: "/free-consultation" };
-  const secondary = data.secondaryCta?.label ? data.secondaryCta : { label: "View our work", url: "/portfolio" };
+  const primary = data.primaryCta?.label ? data.primaryCta : null;
+  const secondary = data.secondaryCta?.label ? data.secondaryCta : null;
   const titleId = `${id || "hero"}-title`;
   return /* @__PURE__ */ jsx(MotionConfig, { reducedMotion: "user", children: /* @__PURE__ */ jsx("div", { className: "tt-hero", children: /* @__PURE__ */ jsx("section", { id, className: "tt-stage", "aria-labelledby": titleId, children: /* @__PURE__ */ jsxs("div", { className: "tt-inner", children: [
     /* @__PURE__ */ jsxs("div", { className: "tt-copy", children: [
@@ -7973,18 +8148,19 @@ function TopTechHero({ id, data = {} }) {
         " "
       ] }, i)) }),
       /* @__PURE__ */ jsx(motion.p, { ...enter(0.11), children: paragraph }),
-      /* @__PURE__ */ jsxs(motion.div, { ...enter(0.16), className: "tt-cta", children: [
-        /* @__PURE__ */ jsxs(SmartLink, { to: primary.url, className: "tt-primary", children: [
+      primary || secondary ? /* @__PURE__ */ jsxs(motion.div, { ...enter(0.16), className: "tt-cta", children: [
+        primary ? /* @__PURE__ */ jsxs(SmartLink, { to: primary.url, className: "tt-primary", children: [
           primary.label,
           " ",
           /* @__PURE__ */ jsx(ArrowUpRight, { size: 19, "aria-hidden": "true" })
-        ] }),
-        /* @__PURE__ */ jsxs(SmartLink, { to: secondary.url, className: "tt-more", children: [
+        ] }) : null,
+        secondary ? /* @__PURE__ */ jsxs(SmartLink, { to: secondary.url, className: "tt-more", children: [
           secondary.label,
           " ",
           /* @__PURE__ */ jsx(ArrowRight, { size: 19, "aria-hidden": "true" })
-        ] })
-      ] })
+        ] }) : null
+      ] }) : null,
+      /* @__PURE__ */ jsx(motion.div, { ...enter(0.18), children: /* @__PURE__ */ jsx(HeroProof, { proof: data.proof, reduced }) })
     ] }),
     /* @__PURE__ */ jsx(Showcase, { services, url, reduced })
   ] }) }) }) });
@@ -9031,15 +9207,19 @@ function HomePreview({ page, preview = false }) {
     if (destinations[type]) return /* @__PURE__ */ jsx(Preview, { id, data, kind: type }, id);
     return /* @__PURE__ */ jsx(SectionBlock, { section: s, preview }, id);
   };
+  const heroAt = sections.findIndex((s) => s.type === "hero");
+  const next = sections[heroAt + 1];
+  const expertsAfter = next?.type === "reviews" && next.data?.items?.length ? next.id : sections[heroAt]?.id;
+  const experts = /* @__PURE__ */ jsx("div", { className: "mh", children: /* @__PURE__ */ jsx(MobileExperts, {}) });
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     !hasHero && /* @__PURE__ */ jsx("h1", { className: "page-container section-title py-8", children: page.title }),
     sections.map((s) => {
       const block = render2(s);
       if (!block) return null;
-      if (s.type === "hero")
+      if (s.type === "hero" || s.type === "reviews")
         return /* @__PURE__ */ jsxs(Fragment$1, { children: [
           block,
-          /* @__PURE__ */ jsx("div", { className: "mh", children: /* @__PURE__ */ jsx(MobileExperts, {}) })
+          hasHero && s.id === expertsAfter ? experts : null
         ] }, s.id);
       if (!hasHero || !hasMobileVersion(s)) return /* @__PURE__ */ jsx(Fragment$1, { children: block }, s.id);
       return /* @__PURE__ */ jsxs(Fragment$1, { children: [
