@@ -5224,7 +5224,7 @@ function Team({ id, data }) {
   if (!team?.length) return null;
   return /* @__PURE__ */ jsxs("section", { id, className: "page-container py-8 lg:py-10", children: [
     /* @__PURE__ */ jsx(SectionIntro, { eyebrow: data.eyebrow, heading: data.heading, intro: data.intro, centered: true }),
-    /* @__PURE__ */ jsx("ul", { className: `mx-auto mt-7 grid gap-6 sm:grid-cols-2 ${team.length >= 3 ? "lg:grid-cols-3" : "max-w-3xl"}`, children: team.map((m2) => /* @__PURE__ */ jsxs("li", { className: "card lift tts-team-card flex flex-col items-center p-7 text-center", children: [
+    /* @__PURE__ */ jsx("ul", { className: `mx-auto mt-7 grid gap-6 sm:grid-cols-2 ${team.length >= 3 ? "lg:grid-cols-3" : "max-w-[36rem]"}`, children: team.map((m2) => /* @__PURE__ */ jsxs("li", { className: "card lift tts-team-card flex flex-col items-center p-7 text-center", children: [
       /* @__PURE__ */ jsx("div", { className: "rounded-full border-[3px] border-ice p-1.5", children: m2.photo ? /* @__PURE__ */ jsx(Picture, { media: m2.photo, alt: m2.photoAlt || `Photo of ${m2.name}`, sizes: "10rem", imgClassName: "h-40 w-40 rounded-full object-cover object-top" }) : /* @__PURE__ */ jsx(
         "span",
         {

@@ -1333,6 +1333,13 @@ const UPGRADES = [
     },
   },
   {
+    // The About page gets its own header menu entry ("Company" was hidden from the header).
+    name: '2026-12-about-us-nav-v1',
+    async run(conn) {
+      await query("UPDATE navigation_items SET label = 'About Us' WHERE url = '/about' AND label = 'Company'", [], conn);
+    },
+  },
+  {
     // The owner's Fiverr and Upwork profiles: the Top Rated logos and badges link to them.
     // An address already entered in Admin → Social links is kept.
     name: '2026-12-fiverr-upwork-profile-links-v1',

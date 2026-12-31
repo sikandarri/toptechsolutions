@@ -327,7 +327,7 @@ export function Team({ id, data }) {
   return (
     <section id={id} className="page-container py-8 lg:py-10">
       <SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro} centered />
-      <ul className={`mx-auto mt-7 grid gap-6 sm:grid-cols-2 ${team.length >= 3 ? 'lg:grid-cols-3' : 'max-w-3xl'}`}>
+      <ul className={`mx-auto mt-7 grid gap-6 sm:grid-cols-2 ${team.length >= 3 ? 'lg:grid-cols-3' : 'max-w-[36rem]'}`}>
         {team.map((m) => (
           <li key={m.id} className="card lift tts-team-card flex flex-col items-center p-7 text-center">
             <div className="rounded-full border-[3px] border-ice p-1.5">
