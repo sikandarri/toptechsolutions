@@ -22,6 +22,13 @@ async function main() {
   // Then bring the database up to date. Until this finishes (about 15 s on the very first start,
   // under 1 s afterwards) pages may briefly show an error; the cache is cleared when it completes.
   try {
+    // Restore bundled image files that are missing from the upload folder (e.g. on a new server).
+    try {
+      const { restoreMedia } = await import('./src/cli/restore-media.js');
+      await restoreMedia({ log: (message) => logger.info('media', { message }) });
+    } catch (err) {
+      logger.error('restore_media_failed', { message: err.message });
+    }
     const { migrate } = await import('./src/cli/migrate.js');
     const { seed } = await import('./src/cli/seed.js');
     await migrate({ log: (message) => logger.info('migrate', { message }) });
