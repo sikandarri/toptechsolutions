@@ -1,0 +1,87 @@
+{
+ "building-scalable-web-applications": {
+  "title": "Building Scalable Web Applications",
+  "intro": "Architectural fundamentals—database design, automated testing, and simple deployments—that let version one grow gracefully into version ten.",
+  "alt": "Building Scalable Web Applications"
+ },
+ "why-your-business-needs-a-custom-web-app": {
+  "title": "Why Your Business Needs a Custom Web App",
+  "intro": "Spot the exact moment fragile spreadsheets and manual paper handoffs start costing more than building a focused internal tool.",
+  "alt": "Why Your Business Needs a Custom Web App"
+ },
+ "cloud-solutions-for-growing-businesses": {
+  "title": "Cloud Solutions for Growing Businesses",
+  "intro": "Practical guidance on cloud migration, automated backups, predictable hosting bills, and choosing the right provider without jargon.",
+  "alt": "Cloud Solutions for Growing Businesses"
+ },
+ "how-much-does-a-website-cost": {
+  "title": "How Much Does a Website Cost?",
+  "intro": "An honest breakdown of pricing tiers, ongoing running costs, and how to compare two very different developer quotes fairly.",
+  "alt": "How Much Does a Website Cost?"
+ },
+ "how-long-does-it-take-to-build-a-website": {
+  "title": "How Long Does It Take to Build a Website?",
+  "intro": "Realistic schedules from discovery to launch—and the quiet bottlenecks that stretch a six-week project into four months.",
+  "alt": "How Long Does It Take to Build a Website?"
+ },
+ "does-my-business-need-a-website": {
+  "title": "Does My Business Need a Website?",
+  "intro": "Why social media profiles alone leave small businesses exposed to algorithm shifts—and how a focused website anchors long-term credibility.",
+  "alt": "Does My Business Need a Website?"
+ },
+ "ai-website-builder-vs-custom-website": {
+  "title": "AI Website Builder vs a Custom Website",
+  "intro": "What prompt-driven builders actually produce in 30 seconds—and where bespoke engineering delivers real competitive differentiation.",
+  "alt": "AI Website Builder vs a Custom Website"
+ },
+ "how-to-plan-an-ecommerce-website": {
+  "title": "How to Plan an E-commerce Website",
+  "intro": "Map your fulfilment model, customer journey, payment flows, and inventory tools before writing a single line of storefront code.",
+  "alt": "How to Plan an E-commerce Website"
+ },
+ "how-to-hire-a-remote-web-developer": {
+  "title": "How to Hire a Remote Web Developer",
+  "intro": "How to vet portfolios, structure written proposals, protect accounts and code ownership, and collaborate effortlessly across time zones.",
+  "alt": "How to Hire a Remote Web Developer"
+ },
+ "signs-your-website-needs-a-redesign": {
+  "title": "Signs Your Website Needs a Redesign",
+  "intro": "Websites rarely break all at once—they quietly erode trust through slow mobile layouts, stale visuals, and friction-filled forms.",
+  "alt": "Signs Your Website Needs a Redesign"
+ },
+ "website-builder-vs-custom-website": {
+  "title": "Website Builder vs Custom Website",
+  "intro": "Templates get you online quickly, while tailored builds unlock speed, flexibility, and workflows built around how your business operates.",
+  "alt": "Website Builder vs Custom Website"
+ },
+ "what-to-prepare-before-hiring-a-web-developer": {
+  "title": "What to Prepare Before Hiring a Web Developer",
+  "intro": "A clear brief saves weeks of back-and-forth, prevents surprise invoices, and helps your developer build the website your business actually needs.",
+  "alt": "What to Prepare Before Hiring a Web Developer"
+ },
+ "website-maintenance-checklist": {
+  "title": "Website Maintenance Checklist",
+  "intro": "The monthly 30-minute routine that keeps security patches current, contact forms working, and search health climbing steadily.",
+  "alt": "Website Maintenance Checklist"
+ },
+ "how-to-rank-your-website-on-google": {
+  "title": "How to Improve Your Website and Rank Higher on Google",
+  "intro": "Clear, durable SEO fundamentals—compelling titles, smart internal linking, fast mobile pages, and authentic local authority.",
+  "alt": "How to Improve Your Website and Rank Higher on Google"
+ },
+ "google-search-console-guide": {
+  "title": "Google Search Console: A Practical Step-by-Step Guide",
+  "intro": "A plain-English walkthrough of the free diagnostic dashboard Google provides to inspect indexing, submit sitemaps, and uncover search demand.",
+  "alt": "Google Search Console: A Practical Step-by-Step Guide"
+ },
+ "how-to-use-chatgpt-for-business": {
+  "title": "How to Use ChatGPT for Your Business",
+  "intro": "Practical daily workflows for drafting replies, summarising notes, and speeding up admin—paired with sensible privacy safeguards.",
+  "alt": "How to Use ChatGPT for Your Business"
+ },
+ "facebook-and-instagram-ads-guide": {
+  "title": "Facebook & Instagram Ads: A Beginner’s Guide for Small Businesses",
+  "intro": "How to shoot authentic product clips on a phone, pick the right campaign objective, test small budgets, and avoid wasting spend.",
+  "alt": "Facebook & Instagram Ads: A Beginner’s Guide for Small Businesses"
+ }
+}

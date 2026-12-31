@@ -18,6 +18,7 @@ import { hideRedundantHomePreview } from './home-preview-cleanup.js';
 import { publicationTime } from '../../../shared/publicVisibility.js';
 import { upgradeLongArticles } from './long-articles.js';
 import { writeSeoTexts } from './seo-texts.js';
+import { applyJournalArticles } from './journal-articles.js';
 import { withFiverrReviews } from '../../../database/seeds/fiverr-reviews.js';
 import { applyHomeCopy, updateServiceSummaries, addProjectScreenshots, removeFirstScreenshots, addNewProjects } from './home-copy-and-screenshots.js';
 
@@ -1289,6 +1290,13 @@ const UPGRADES = [
     name: '2026-12-seo-texts-v1',
     async run(conn) {
       await writeSeoTexts(conn);
+    },
+  },
+  {
+    // Blog: the 17 articles from the owner's journal file, with new cover and article photos.
+    name: '2026-12-journal-articles-v1',
+    async run(conn) {
+      await applyJournalArticles(conn, updatePage);
     },
   },
 ];
