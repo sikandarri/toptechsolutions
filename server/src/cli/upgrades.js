@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { config } from '../config.js';
 import { query, queryOne, withTransaction } from '../db.js';
 import { sanitizeContent, sanitizeRichText } from '../lib/sanitize.js';
+import { SECTION_TYPES } from '../../../shared/sections.js';
 import { cache } from '../lib/cache.js';
 import { PUBLIC_VIEW_SOURCES, pageForPublicView } from '../../../shared/routes.js';
 import { SOLUTIONS } from '../../../shared/solutionCatalog.js';
@@ -41,7 +42,9 @@ async function updateSetting(conn, key, patch) {
 }
 
 // Applies `transform(sections, slug)` to a page's draft and its published version (as a new revision).
-export async function updatePage(conn, slug, transform, note) {
+// keepUnknown: sections of a type this version no longer knows (left by an older version) are kept
+// exactly as they are instead of failing the whole update.
+export async function updatePage(conn, slug, transform, note, { keepUnknown = false } = {}) {
   const page = await queryOne('SELECT * FROM pages WHERE slug = ? FOR UPDATE', [slug], conn);
   if (!page) return false;
   let changed = false;
@@ -50,9 +53,12 @@ export async function updatePage(conn, slug, transform, note) {
     const before = JSON.stringify(content.sections);
     const sections = transform(structuredClone(content.sections));
     if (JSON.stringify(sections) === before) return null;
-    const { content: clean, errors } = sanitizeContent({ sections });
+    const known = (s) => !keepUnknown || Object.hasOwn(SECTION_TYPES, s?.type);
+    const { content: clean, errors } = sanitizeContent({ sections: sections.filter(known) });
     if (errors.length) throw new Error(`Upgrade produced invalid content for "${slug}": ${errors.join(' ')}`);
-    return JSON.stringify(clean);
+    if (!keepUnknown) return JSON.stringify(clean);
+    const cleaned = [...clean.sections];
+    return JSON.stringify({ ...clean, sections: sections.map((s) => (known(s) ? cleaned.shift() : s)) });
   };
   const draft = run(page.draft_json);
   if (draft) {

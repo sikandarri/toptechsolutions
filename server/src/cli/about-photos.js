@@ -79,6 +79,7 @@ export async function placeAboutPhotos({ log = () => {} } = {}) {
           return s;
         }),
       'About page photos',
+      { keepUnknown: true },
     );
     await query('INSERT INTO settings (setting_key, value_json) VALUES (?, ?)', [SETTING, JSON.stringify(ids)], conn);
   });

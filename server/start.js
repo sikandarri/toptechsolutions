@@ -32,8 +32,13 @@ async function main() {
     await runUpgrades({ log: (message) => logger.info('upgrade', { message }) });
     const { placeArticleCovers } = await import('./src/cli/article-covers.js');
     await placeArticleCovers({ log: (message) => logger.info('upgrade', { message }) });
-    const { placeAboutPhotos } = await import('./src/cli/about-photos.js');
-    await placeAboutPhotos({ log: (message) => logger.info('upgrade', { message }) });
+    // Optional photo step: a problem here is logged and must not stop the rest of the startup.
+    try {
+      const { placeAboutPhotos } = await import('./src/cli/about-photos.js');
+      await placeAboutPhotos({ log: (message) => logger.info('upgrade', { message }) });
+    } catch (err) {
+      logger.error('about_photos_failed', { message: err.message });
+    }
     await ensureInitialAdmin();
     (await import('./src/lib/cache.js')).cache.invalidate();
     logger.info('startup_complete');
