@@ -5210,6 +5210,12 @@ function Breadcrumbs({ items }) {
     item.to ? /* @__PURE__ */ jsx(SmartLink, { to: item.to, className: "inline-flex min-h-6 items-center py-0.5 font-medium underline-offset-2 hover:underline", children: item.label }) : /* @__PURE__ */ jsx("span", { "aria-current": "page", className: "font-semibold text-navy", children: item.label })
   ] }, item.label)) }) });
 }
+const CONTACT_FACTS = [
+  ["Consultation", "Free"],
+  ["Proposal", "Tailored to you"],
+  ["Combined experience", "25+ years"],
+  ["Rated", "Top Rated"]
+];
 function PageHeader({ id, data, headingTag: H = "h1", crumbs }) {
   const design = usePageDesign();
   const crumbText = (crumbs ?? []).map((c2) => c2.label).join(" ");
@@ -5218,6 +5224,11 @@ function PageHeader({ id, data, headingTag: H = "h1", crumbs }) {
   const compact = ["legal", "contact", "consultation", "audit"].includes(design.kind) || design.slug === "solutions";
   if (reading)
     return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(ArticleHero, { data, crumbs, H }) });
+  if (design.kind === "contact")
+    return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(GuidesHeader, { data: { ...data, eyebrow }, crumbs, H, facts: CONTACT_FACTS, children: data.note ? /* @__PURE__ */ jsxs("p", { className: "tts-hero-note gx-note", children: [
+      /* @__PURE__ */ jsx(Icon, { name: "handshake", size: 22 }),
+      /* @__PURE__ */ jsx("span", { children: data.note })
+    ] }) : null }) });
   if (design.kind === "editorial")
     return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(GuidesHeader, { data, crumbs, H }) });
   return /* @__PURE__ */ jsx("header", { id, className: `page-header tts-inner-hero ${reading ? "tts-reading-hero" : ""} ${compact ? "tts-compact-hero" : ""}`, children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
@@ -5383,12 +5394,12 @@ function prepareArticle(html = "") {
   }
   return { html: out, toc };
 }
-function GuidesHeader({ data, crumbs, H = "h1" }) {
+function GuidesHeader({ data, crumbs, H = "h1", facts, children }) {
   const { articles = [] } = useSite();
   const topics = new Set(articles.map((a2) => a2.category).filter(Boolean)).size;
   const avg = articles.length ? Math.round(articles.reduce((n, a2) => n + (a2.readingMinutes || 0), 0) / articles.length) : 0;
   const latest = articles.map((a2) => a2.updatedAt || a2.publishedAt).filter(Boolean).sort().pop();
-  const stats = [
+  const stats = facts || [
     ["Guides published", articles.length],
     ["Topics covered", topics],
     ["Average read", avg ? `${avg} min` : "—"],
@@ -5404,9 +5415,10 @@ function GuidesHeader({ data, crumbs, H = "h1" }) {
           "TopTechSolutions"
         ] }),
         /* @__PURE__ */ jsx(H, { className: "gx-title", children: data.heading }),
+        children,
         data.intro ? /* @__PURE__ */ jsx("p", { className: "gx-lead", children: data.intro }) : null
       ] }),
-      articles.length ? /* @__PURE__ */ jsx("dl", { className: "gx-stats", children: stats.map(([k, v]) => /* @__PURE__ */ jsxs("div", { children: [
+      facts || articles.length ? /* @__PURE__ */ jsx("dl", { className: "gx-stats", children: stats.map(([k, v]) => /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("dt", { children: k }),
         /* @__PURE__ */ jsx("dd", { children: v })
       ] }, k)) }) : null

@@ -59,7 +59,8 @@ export function prepareArticle(html = '') {
 
 /* ---------- Guides listing ---------- */
 
-export function GuidesHeader({ data, crumbs, H = 'h1' }) {
+// The blog's header; other pages (Contact) reuse it with their own facts in the panel and an optional note.
+export function GuidesHeader({ data, crumbs, H = 'h1', facts, children }) {
   const { articles = [] } = useSite();
   const topics = new Set(articles.map((a) => a.category).filter(Boolean)).size;
   const avg = articles.length ? Math.round(articles.reduce((n, a) => n + (a.readingMinutes || 0), 0) / articles.length) : 0;
@@ -68,7 +69,7 @@ export function GuidesHeader({ data, crumbs, H = 'h1' }) {
     .filter(Boolean)
     .sort()
     .pop();
-  const stats = [
+  const stats = facts || [
     ['Guides published', articles.length],
     ['Topics covered', topics],
     ['Average read', avg ? `${avg} min` : '—'],
@@ -86,9 +87,10 @@ export function GuidesHeader({ data, crumbs, H = 'h1' }) {
               TopTechSolutions
             </p>
             <H className="gx-title">{data.heading}</H>
+            {children}
             {data.intro ? <p className="gx-lead">{data.intro}</p> : null}
           </div>
-          {articles.length ? (
+          {facts || articles.length ? (
             <dl className="gx-stats">
               {stats.map(([k, v]) => (
                 <div key={k}>

@@ -377,6 +377,14 @@ export function Breadcrumbs({ items }) {
   );
 }
 
+// Contact header panel: facts already stated elsewhere on the site.
+const CONTACT_FACTS = [
+  ['Consultation', 'Free'],
+  ['Proposal', 'Tailored to you'],
+  ['Combined experience', '25+ years'],
+  ['Rated', 'Top Rated'],
+];
+
 export function PageHeader({ id, data, headingTag: H = 'h1', crumbs }) {
   const design = usePageDesign();
   const crumbText = (crumbs ?? []).map((c) => c.label).join(' ');
@@ -387,6 +395,19 @@ export function PageHeader({ id, data, headingTag: H = 'h1', crumbs }) {
     return (
       <div id={id}>
         <ArticleHero data={data} crumbs={crumbs} H={H} />
+      </div>
+    );
+  if (design.kind === 'contact')
+    return (
+      <div id={id}>
+        <GuidesHeader data={{ ...data, eyebrow }} crumbs={crumbs} H={H} facts={CONTACT_FACTS}>
+          {data.note ? (
+            <p className="tts-hero-note gx-note">
+              <Icon name="handshake" size={22} />
+              <span>{data.note}</span>
+            </p>
+          ) : null}
+        </GuidesHeader>
       </div>
     );
   if (design.kind === 'editorial')
