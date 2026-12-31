@@ -4,7 +4,24 @@ import { Icon } from '../ui/Icon.jsx';
 import { Picture } from '../ui/Picture.jsx';
 import { TopRatedBadges } from '../ui/TopRated.jsx';
 import { Breadcrumbs } from './more.jsx';
+import banner from '../../assets/who-we-are/banner-1930.webp';
+import bannerMedium from '../../assets/who-we-are/banner-1280.webp';
+import bannerPhone from '../../assets/who-we-are/banner-phone.webp';
 import './who-we-are.css';
+
+// The photo behind the intro: the one chosen in the admin, otherwise the built-in team photo
+// (with an upright cut for phones). Decorative, so it has no alternative text. The photo fills the
+// banner's height, so it is drawn wider than the banner: hence the sizes.
+const BANNER_SIZES = '(min-width: 64rem) 94rem, 160vw';
+function BannerPhoto({ media }) {
+  if (media) return <Picture media={media} alt="" priority sizes={BANNER_SIZES} className="wwa-banner" />;
+  return (
+    <picture className="wwa-banner">
+      <source media="(max-width: 47.99rem)" srcSet={bannerPhone} width="900" height="815" />
+      <img src={banner} srcSet={`${bannerMedium} 1280w, ${banner} 1930w`} sizes={BANNER_SIZES} width="1930" height="815" alt="" fetchPriority="high" decoding="async" />
+    </picture>
+  );
+}
 
 // Mission statement block (top of the Who Are We page).
 export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {
@@ -25,21 +42,22 @@ export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {
       <div className={`page-container wwa-mission-inner${points.length ? '' : ' is-text'}`}>
         <div className="wwa-mission-copy">
           <div className="wwa-split">
+            <BannerPhoto media={data.image?.media} />
             <div className="wwa-split-lead">
               {data.eyebrow ? <p className="wwa-eyebrow">{data.eyebrow}</p> : null}
               {data.heading ? <Title className="wwa-mission-title">{data.heading}</Title> : null}
               {paras.length ? <p className="wwa-lead">{paras[0]}</p> : null}
+              {paras.length > 1 ? (
+                <div className="wwa-prose">
+                  {paras.slice(1).map((para, i) => (
+                    <p key={i} className="wwa-statement">
+                      {para}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
               {data.badges !== false ? <TopRatedBadges className="wwa-badges" /> : null}
             </div>
-            {paras.length > 1 ? (
-              <div className="wwa-prose">
-                {paras.slice(1).map((para, i) => (
-                  <p key={i} className="wwa-statement">
-                    {para}
-                  </p>
-                ))}
-              </div>
-            ) : null}
           </div>
         </div>
         {points.length ? (

@@ -296,6 +296,7 @@ export const SECTION_TYPES = {
       area('statement', 'Mission statement', 2000),
       iconItems('points', 'Supporting points', 'Point', 6),
       toggle('badges', 'Show the Fiverr and Upwork Top Rated badges'),
+      image('image', 'Background photo (optional)', 'A wide photo (about 1930 × 815) with free space on the left for the text. Leave empty to use the built-in team photo.'),
     ],
   },
   quote: {
