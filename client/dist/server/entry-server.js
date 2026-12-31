@@ -2122,8 +2122,24 @@ function CardGallery({ images, alt = "", host = "li", className = "" }) {
     count > 1 ? /* @__PURE__ */ jsx("span", { className: "cgl-dots", "aria-hidden": "true", children: images.map((img, i) => /* @__PURE__ */ jsx("i", { className: i === at ? "is-on" : "" }, img.src)) }) : null
   ] });
 }
+const PAGE_PHOTOS = {
+  "/about": ["hero-studio-v2", "Team working together around a table in a bright office"],
+  "/who-we-are": ["hero-studio-team", "Team meeting around a shared table with laptops and notes"],
+  "/challenges": ["blog-usability-notes", "Two colleagues reviewing notes and requirements together"],
+  "/custom-solutions": ["case-study-logistics", "A custom dashboard on screen in a logistics office"],
+  "/expertise": ["capability-engineering", "Reviewing a finished website on a large monitor"],
+  "/free-consultation": ["cap-research-v2", "Two people talking through a project in a meeting area"],
+  "/free-website-audit": ["blog-accessibility-review", "Developer testing a website on a laptop"],
+  "/industries": ["case-study-fintech", "Working on a laptop in an office overlooking the city"],
+  "/packages": ["capability-research", "Talking directly with a client over a laptop"],
+  "/portfolio": ["case-fintech-v2", "Going through a dashboard together on a laptop"],
+  "/process": ["blog-design-critique", "Designers reviewing page layouts pinned to a wall"],
+  "/technology": ["cap-engineering-v2", "Developers reviewing code and a mobile layout on a monitor"],
+  "/solutions": ["hero-studio-v2", "Team working together around a table in a bright office"]
+};
 function pictureOf(site, { path, kind, title }) {
   const slug = path.split("/").pop();
+  if (PAGE_PHOTOS[path]) return { photo: PAGE_PHOTOS[path] };
   if (path.startsWith("/services/")) return { gallery: serviceGallery(slug)?.slice(0, 1) };
   if (path.startsWith("/portfolio/")) {
     const project = site.projects?.find((p) => p.slug === slug);
@@ -2145,7 +2161,7 @@ function RelatedContent({ path }) {
     /* @__PURE__ */ jsx("ul", { className: "rlc-grid", children: related.map((item) => {
       const picture = pictureOf(site, item);
       return /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(SmartLink, { to: item.path, className: "rlc-card", children: [
-        /* @__PURE__ */ jsx("span", { className: "rlc-media", children: picture.gallery?.length ? /* @__PURE__ */ jsx(CardGallery, { images: picture.gallery, alt: item.title, host: ".rlc-card" }) : /* @__PURE__ */ jsx(CardThumbnail, { media: picture.media, alt: picture.alt, topic: `${item.title} ${item.kind}` }) }),
+        /* @__PURE__ */ jsx("span", { className: "rlc-media", children: picture.photo ? /* @__PURE__ */ jsx("div", { className: "tts-card-thumbnail rlc-photo", children: /* @__PURE__ */ jsx("img", { src: `/related/${picture.photo[0]}.webp`, alt: picture.photo[1], width: "720", height: "537", loading: "lazy", decoding: "async" }) }) : picture.gallery?.length ? /* @__PURE__ */ jsx(CardGallery, { images: picture.gallery, alt: item.title, host: ".rlc-card" }) : /* @__PURE__ */ jsx(CardThumbnail, { media: picture.media, alt: picture.alt, topic: `${item.title} ${item.kind}` }) }),
         /* @__PURE__ */ jsxs("span", { className: "rlc-body", children: [
           /* @__PURE__ */ jsx("small", { children: item.kind }),
           /* @__PURE__ */ jsx("strong", { children: item.title }),
