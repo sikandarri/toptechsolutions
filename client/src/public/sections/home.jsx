@@ -9,6 +9,7 @@ import { ToolLogo } from '../ui/BrandLogo.jsx';
 import { SmartLink } from '../ui/SmartLink.jsx';
 import { usePageDesign, ProductArt } from '../ui/PageDesign.jsx';
 import { Picture } from '../ui/Picture.jsx';
+import '../ui/guides.css';
 import { ServiceMorphGrid } from '../ui/ServiceMorphCard.jsx';
 import { isPublicLink } from '../../../../shared/publicVisibility.js';
 import { Comparison } from '../ui/Comparison.jsx';
@@ -339,21 +340,48 @@ export function Projects({ id, data }) {
   );
 }
 
+/* Picture cards in the blog card style: shown when every card of the section has its own photo. */
+function PhotoCards({ items, label, count }) {
+  return (
+    <ul className="gx-grid gx-photo-cards mt-8">
+      {items.map((item, i) => (
+        <li key={i} className="gx-card">
+          <div className="gx-card-media">
+            <Picture media={item.image.media} alt={item.image.alt || item.image.media.alt || ''} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 90vw" />
+          </div>
+          <div className="gx-card-body">
+            <p className="gx-card-meta">
+              <span>{label(item, i)}</span>
+              {count ? <span>{`${String(i + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`}</span> : null}
+            </p>
+            <h3 className="gx-card-title">{item.title}</h3>
+            {item.text ? <p className="gx-card-text">{item.text}</p> : null}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* 6 — Why Work With Me */
 export function Differentiators({ id, data }) {
   const items = (data.items ?? []).filter((i) => i.title);
   return (
     <section id={id} className="page-container tts-content-section">
       <SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro} />
-      <ul className="tts-link-grid">
-        {items.map((item, i) => (
-          <li key={i} className={`tts-preview-tile tts-inner-tile tts-tile-${i % 4}`}>
-            <CardThumbnail media={item.image?.media} alt={item.image?.alt} topic={`${item.title} ${item.icon}`} slot={cardSlotKey('about', item.title)} />
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
-          </li>
-        ))}
-      </ul>
+      {items.length && items.every((x) => x.image?.media) ? (
+        <PhotoCards items={items} label={() => data.eyebrow || 'Why work with us'} />
+      ) : (
+        <ul className="tts-link-grid">
+          {items.map((item, i) => (
+            <li key={i} className={`tts-preview-tile tts-inner-tile tts-tile-${i % 4}`}>
+              <CardThumbnail media={item.image?.media} alt={item.image?.alt} topic={`${item.title} ${item.icon}`} slot={cardSlotKey('about', item.title)} />
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -365,19 +393,23 @@ export function Process({ id, data }) {
   return (
     <section id={id} className="page-container tts-content-section">
       <SectionIntro eyebrow={data.eyebrow} heading={data.heading} intro={data.intro} />
-      <ol className="tts-roadmap tts-roadmap-detailed mt-8">
-        {steps.map((step, i) => (
-          <li key={i}>
-            <div className="tts-roadmap-icon">
-              <Icon name={step.icon || 'layers'} size={30} />
-            </div>
-            <span className="tts-step-number">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{step.title}</h3>
-            {step.text && <p>{step.text}</p>}
-            <CardThumbnail media={step.image?.media} alt={step.image?.alt} topic={`${step.title} ${step.icon}`} />
-          </li>
-        ))}
-      </ol>
+      {steps.every((x) => x.image?.media) ? (
+        <PhotoCards items={steps} label={(_, i) => `Step ${i + 1}`} count />
+      ) : (
+        <ol className="tts-roadmap tts-roadmap-detailed mt-8">
+          {steps.map((step, i) => (
+            <li key={i}>
+              <div className="tts-roadmap-icon">
+                <Icon name={step.icon || 'layers'} size={30} />
+              </div>
+              <span className="tts-step-number">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{step.title}</h3>
+              {step.text && <p>{step.text}</p>}
+              <CardThumbnail media={step.image?.media} alt={step.image?.alt} topic={`${step.title} ${step.icon}`} />
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }

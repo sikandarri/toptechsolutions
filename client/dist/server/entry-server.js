@@ -3681,11 +3681,24 @@ function Projects({ id, data }) {
     ] }, p.id)) })
   ] });
 }
+function PhotoCards({ items, label, count }) {
+  return /* @__PURE__ */ jsx("ul", { className: "gx-grid gx-photo-cards mt-8", children: items.map((item, i) => /* @__PURE__ */ jsxs("li", { className: "gx-card", children: [
+    /* @__PURE__ */ jsx("div", { className: "gx-card-media", children: /* @__PURE__ */ jsx(Picture, { media: item.image.media, alt: item.image.alt || item.image.media.alt || "", sizes: "(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 90vw" }) }),
+    /* @__PURE__ */ jsxs("div", { className: "gx-card-body", children: [
+      /* @__PURE__ */ jsxs("p", { className: "gx-card-meta", children: [
+        /* @__PURE__ */ jsx("span", { children: label(item, i) }),
+        count ? /* @__PURE__ */ jsx("span", { children: `${String(i + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}` }) : null
+      ] }),
+      /* @__PURE__ */ jsx("h3", { className: "gx-card-title", children: item.title }),
+      item.text ? /* @__PURE__ */ jsx("p", { className: "gx-card-text", children: item.text }) : null
+    ] })
+  ] }, i)) });
+}
 function Differentiators({ id, data }) {
   const items = (data.items ?? []).filter((i) => i.title);
   return /* @__PURE__ */ jsxs("section", { id, className: "page-container tts-content-section", children: [
     /* @__PURE__ */ jsx(SectionIntro, { eyebrow: data.eyebrow, heading: data.heading, intro: data.intro }),
-    /* @__PURE__ */ jsx("ul", { className: "tts-link-grid", children: items.map((item, i) => /* @__PURE__ */ jsxs("li", { className: `tts-preview-tile tts-inner-tile tts-tile-${i % 4}`, children: [
+    items.length && items.every((x) => x.image?.media) ? /* @__PURE__ */ jsx(PhotoCards, { items, label: () => data.eyebrow || "Why work with us" }) : /* @__PURE__ */ jsx("ul", { className: "tts-link-grid", children: items.map((item, i) => /* @__PURE__ */ jsxs("li", { className: `tts-preview-tile tts-inner-tile tts-tile-${i % 4}`, children: [
       /* @__PURE__ */ jsx(CardThumbnail, { media: item.image?.media, alt: item.image?.alt, topic: `${item.title} ${item.icon}`, slot: cardSlotKey("about", item.title) }),
       /* @__PURE__ */ jsx("h3", { children: item.title }),
       /* @__PURE__ */ jsx("p", { children: item.text })
@@ -3697,7 +3710,7 @@ function Process$1({ id, data }) {
   if (!steps.length) return null;
   return /* @__PURE__ */ jsxs("section", { id, className: "page-container tts-content-section", children: [
     /* @__PURE__ */ jsx(SectionIntro, { eyebrow: data.eyebrow, heading: data.heading, intro: data.intro }),
-    /* @__PURE__ */ jsx("ol", { className: "tts-roadmap tts-roadmap-detailed mt-8", children: steps.map((step, i) => /* @__PURE__ */ jsxs("li", { children: [
+    steps.every((x) => x.image?.media) ? /* @__PURE__ */ jsx(PhotoCards, { items: steps, label: (_, i) => `Step ${i + 1}`, count: true }) : /* @__PURE__ */ jsx("ol", { className: "tts-roadmap tts-roadmap-detailed mt-8", children: steps.map((step, i) => /* @__PURE__ */ jsxs("li", { children: [
       /* @__PURE__ */ jsx("div", { className: "tts-roadmap-icon", children: /* @__PURE__ */ jsx(Icon, { name: step.icon || "layers", size: 30 }) }),
       /* @__PURE__ */ jsx("span", { className: "tts-step-number", children: String(i + 1).padStart(2, "0") }),
       /* @__PURE__ */ jsx("h3", { children: step.title }),

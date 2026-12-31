@@ -4,7 +4,8 @@
 .gx-ahead,
 .gx-index,
 .gx-body,
-.gx-related {
+.gx-related,
+.gx-photo-cards {
   --gx-navy: #0b1a33;
   --gx-blue: #1255d6;
   --gx-red: #d92d20;
@@ -1064,4 +1065,18 @@
 }
 .gx-head .gx-note + .gx-lead {
   margin-top: 1.1rem;
+}
+
+/* v133: About page photo cards (How We Work, What Makes Us Different) in the blog card style. */
+.gx-photo-cards .gx-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gx-photo-cards .gx-card-text {
+  -webkit-line-clamp: unset;
+}
+.gx-grid.gx-photo-cards {
+  margin-top: 1.75rem;
 }
