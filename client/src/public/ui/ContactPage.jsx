@@ -78,7 +78,6 @@ export function ContactChannels({ id, data }) {
    contact page the page title above already says "Get a free quote", so the panel says how it works. */
 export function QuoteSection({ id, data, preview }) {
   const design = usePageDesign();
-  const reduce = useReducedMotion();
   const { contact = {} } = useSite();
   const onContact = design?.kind === 'contact';
   const wa = whatsappHref(contact.whatsapp);
@@ -89,7 +88,7 @@ export function QuoteSection({ id, data, preview }) {
   ];
   return (
     <section id={id} className={`page-container tts-content-section cq${onContact ? ' is-contact' : ''}`}>
-      <m.div className="cq-card cq-split" {...reveal(reduce)}>
+      <div className="cq-card cq-split">
         <aside className="cq-aside">
           <p className="cq-eyebrow">{onContact ? 'How it works' : 'Start a project'}</p>
           <h2>{onContact ? 'Start your project in minutes' : data.heading || 'Get a free quote'}</h2>
@@ -122,7 +121,7 @@ export function QuoteSection({ id, data, preview }) {
         <div className="cq-main">
           <QuoteForm submitLabel={data.submitLabel || 'Get My Free Quote'} preview={preview} />
         </div>
-      </m.div>
+      </div>
     </section>
   );
 }

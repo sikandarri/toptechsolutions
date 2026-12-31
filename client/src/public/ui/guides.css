@@ -70,7 +70,6 @@
 .gx-head {
   padding: clamp(1.6rem, 3vw, 2.6rem) 0 clamp(1.8rem, 3vw, 2.6rem);
   border-bottom: 1px solid var(--gx-line);
-  background: #fff;
 }
 .gx-head-grid {
   display: grid;
@@ -120,7 +119,6 @@
 /* Filters + search */
 .gx-index {
   padding: clamp(1.5rem, 3vw, 2.2rem) 0 clamp(2.5rem, 5vw, 4rem);
-  background: #fff;
 }
 .gx-tools {
   display: flex;
@@ -574,7 +572,6 @@
 /* Guide page header */
 .gx-ahead {
   padding: clamp(1.4rem, 3vw, 2.2rem) 0 0;
-  background: #fff;
 }
 .gx-ameta {
   display: flex;

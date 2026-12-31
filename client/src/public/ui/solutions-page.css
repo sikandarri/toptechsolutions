@@ -29,7 +29,6 @@
 /* Catalogue */
 .spg {
   padding-block: clamp(3rem, 6vw, 5rem);
-  background: linear-gradient(180deg, #fff 0%, #f7fafe 100%);
 }
 .spg-head {
   display: flex;

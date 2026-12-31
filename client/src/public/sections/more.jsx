@@ -18,6 +18,12 @@ import { Picture } from '../ui/Picture.jsx';
 import { BlogHeroLinks, BlogHeroVisual } from '../ui/BlogPage.jsx';
 import { ContactChannels, QuoteSection } from '../ui/ContactPage.jsx';
 import { Band, ImageCard, SectionIntro, Services, isRedundantLabel } from './home.jsx';
+import { PhotoBanner } from '../ui/PhotoBanner.jsx';
+import quoteWide from '../../assets/contact/banner-1586.webp';
+import quoteMedium from '../../assets/contact/banner-1100.webp';
+import quotePhone from '../../assets/contact/banner-phone.webp';
+
+const QUOTE_PHOTO = { wide: quoteWide, wideWidth: 1586, wideHeight: 780, medium: quoteMedium, mediumWidth: 1100, phone: quotePhone };
 
 /* 10 — Get a Free Quote */
 
@@ -386,6 +392,25 @@ export function PageHeader({ id, data, headingTag: H = 'h1', crumbs }) {
       <div id={id}>
         <GuidesHeader data={data} crumbs={crumbs} H={H} />
       </div>
+    );
+  if (design.kind === 'contact')
+    return (
+      <header id={id} className="tts-inner-hero is-photo">
+        <div className="page-container">
+          {crumbs?.length ? <Breadcrumbs items={crumbs} /> : null}
+          <PhotoBanner media={data.image?.media} photo={QUOTE_PHOTO} className="is-quote">
+            {eyebrow ? <p className="phb-eyebrow">{eyebrow}</p> : null}
+            <H className="phb-title">{data.heading}</H>
+            {data.intro ? <p className="phb-lead">{data.intro}</p> : null}
+            {data.note ? (
+              <p className="phb-note">
+                <Icon name="handshake" size={22} />
+                <span>{data.note}</span>
+              </p>
+            ) : null}
+          </PhotoBanner>
+        </div>
+      </header>
     );
   return (
     <header id={id} className={`page-header tts-inner-hero ${reading ? 'tts-reading-hero' : ''} ${compact ? 'tts-compact-hero' : ''}`}>

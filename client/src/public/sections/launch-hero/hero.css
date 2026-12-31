@@ -139,7 +139,6 @@
   display: none;
 }
 .tt-hero {
-  background: #fff;
   --blue: #135aef;
 }
 .tt-header .tt-contact:hover svg,
@@ -150,7 +149,7 @@
 .tt-hero .tt-stage {
   position: relative;
   border-top: 1px solid #1d418d0d;
-  background: radial-gradient(ellipse 49% 64% at 83% 42%, #bddfffad 0, #e0eeff91 52%, transparent 95%), linear-gradient(114deg, #fff 6%, #f8fbff 48%, #edf5ff 100%);
+  background: radial-gradient(ellipse 49% 64% at 83% 42%, #bddfffad 0, #e0eeff91 52%, transparent 95%), linear-gradient(114deg, #fff0 6%, #f8fbff80 48%, #edf5ff80 100%);
   overflow: clip;
 }
 .tt-inner {
@@ -415,7 +414,7 @@
 }
 @media (max-width: 850px), (max-width: 1050px) and (max-aspect-ratio: 9/10) {
   .tt-hero .tt-stage {
-    background: radial-gradient(ellipse 90% 52% at 56% 81%, #cbe2ffbd, transparent 92%), linear-gradient(164deg, #fff, #f1f7ff 75%, #eff6ff);
+    background: radial-gradient(ellipse 90% 52% at 56% 81%, #cbe2ffbd, transparent 92%), linear-gradient(164deg, #fff0, #f1f7ff80 75%, #eff6ff80);
   }
   .tt-hero .tt-inner {
     display: flex;

@@ -620,6 +620,10 @@ a.ctc-card:focus-visible {
     grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
   }
 }
+/* On the contact page the card is as wide as the photo banner above it. */
+.cq.is-contact .cq-card.cq-split {
+  max-width: none;
+}
 .cq-aside {
   position: relative;
   display: flex;

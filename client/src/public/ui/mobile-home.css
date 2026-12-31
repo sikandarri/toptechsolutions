@@ -25,7 +25,6 @@
 }
 .mh-sec {
   padding: 2.4rem 1rem;
-  background: #fff;
 }
 .mh-head {
   margin-bottom: 1.25rem;
@@ -348,7 +347,7 @@
 
 .mh-solutions,
 .mh-process {
-  background: var(--soft);
+  background: rgb(234 242 252/50%);
 }
 
 /* ---------- Case study: pages that turn like a book ---------- */

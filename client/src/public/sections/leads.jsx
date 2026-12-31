@@ -4,7 +4,6 @@ import { isPublicLink } from '../../../../shared/publicVisibility.js';
 import { useId, useMemo, useRef, useState } from 'react';
 
 import { ArrowLeft, ArrowRight, Clock, Search } from 'lucide-react';
-import { m } from 'motion/react';
 import './consultation.css';
 import '../ui/contact.css';
 import './articles.css';
@@ -32,15 +31,9 @@ export function AuditTool({ id, data, preview }) {
 export function Consultation({ id, preview }) {
   return (
     <section id={id} className="page-container tts-content-section cq is-contact">
-      <m.div
-        className="cq-card"
-        initial={{ opacity: 0, y: 22 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div className="cq-card">
         <ConsultationForm preview={preview} />
-      </m.div>
+      </div>
     </section>
   );
 }

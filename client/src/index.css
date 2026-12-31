@@ -897,7 +897,18 @@
   --shadow-lift: 0 10px 30px #25252518;
   --shadow-button: 0 4px 14px #1565c01b;
   color: #252525;
-  background: white;
+  /* The faint square grid behind every page, over a light blue wash at the top. Page layers and
+     light sections have no background of their own, so the grid runs through without a break. */
+  --page-grid: rgb(18 85 214/8%);
+  background-color: #fff;
+  background-image:
+    linear-gradient(var(--page-grid) 1px, transparent 1px), linear-gradient(90deg, var(--page-grid) 1px, transparent 1px),
+    linear-gradient(180deg, #eef4ff 0%, #f6f9ff 55%, #fff 100%);
+  background-size:
+    44px 44px,
+    44px 44px,
+    100% 900px;
+  background-repeat: repeat, repeat, no-repeat;
   font-family: var(--font-body);
 }
 .tts-public .site-header {
@@ -971,7 +982,7 @@
 }
 .tts-public .page-header,
 .tts-public .hero-wash {
-  background: var(--color-ice);
+  background: none;
 }
 .tts-public .page-header::after {
   background-image: none;
@@ -988,7 +999,7 @@
   background: var(--tts-red-soft);
 }
 .tts-public .band-alt {
-  background: #fafafa;
+  background: rgb(234 242 252/45%);
 }
 .tts-public .band-dark {
   background: var(--color-navy);
@@ -1362,10 +1373,8 @@
 }
 .tts-public .tts-inner-page {
   min-width: 0;
-  background: #fff;
 }
 .tts-public .tts-inner-hero {
-  background: #fff;
   border-bottom: 1px solid var(--color-line);
   padding-block: 24px 38px;
 }
@@ -1464,7 +1473,6 @@
 }
 .tts-public .tts-compact-hero {
   padding-block: 16px 22px;
-  background: #fafafa;
 }
 .tts-compact-hero .hero-title {
   font-size: clamp(1.9rem, 3vw, 2.9rem);
@@ -2334,9 +2342,6 @@
 }
 
 /* Approved homepage light-theme refresh */
-.tts-about-refresh {
-  background: #fff;
-}
 .tts-about-refresh .tts-company-lead {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);

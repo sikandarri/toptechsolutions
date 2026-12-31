@@ -139,13 +139,7 @@ function LiveLink({ project }) {
 
 function Spotlight({ project, number }) {
   return (
-    <m.article
-      className="pw-spot"
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.7, ease: EASE }}
-    >
+    <article className="pw-spot">
       <Stage project={project} index={0} priority sizes="(min-width: 64rem) 46vw, 92vw" />
       <div className="pw-spot-body">
         <p className="pw-kicker">
@@ -167,7 +161,7 @@ function Spotlight({ project, number }) {
           <LiveLink project={project} />
         </div>
       </div>
-    </m.article>
+    </article>
   );
 }
 

@@ -3203,36 +3203,26 @@ function LiveLink({ project }) {
   ] });
 }
 function Spotlight({ project, number }) {
-  return /* @__PURE__ */ jsxs(
-    m.article,
-    {
-      className: "pw-spot",
-      initial: { opacity: 0, y: 28 },
-      whileInView: { opacity: 1, y: 0 },
-      viewport: { once: true, amount: 0.25 },
-      transition: { duration: 0.7, ease: EASE$2 },
-      children: [
-        /* @__PURE__ */ jsx(Stage, { project, index: 0, priority: true, sizes: "(min-width: 64rem) 46vw, 92vw" }),
-        /* @__PURE__ */ jsxs("div", { className: "pw-spot-body", children: [
-          /* @__PURE__ */ jsxs("p", { className: "pw-kicker", children: [
-            /* @__PURE__ */ jsx("span", { children: "Featured project" }),
-            /* @__PURE__ */ jsx("b", { children: pad(number) })
-          ] }),
-          project.category ? /* @__PURE__ */ jsx("p", { className: "pw-cat", children: project.category }) : null,
-          /* @__PURE__ */ jsx("h2", { className: "pw-spot-title", children: /* @__PURE__ */ jsx(SmartLink, { to: `/portfolio/${project.slug}`, className: "pw-cover-link", children: project.name }) }),
-          project.summary ? /* @__PURE__ */ jsx("p", { className: "pw-spot-text", children: project.summary }) : null,
-          /* @__PURE__ */ jsx(Tags, { tags: project.tags, max: 6 }),
-          /* @__PURE__ */ jsxs("div", { className: "pw-spot-actions", children: [
-            /* @__PURE__ */ jsxs("span", { className: "btn btn-primary pw-fake-btn", "aria-hidden": "true", children: [
-              "View case study ",
-              /* @__PURE__ */ jsx(ArrowRight, { size: 17 })
-            ] }),
-            /* @__PURE__ */ jsx(LiveLink, { project })
-          ] })
-        ] })
-      ]
-    }
-  );
+  return /* @__PURE__ */ jsxs("article", { className: "pw-spot", children: [
+    /* @__PURE__ */ jsx(Stage, { project, index: 0, priority: true, sizes: "(min-width: 64rem) 46vw, 92vw" }),
+    /* @__PURE__ */ jsxs("div", { className: "pw-spot-body", children: [
+      /* @__PURE__ */ jsxs("p", { className: "pw-kicker", children: [
+        /* @__PURE__ */ jsx("span", { children: "Featured project" }),
+        /* @__PURE__ */ jsx("b", { children: pad(number) })
+      ] }),
+      project.category ? /* @__PURE__ */ jsx("p", { className: "pw-cat", children: project.category }) : null,
+      /* @__PURE__ */ jsx("h2", { className: "pw-spot-title", children: /* @__PURE__ */ jsx(SmartLink, { to: `/portfolio/${project.slug}`, className: "pw-cover-link", children: project.name }) }),
+      project.summary ? /* @__PURE__ */ jsx("p", { className: "pw-spot-text", children: project.summary }) : null,
+      /* @__PURE__ */ jsx(Tags, { tags: project.tags, max: 6 }),
+      /* @__PURE__ */ jsxs("div", { className: "pw-spot-actions", children: [
+        /* @__PURE__ */ jsxs("span", { className: "btn btn-primary pw-fake-btn", "aria-hidden": "true", children: [
+          "View case study ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 17 })
+        ] }),
+        /* @__PURE__ */ jsx(LiveLink, { project })
+      ] })
+    ] })
+  ] });
 }
 function ProjectCard({ project, number, index, reduce, ref }) {
   return /* @__PURE__ */ jsxs(
@@ -4833,7 +4823,6 @@ function ContactChannels({ id, data }) {
 }
 function QuoteSection({ id, data, preview }) {
   const design = usePageDesign();
-  const reduce = useReducedMotion();
   const { contact = {} } = useSite();
   const onContact = design?.kind === "contact";
   const wa = whatsappHref(contact.whatsapp);
@@ -4842,7 +4831,7 @@ function QuoteSection({ id, data, preview }) {
     ["Chat or leave your details", "Message us on WhatsApp right away, or leave your name and number."],
     ["Get a tailored proposal", "We reply with a plan and quote for your project."]
   ];
-  return /* @__PURE__ */ jsx("section", { id, className: `page-container tts-content-section cq${onContact ? " is-contact" : ""}`, children: /* @__PURE__ */ jsxs(m.div, { className: "cq-card cq-split", ...reveal(reduce), children: [
+  return /* @__PURE__ */ jsx("section", { id, className: `page-container tts-content-section cq${onContact ? " is-contact" : ""}`, children: /* @__PURE__ */ jsxs("div", { className: "cq-card cq-split", children: [
     /* @__PURE__ */ jsxs("aside", { className: "cq-aside", children: [
       /* @__PURE__ */ jsx("p", { className: "cq-eyebrow", children: onContact ? "How it works" : "Start a project" }),
       /* @__PURE__ */ jsx("h2", { children: onContact ? "Start your project in minutes" : data.heading || "Get a free quote" }),
@@ -4863,6 +4852,32 @@ function QuoteSection({ id, data, preview }) {
     /* @__PURE__ */ jsx("div", { className: "cq-main", children: /* @__PURE__ */ jsx(QuoteForm, { submitLabel: data.submitLabel || "Get My Free Quote", preview }) })
   ] }) });
 }
+const SIZES = "(min-width: 64rem) 94rem, 160vw";
+function PhotoBanner({ media, photo, className = "", children }) {
+  return /* @__PURE__ */ jsxs("div", { className: `phb ${className}`, children: [
+    media ? /* @__PURE__ */ jsx(Picture, { media, alt: "", priority: true, sizes: SIZES, className: "phb-photo" }) : /* @__PURE__ */ jsxs("picture", { className: "phb-photo", children: [
+      /* @__PURE__ */ jsx("source", { media: "(max-width: 47.99rem)", srcSet: photo.phone }),
+      /* @__PURE__ */ jsx(
+        "img",
+        {
+          src: photo.wide,
+          srcSet: `${photo.medium} ${photo.mediumWidth}w, ${photo.wide} ${photo.wideWidth}w`,
+          sizes: SIZES,
+          width: photo.wideWidth,
+          height: photo.wideHeight,
+          alt: "",
+          fetchPriority: "high",
+          decoding: "async"
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "phb-copy", children })
+  ] });
+}
+const quoteWide = "/assets/banner-1586-JzBQtyrv.webp";
+const quoteMedium = "/assets/banner-1100-PTT5qpAQ.webp";
+const quotePhone = "/assets/banner-phone-CugRvxjC.webp";
+const QUOTE_PHOTO = { wide: quoteWide, wideWidth: 1586, wideHeight: 780, medium: quoteMedium, mediumWidth: 1100, phone: quotePhone };
 function Quote({ id, data, preview }) {
   return /* @__PURE__ */ jsx(QuoteSection, { id, data, preview });
 }
@@ -5094,6 +5109,19 @@ function PageHeader({ id, data, headingTag: H = "h1", crumbs }) {
     return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(ArticleHero, { data, crumbs, H }) });
   if (design.kind === "editorial")
     return /* @__PURE__ */ jsx("div", { id, children: /* @__PURE__ */ jsx(GuidesHeader, { data, crumbs, H }) });
+  if (design.kind === "contact")
+    return /* @__PURE__ */ jsx("header", { id, className: "tts-inner-hero is-photo", children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
+      crumbs?.length ? /* @__PURE__ */ jsx(Breadcrumbs, { items: crumbs }) : null,
+      /* @__PURE__ */ jsxs(PhotoBanner, { media: data.image?.media, photo: QUOTE_PHOTO, className: "is-quote", children: [
+        eyebrow ? /* @__PURE__ */ jsx("p", { className: "phb-eyebrow", children: eyebrow }) : null,
+        /* @__PURE__ */ jsx(H, { className: "phb-title", children: data.heading }),
+        data.intro ? /* @__PURE__ */ jsx("p", { className: "phb-lead", children: data.intro }) : null,
+        data.note ? /* @__PURE__ */ jsxs("p", { className: "phb-note", children: [
+          /* @__PURE__ */ jsx(Icon, { name: "handshake", size: 22 }),
+          /* @__PURE__ */ jsx("span", { children: data.note })
+        ] }) : null
+      ] })
+    ] }) });
   return /* @__PURE__ */ jsx("header", { id, className: `page-header tts-inner-hero ${reading ? "tts-reading-hero" : ""} ${compact ? "tts-compact-hero" : ""}`, children: /* @__PURE__ */ jsxs("div", { className: "page-container", children: [
     crumbs?.length ? /* @__PURE__ */ jsx(Breadcrumbs, { items: crumbs }) : null,
     /* @__PURE__ */ jsxs("div", { className: `tts-inner-hero-grid ${compact ? "tts-hero-single" : ""}`, children: [
@@ -5768,17 +5796,7 @@ function AuditTool({ id, data, preview }) {
   ] });
 }
 function Consultation({ id, preview }) {
-  return /* @__PURE__ */ jsx("section", { id, className: "page-container tts-content-section cq is-contact", children: /* @__PURE__ */ jsx(
-    m.div,
-    {
-      className: "cq-card",
-      initial: { opacity: 0, y: 22 },
-      whileInView: { opacity: 1, y: 0 },
-      viewport: { once: true, amount: 0.2 },
-      transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
-      children: /* @__PURE__ */ jsx(ConsultationForm, { preview })
-    }
-  ) });
+  return /* @__PURE__ */ jsx("section", { id, className: "page-container tts-content-section cq is-contact", children: /* @__PURE__ */ jsx("div", { className: "cq-card", children: /* @__PURE__ */ jsx(ConsultationForm, { preview }) }) });
 }
 function LeadChoices({ id, data }) {
   const site = useSite();
@@ -5919,14 +5937,7 @@ function ArticleList({ id, data }) {
 const banner = "/assets/banner-1930-6qmaXLar.webp";
 const bannerMedium = "/assets/banner-1280-BGaIiFqX.webp";
 const bannerPhone = "/assets/banner-phone-BzI87p1I.webp";
-const BANNER_SIZES = "(min-width: 64rem) 94rem, 160vw";
-function BannerPhoto({ media }) {
-  if (media) return /* @__PURE__ */ jsx(Picture, { media, alt: "", priority: true, sizes: BANNER_SIZES, className: "wwa-banner" });
-  return /* @__PURE__ */ jsxs("picture", { className: "wwa-banner", children: [
-    /* @__PURE__ */ jsx("source", { media: "(max-width: 47.99rem)", srcSet: bannerPhone, width: "900", height: "815" }),
-    /* @__PURE__ */ jsx("img", { src: banner, srcSet: `${bannerMedium} 1280w, ${banner} 1930w`, sizes: BANNER_SIZES, width: "1930", height: "815", alt: "", fetchPriority: "high", decoding: "async" })
-  ] });
-}
+const TEAM_PHOTO = { wide: banner, wideWidth: 1930, wideHeight: 815, medium: bannerMedium, mediumWidth: 1280, phone: bannerPhone };
 function Mission({ id, data = {}, headingTag = "h2", crumbs = null }) {
   const Title = headingTag;
   const points = (data.points || []).filter((p) => p.title || p.text);
@@ -5935,15 +5946,12 @@ function Mission({ id, data = {}, headingTag = "h2", crumbs = null }) {
     /* @__PURE__ */ jsx("span", { className: "wwa-glow", "aria-hidden": "true" }),
     crumbs ? /* @__PURE__ */ jsx("div", { className: "page-container wwa-crumbs", children: /* @__PURE__ */ jsx(Breadcrumbs, { items: crumbs }) }) : null,
     /* @__PURE__ */ jsxs("div", { className: `page-container wwa-mission-inner${points.length ? "" : " is-text"}`, children: [
-      /* @__PURE__ */ jsx("div", { className: "wwa-mission-copy", children: /* @__PURE__ */ jsxs("div", { className: "wwa-split", children: [
-        /* @__PURE__ */ jsx(BannerPhoto, { media: data.image?.media }),
-        /* @__PURE__ */ jsxs("div", { className: "wwa-split-lead", children: [
-          data.eyebrow ? /* @__PURE__ */ jsx("p", { className: "wwa-eyebrow", children: data.eyebrow }) : null,
-          data.heading ? /* @__PURE__ */ jsx(Title, { className: "wwa-mission-title", children: data.heading }) : null,
-          paras.length ? /* @__PURE__ */ jsx("p", { className: "wwa-lead", children: paras[0] }) : null,
-          paras.length > 1 ? /* @__PURE__ */ jsx("div", { className: "wwa-prose", children: paras.slice(1).map((para, i) => /* @__PURE__ */ jsx("p", { className: "wwa-statement", children: para }, i)) }) : null,
-          data.badges !== false ? /* @__PURE__ */ jsx(TopRatedBadges, { className: "wwa-badges" }) : null
-        ] })
+      /* @__PURE__ */ jsx("div", { className: "wwa-mission-copy", children: /* @__PURE__ */ jsxs(PhotoBanner, { media: data.image?.media, photo: TEAM_PHOTO, children: [
+        data.eyebrow ? /* @__PURE__ */ jsx("p", { className: "phb-eyebrow", children: data.eyebrow }) : null,
+        data.heading ? /* @__PURE__ */ jsx(Title, { className: "phb-title", children: data.heading }) : null,
+        paras.length ? /* @__PURE__ */ jsx("p", { className: "phb-lead", children: paras[0] }) : null,
+        paras.length > 1 ? /* @__PURE__ */ jsx("div", { className: "phb-text", children: paras.slice(1).map((para, i) => /* @__PURE__ */ jsx("p", { children: para }, i)) }) : null,
+        data.badges !== false ? /* @__PURE__ */ jsx(TopRatedBadges, { className: "phb-badges" }) : null
       ] }) }),
       points.length ? /* @__PURE__ */ jsx("ul", { className: "wwa-points", children: points.map((p) => /* @__PURE__ */ jsxs("li", { children: [
         /* @__PURE__ */ jsx("span", { className: "wwa-point-ic", "aria-hidden": "true", children: /* @__PURE__ */ jsx(Icon, { name: p.icon || "code", size: 22 }) }),

@@ -7,7 +7,6 @@
   --pw-soft: #f4f8fc;
   --pw-text: #3f5068;
   padding-block: clamp(3rem, 6vw, 5.5rem);
-  background: linear-gradient(180deg, #fff 0%, #f7fafe 100%);
 }
 
 /* Heading row */
