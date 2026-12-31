@@ -455,3 +455,21 @@
 .wwa-mission.is-plain .tts-inner-intro + .tts-inner-intro { margin-top: 0.9rem; }
 .wwa-mission.is-plain .wwa-plain-lead { color: var(--color-navy); font-weight: 600; font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
 .wwa-mission.is-plain .wwa-plain-badges { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* v126: smaller team cards that fit on screen, and Fiverr / Upwork links on the profile that owns them. */
+@media (min-width: 48rem) {
+  .wwa-profiles { max-width: 56rem; margin-inline: auto; gap: 1.25rem; }
+}
+.wwa-photo { aspect-ratio: 5/4; }
+.wwa-profile-body { padding: 1.1rem 1.25rem 1.3rem; }
+.wwa-profile-body h3 { font-size: 1.3rem; }
+.wwa-hire { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.7rem 0 0; padding: 0; list-style: none; }
+.wwa-hire-link {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0.25rem 0.85rem 0.25rem 0.3rem;
+  border: 1px solid #d6e1ee; border-radius: 999px; background: #fff; color: #0d2946; font-size: 0.9rem; font-weight: 750;
+  text-decoration: none; transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.wwa-hire-link:hover { border-color: #9fc0ea; transform: translateY(-1px); }
+.wwa-hire-logo { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: #fff; }
+.wwa-hire-link.is-fiverr .wwa-hire-logo { background: #1dbf73; }
+.wwa-hire-link.is-upwork .wwa-hire-logo { background: #14a800; }

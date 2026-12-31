@@ -3,6 +3,7 @@ import { useSite } from '../site.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { Picture } from '../ui/Picture.jsx';
 import { TopRatedBadges } from '../ui/TopRated.jsx';
+import { SocialLogo } from '../ui/BrandLogo.jsx';
 import { Breadcrumbs } from './more.jsx';
 import './who-we-are.css';
 
@@ -51,6 +52,34 @@ export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {
   );
 }
 
+// The Fiverr and Upwork profiles (Admin → Social links) belong to this team member, so his card links to them.
+const PROFILE_OWNER = /jamshaid/i;
+const PROFILE_PLATFORMS = [
+  ['fiverr', 'Fiverr'],
+  ['upwork', 'Upwork'],
+];
+
+function ProfileLinks() {
+  const { social = [] } = useSite();
+  const links = PROFILE_PLATFORMS.map(([platform, name]) => [platform, name, social.find((s) => s.platform === platform)?.url]).filter(([, , url]) => url);
+  if (!links.length) return null;
+  return (
+    <ul className="wwa-hire" aria-label="Freelance profiles">
+      {links.map(([platform, name, url]) => (
+        <li key={platform}>
+          <a href={url} target="_blank" rel="noopener noreferrer me" className={`wwa-hire-link is-${platform}`}>
+            <span className="wwa-hire-logo" aria-hidden="true">
+              <SocialLogo platform={platform} size={16} />
+            </span>
+            {name}
+            <span className="sr-only"> profile (opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const initials = (name = '') =>
   name
     .split(/\s+/)
@@ -87,6 +116,7 @@ export function TeamProfiles({ id, data = {} }) {
             <div className="wwa-profile-body">
               <h3>{m.name}</h3>
               {m.role ? <p className="wwa-role">{m.role}</p> : null}
+              {PROFILE_OWNER.test(m.name || '') ? <ProfileLinks /> : null}
               {m.education || m.experience ? (
                 <dl className="wwa-pcreds">
                   {m.education ? (

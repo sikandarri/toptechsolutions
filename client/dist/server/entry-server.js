@@ -6054,6 +6054,21 @@ function Mission({ id, data = {}, headingTag = "h2", crumbs = null }) {
     ] }, p.title || p.text)) }) : null
   ] }) });
 }
+const PROFILE_OWNER = /jamshaid/i;
+const PROFILE_PLATFORMS = [
+  ["fiverr", "Fiverr"],
+  ["upwork", "Upwork"]
+];
+function ProfileLinks() {
+  const { social = [] } = useSite();
+  const links = PROFILE_PLATFORMS.map(([platform, name]) => [platform, name, social.find((s) => s.platform === platform)?.url]).filter(([, , url2]) => url2);
+  if (!links.length) return null;
+  return /* @__PURE__ */ jsx("ul", { className: "wwa-hire", "aria-label": "Freelance profiles", children: links.map(([platform, name, url2]) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs("a", { href: url2, target: "_blank", rel: "noopener noreferrer me", className: `wwa-hire-link is-${platform}`, children: [
+    /* @__PURE__ */ jsx("span", { className: "wwa-hire-logo", "aria-hidden": "true", children: /* @__PURE__ */ jsx(SocialLogo, { platform, size: 16 }) }),
+    name,
+    /* @__PURE__ */ jsx("span", { className: "sr-only", children: " profile (opens in a new tab)" })
+  ] }) }, platform)) });
+}
 const initials = (name = "") => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 function TeamProfiles({ id, data = {} }) {
   const { team = [] } = useSite();
@@ -6069,6 +6084,7 @@ function TeamProfiles({ id, data = {} }) {
       /* @__PURE__ */ jsxs("div", { className: "wwa-profile-body", children: [
         /* @__PURE__ */ jsx("h3", { children: m2.name }),
         m2.role ? /* @__PURE__ */ jsx("p", { className: "wwa-role", children: m2.role }) : null,
+        PROFILE_OWNER.test(m2.name || "") ? /* @__PURE__ */ jsx(ProfileLinks, {}) : null,
         m2.education || m2.experience ? /* @__PURE__ */ jsxs("dl", { className: "wwa-pcreds", children: [
           m2.education ? /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsxs("dt", { children: [

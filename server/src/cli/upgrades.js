@@ -1299,6 +1299,25 @@ const UPGRADES = [
       await applyJournalArticles(conn, updatePage);
     },
   },
+  {
+    // The owner's Fiverr and Upwork profiles: the Top Rated logos and badges link to them.
+    // An address already entered in Admin → Social links is kept.
+    name: '2026-12-fiverr-upwork-profile-links-v1',
+    async run(conn) {
+      for (const [platform, label, url] of [
+        ['fiverr', 'Fiverr', 'https://www.fiverr.com/s/DmwB42V'],
+        ['upwork', 'Upwork', 'https://www.upwork.com/freelancers/~017ddf030136c0de4d?companyReference=1532071568502370305'],
+      ]) {
+        const row = await queryOne('SELECT id, url FROM social_links WHERE platform = ?', [platform], conn);
+        if (row?.url) continue;
+        if (row) await query('UPDATE social_links SET url = ?, verified = 1, visible = 1 WHERE id = ?', [url, row.id], conn);
+        else {
+          const next = await queryOne('SELECT COALESCE(MAX(sort_order), 0) + 10 AS n FROM social_links', [], conn);
+          await query('INSERT INTO social_links (platform, label, url, verified, visible, sort_order) VALUES (?,?,?,1,1,?)', [platform, label, url, Number(next.n)], conn);
+        }
+      }
+    },
+  },
 ];
 
 export async function runUpgrades({ log = console.log } = {}) {
