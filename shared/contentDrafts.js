@@ -16,5 +16,5 @@ export function safeDraft(raw,base){
  if(Array.isArray(raw?.faqItems)&&raw.faqItems.length===4&&raw.faqItems.every(f=>typeof f?.question==='string'&&typeof f?.answer==='string'&&f.question.trim()&&f.answer.trim()))out.faqItems=raw.faqItems.map(f=>({question:clean(f.question,300),answer:clean(f.answer,3000),status:'draft'}));
  return out;
 }
-export const isEmptyDraftField=v=>v==null||v===''||(Array.isArray(v)&&v.length===0)||(typeof v==='string'&&!v.trim());
+export const isEmptyDraftField=v=>(v??null)===null||v===''||(Array.isArray(v)&&v.length===0)||(typeof v==='string'&&!v.trim());
 export function mergeDraft(current,draft,replace=false){const next={...current};for(const k of draftKeys)if(Object.hasOwn(draft,k)&&(replace||isEmptyDraftField(current[k])))next[k]=draft[k];return next;}

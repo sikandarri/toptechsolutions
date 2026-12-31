@@ -133,8 +133,8 @@ export function servicesRouter() {
     }),
     validate: async (data, id) => {
       const prior = id ? await queryOne('SELECT price_min,price_max,show_price FROM services WHERE id=?',[id]) : null;
-      const min=data.priceMin===undefined?(prior?.price_min==null?null:Number(prior.price_min)):data.priceMin;
-      const max=data.priceMax===undefined?(prior?.price_max==null?null:Number(prior.price_max)):data.priceMax;
+      const min=data.priceMin===undefined?((prior?.price_min??null)===null?null:Number(prior.price_min)):data.priceMin;
+      const max=data.priceMax===undefined?((prior?.price_max??null)===null?null:Number(prior.price_max)):data.priceMax;
       const show=data.showPrice ?? Boolean(Number(prior?.show_price));
       if ((show || (min>0 && max>0)) && !validPriceRange(min,max)) throw errors.invalid('Enter a valid positive price range before showing prices.',{fields:{priceMax:'Maximum must be at least the positive minimum.'}});
       await assertUniqueSlug('services', data.slug, id, 'service');
@@ -189,8 +189,8 @@ export function servicesRouter() {
       ...serviceCardFields(r,{admin:true}),
       ...serviceEditorial(r),
       noindex:Boolean(r.noindex),
-      ...(r.faq_items == null ? {faqItems:editorialFaqs(r.slug)} : {}),
-      showInSolutions: solutionCardVisible({slug:r.slug,showInSolutions:r.show_in_solutions==null?null:Boolean(r.show_in_solutions)}),
+      ...((r.faq_items ?? null) === null ? {faqItems:editorialFaqs(r.slug)} : {}),
+      showInSolutions: solutionCardVisible({slug:r.slug,showInSolutions:(r.show_in_solutions??null)===null?null:Boolean(r.show_in_solutions)}),
       parentServiceId: Number(r.parent_service_id) || 0,
       relatedPaths: r.related_paths || '',
       status: r.status,

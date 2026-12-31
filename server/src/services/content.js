@@ -176,7 +176,7 @@ async function buildSite() {
       summary: s.summary,
       detailsHtml: s.details_html,
       ...serviceCardFields(s),
-      showInSolutions: s.show_in_solutions==null?null:Boolean(s.show_in_solutions),
+      showInSolutions: (s.show_in_solutions??null)===null?null:Boolean(s.show_in_solutions),
       parentServiceId: s.parent_service_id ? Number(s.parent_service_id) : null,
     })),
     team: team.map((m) => ({ id: Number(m.id), name: m.name, role: m.role, education: m.education || '', experience: m.experience || '', bio: m.bio, expertise: lines(m.expertise), responsibilities: lines(m.responsibilities), photo: media(m.photo_media_id), photoAlt: m.photo_alt })),
@@ -282,8 +282,8 @@ export function getPublishedService(slug) {
       ...serviceCardFields(s),
       ...serviceEditorial(s),
       noindex: Boolean(s.noindex),
-      ...(s.faq_items == null ? {faqItems:editorialFaqs(s.slug)} : {}),
-      showInSolutions: s.show_in_solutions==null?null:Boolean(s.show_in_solutions),
+      ...((s.faq_items ?? null) === null ? {faqItems:editorialFaqs(s.slug)} : {}),
+      showInSolutions: (s.show_in_solutions??null)===null?null:Boolean(s.show_in_solutions),
       parentServiceId: s.parent_service_id ? Number(s.parent_service_id) : null,
     };
   });

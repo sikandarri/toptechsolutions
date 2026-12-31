@@ -33,6 +33,8 @@ export default [
   },
   { files: ['client/src/**/*.test.{js,jsx}', 'client/src/test/**'], languageOptions: { globals: { ...globals.vitest } } },
   { files: ['**/*.cjs'], languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } } },
+  // The standalone hero runs in the browser; its tools hand callbacks to a browser page.
+  { files: ['cinematic-hero/**/*.{js,cjs}'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   // Playwright specs contain callbacks that run inside the browser page.
   { files: ['e2e/**/*.js'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 ];

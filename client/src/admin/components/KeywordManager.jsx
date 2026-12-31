@@ -23,7 +23,7 @@ export function KeywordManager() {
     } catch(err) {feedback.error(err);} finally {setBusy(null);}
   }
   const targets=data?.targets??[];
-  const targetByKey=new Map(targets.filter(t=>t.id!=null).map(t=>[recordKey(t),t]));
+  const targetByKey=new Map(targets.filter(t=>(t.id??null)!==null).map(t=>[recordKey(t),t]));
   const missing=targets.filter(t=>t.state==='missing');
   const search=filter.trim().toLowerCase();
   return <Card title="Keyword manager">

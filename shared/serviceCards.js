@@ -12,7 +12,7 @@ export function readFaqItems(raw) {
   try { const items = typeof raw === 'string' ? JSON.parse(raw) : raw; return Array.isArray(items) ? items.filter(f=>f && typeof f.question==='string' && typeof f.answer==='string' && f.question.trim() && f.answer.trim()) : []; } catch { return []; }
 }
 export function serviceCardFields(row,{admin=false}={}) {
-  const min=row.price_min==null?null:Number(row.price_min), max=row.price_max==null?null:Number(row.price_max);
+  const min=(row.price_min??null)===null?null:Number(row.price_min), max=(row.price_max??null)===null?null:Number(row.price_max);
   const showPrice=Boolean(Number(row.show_price)) && validPriceRange(min,max);
   return {showPrice,priceMin:admin||showPrice?min:null,priceMax:admin||showPrice?max:null,currency:row.currency||'USD',priceUnit:row.price_unit||'project',faqItems:readFaqItems(row.faq_items).filter(f=>admin||f.status==='published'),...(admin?{focusKeyword:row.focus_keyword||'',secondaryKeywords:row.secondary_keywords||''}:{})};
 }
