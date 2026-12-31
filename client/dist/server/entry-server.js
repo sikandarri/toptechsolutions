@@ -9182,7 +9182,7 @@ function HomeProcess({ id, data }) {
 function HomeRecentProjects({ id, data }) {
   const site = useSite();
   const withCover = site.projects.filter((p) => p.cover);
-  const projects = [...withCover.filter((p) => p.featured), ...withCover.filter((p) => !p.featured)].slice(0, 4);
+  const projects = [...withCover.filter((p) => p.featured), ...withCover.filter((p) => !p.featured)].slice(0, 6);
   const heading = !data.heading || data.heading === "Our Portfolio" ? "Our Recent Projects" : data.heading;
   if (projects.length < 2) return /* @__PURE__ */ jsx(Projects, { id, data: { ...data, heading, limit: 3 } });
   return /* @__PURE__ */ jsx(RecentProjects, { id, data: { ...data, heading }, projects });
@@ -9211,6 +9211,12 @@ function HomePreview({ page, preview = false }) {
   const next = sections[heroAt + 1];
   const expertsAfter = next?.type === "reviews" && next.data?.items?.length ? next.id : sections[heroAt]?.id;
   const experts = /* @__PURE__ */ jsx("div", { className: "mh", children: /* @__PURE__ */ jsx(MobileExperts, {}) });
+  let bands = 0;
+  const band = (s, children) => {
+    if (s.type === "hero" || s.type === "cta_banner") return children;
+    bands += 1;
+    return /* @__PURE__ */ jsx("div", { className: `hs-band${bands % 2 ? " is-tint" : ""}`, children });
+  };
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     !hasHero && /* @__PURE__ */ jsx("h1", { className: "page-container section-title py-8", children: page.title }),
     sections.map((s) => {
@@ -9218,14 +9224,17 @@ function HomePreview({ page, preview = false }) {
       if (!block) return null;
       if (s.type === "hero" || s.type === "reviews")
         return /* @__PURE__ */ jsxs(Fragment$1, { children: [
-          block,
+          band(s, block),
           hasHero && s.id === expertsAfter ? experts : null
         ] }, s.id);
-      if (!hasHero || !hasMobileVersion(s)) return /* @__PURE__ */ jsx(Fragment$1, { children: block }, s.id);
-      return /* @__PURE__ */ jsxs(Fragment$1, { children: [
-        /* @__PURE__ */ jsx("div", { className: "tts-desk-only", children: block }),
-        /* @__PURE__ */ jsx(MobileSection, { section: s })
-      ] }, s.id);
+      if (!hasHero || !hasMobileVersion(s)) return /* @__PURE__ */ jsx(Fragment$1, { children: band(s, block) }, s.id);
+      return /* @__PURE__ */ jsx(Fragment$1, { children: band(
+        s,
+        /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsx("div", { className: "tts-desk-only", children: block }),
+          /* @__PURE__ */ jsx(MobileSection, { section: s })
+        ] })
+      ) }, s.id);
     })
   ] });
 }

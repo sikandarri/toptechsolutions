@@ -1,0 +1,29 @@
+/* Homepage sections: every second one sits on a soft blue band with a hairline above and below.
+   The tint is see-through, so the page grid runs on behind it. All sections keep the same space
+   above and below their content. */
+.hs-band {
+  --band-space: clamp(2.5rem, 4.6vw, 4.5rem);
+}
+.hs-band.is-tint {
+  border-block: 1px solid #d3e1f6;
+  background: linear-gradient(180deg, rgb(214 229 255/62%) 0%, rgb(230 239 255/58%) 100%);
+}
+.hs-band > section,
+.hs-band > .tts-desk-only > section {
+  padding-block: var(--band-space);
+}
+/* Light blue surfaces turn white on the tint, so they still stand out. */
+.hs-band.is-tint :is(.rp2-frame, .tts-about-label) {
+  background: #fff;
+}
+/* On phones a dark section is its own separation. */
+@media (max-width: 47.99rem) {
+  .hs-band:has(.mh-case, .mh-expertise) {
+    border-block: 0;
+    background: none;
+  }
+  .hs-band .mh-solutions,
+  .hs-band .mh-process {
+    background: none;
+  }
+}

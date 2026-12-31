@@ -17,7 +17,7 @@ import { plainCopy } from './plain-copy.js';
 import { hideRedundantHomePreview } from './home-preview-cleanup.js';
 import { publicationTime } from '../../../shared/publicVisibility.js';
 import { upgradeLongArticles } from './long-articles.js';
-import { applyHomeCopy, updateServiceSummaries, addProjectScreenshots, removeFirstScreenshots } from './home-copy-and-screenshots.js';
+import { applyHomeCopy, updateServiceSummaries, addProjectScreenshots, removeFirstScreenshots, addNewProjects } from './home-copy-and-screenshots.js';
 
 async function loadSeed(file) {
   return import(pathToFileURL(path.join(config.paths.seeds, file)).href);
@@ -1246,6 +1246,33 @@ const UPGRADES = [
         },
         'Home: social proof under the hero, client reviews section',
       );
+    },
+  },
+  {
+    // Homepage "About" card whose text was cut in the middle of the last word ("efficienc").
+    name: '2026-12-about-card-cut-text-v1',
+    async run(conn) {
+      const FULL =
+        'We connect applications, databases and business workflows through seamless integrations and intelligent automation, reducing manual work and improving efficiency.';
+      const isCut = (text) => typeof text === 'string' && text.length > 140 && text.length < FULL.length - 1 && FULL.startsWith(text);
+      await updatePage(
+        conn,
+        'home',
+        (sections) =>
+          sections.map((s) =>
+            s.type === 'about' && Array.isArray(s.data?.points)
+              ? { ...s, data: { ...s.data, points: s.data.points.map((p) => (isCut(p.text) ? { ...p, text: plainCopy([FULL])[0] } : p)) } }
+              : s,
+          ),
+        'Home: complete text in the About card',
+      );
+    },
+  },
+  {
+    // Portfolio: Iqra Signature Salon.
+    name: '2026-12-project-iqra-signature-salon-v1',
+    async run(conn) {
+      await addNewProjects(conn);
     },
   },
 ];

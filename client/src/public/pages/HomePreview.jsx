@@ -15,6 +15,7 @@ import { LinkGrid } from '../sections/more.jsx';
 import { SectionBlock } from '../sections/index.jsx';
 import { isPublicLink } from '../../../../shared/publicVisibility.js';
 import { useMemo } from 'react';
+import './home-bands.css';
 import { ProcessStory } from '../sections/ProcessStory.jsx';
 import { buildProcessStory } from '../sections/processStoryContent.js';
 
@@ -57,11 +58,11 @@ function HomeProcess({ id, data }) {
   const content = useMemo(() => buildProcessStory({ heading: data?.heading, consultHref: consult, processHref: process }), [data?.heading, consult, process]);
   return <ProcessStory id={id} content={content} />;
 }
-// Homepage portfolio: the sticky card stage (projects with a cover, featured first, at most four).
+// Homepage portfolio: projects with a cover, featured first, at most six (two rows).
 function HomeRecentProjects({ id, data }) {
   const site = useSite();
   const withCover = site.projects.filter((p) => p.cover);
-  const projects = [...withCover.filter((p) => p.featured), ...withCover.filter((p) => !p.featured)].slice(0, 4);
+  const projects = [...withCover.filter((p) => p.featured), ...withCover.filter((p) => !p.featured)].slice(0, 6);
   const heading = !data.heading || data.heading === 'Our Portfolio' ? 'Our Recent Projects' : data.heading;
   if (projects.length < 2) return <Projects id={id} data={{ ...data, heading, limit: 3 }} />;
   return <RecentProjects id={id} data={{ ...data, heading }} projects={projects} />;
@@ -97,6 +98,14 @@ export function HomePreview({ page, preview = false }) {
       <MobileExperts />
     </div>
   );
+  // Sections alternate between the plain page and a softly tinted band, whatever their order in the
+  // admin. The hero and the dark closing banner stand on their own.
+  let bands = 0;
+  const band = (s, children) => {
+    if (s.type === 'hero' || s.type === 'cta_banner') return children;
+    bands += 1;
+    return <div className={`hs-band${bands % 2 ? ' is-tint' : ''}`}>{children}</div>;
+  };
   return (
     <>
       {!hasHero && <h1 className="page-container section-title py-8">{page.title}</h1>}
@@ -106,15 +115,20 @@ export function HomePreview({ page, preview = false }) {
         if (s.type === 'hero' || s.type === 'reviews')
           return (
             <Fragment key={s.id}>
-              {block}
+              {band(s, block)}
               {hasHero && s.id === expertsAfter ? experts : null}
             </Fragment>
           );
-        if (!hasHero || !hasMobileVersion(s)) return <Fragment key={s.id}>{block}</Fragment>;
+        if (!hasHero || !hasMobileVersion(s)) return <Fragment key={s.id}>{band(s, block)}</Fragment>;
         return (
           <Fragment key={s.id}>
-            <div className="tts-desk-only">{block}</div>
-            <MobileSection section={s} />
+            {band(
+              s,
+              <>
+                <div className="tts-desk-only">{block}</div>
+                <MobileSection section={s} />
+              </>,
+            )}
           </Fragment>
         );
       })}

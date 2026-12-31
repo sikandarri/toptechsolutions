@@ -7,6 +7,7 @@ import path from 'node:path';
 import { config } from '../config.js';
 import { query, queryOne } from '../db.js';
 import { createAsset } from '../services/media.js';
+import { stories } from '../../../database/seeds/project-stories.js';
 
 // Section intros on the homepage: section id → [old text, new text].
 export const HOME_INTROS = {
@@ -89,6 +90,30 @@ export const PROJECT_SCREENSHOTS = [
   },
 ];
 
+// Projects added after launch, with their own screenshots; the first one is also the cover.
+export const NEW_PROJECTS = [
+  {
+    name: 'Iqra Signature Salon',
+    slug: 'iqra-signature-salon',
+    category: 'Bridal Salon & Spa',
+    summary:
+      'A website for a bridal studio and spa. Visitors browse a rate card with eight service groups, compare bridal looks and prices, look around the salon in a 360° view and request an appointment online.',
+    liveUrl: 'https://silver-ferret-752198.hostingersite.com/',
+    tags: ['React', 'TypeScript', 'Three.js', 'Tailwind CSS', 'Vite', 'Node.js', 'Express', 'MongoDB'],
+    shots: [
+      [
+        'iqra-site-1.webp',
+        'Iqra Signature Salon homepage: A look that is uniquely yours, with a bridal portrait and booking buttons',
+        'Homepage with the booking and menu buttons',
+      ],
+      ['iqra-site-2.webp', 'Iqra Signature Salon rate card with eight service groups and bridal makeup prices', 'Rate card with eight service groups'],
+      ['iqra-site-3.webp', 'Iqra Signature Salon bridal section with prices for mehndi, nikah, engagement and walima brides', 'Bridal looks and prices'],
+      ['iqra-site-4.webp', 'Iqra Signature Salon 360 degree view of the salon with lit mirrors and styling chairs', 'A 360° look around the salon'],
+      ['iqra-site-5.webp', 'Iqra Signature Salon closing banner: Your next chapter, your signature look, with a reserve button', 'Appointment request at the end of the page'],
+    ],
+  },
+];
+
 // The screenshots added by the first version of this upgrade, titled "<project> screenshot N".
 const FIRST_SET_TITLE = (name) => `${name} screenshot %`;
 
@@ -107,6 +132,57 @@ export function applyHomeCopy(sections) {
 export async function updateServiceSummaries(conn) {
   for (const [from, to] of Object.entries(SERVICE_SUMMARIES)) {
     await query('UPDATE services SET summary = ? WHERE summary = ?', [to, from], conn);
+  }
+}
+
+async function screenshotAsset(conn, file, title, altText) {
+  const existing = await queryOne('SELECT id FROM media_assets WHERE title = ? ORDER BY id LIMIT 1', [title], conn);
+  if (existing) return Number(existing.id);
+  return createAsset(await fs.readFile(path.join(config.paths.seeds, 'assets', 'portfolio', file)), { originalName: file, title, altText });
+}
+
+const isEmpty = async (table, projectId, conn) => Number((await queryOne(`SELECT COUNT(*) AS n FROM ${table} WHERE project_id = ?`, [projectId], conn)).n) === 0;
+
+// Puts each project in the public portfolio, once. A project that already exists under the same
+// address or link (also as a draft) is published and only its empty parts are filled in.
+export async function addNewProjects(conn, projects = NEW_PROJECTS) {
+  for (const p of projects) {
+    const link = `${p.liveUrl.replace(/\/$/, '')}%`;
+    const row = await queryOne('SELECT id, name FROM projects WHERE slug = ? OR live_url LIKE ? ORDER BY slug = ? DESC, id LIMIT 1', [p.slug, link, p.slug], conn);
+    const media = [];
+    for (const [i, [file, alt]] of p.shots.entries()) media.push(await screenshotAsset(conn, file, `${p.name} website screenshot ${i + 1}`, alt));
+    let id = row?.id;
+    if (row) {
+      await query(
+        `UPDATE projects SET status = 'published', noindex = 0, featured = 1, live_url = ?, live_url_verified = 1,
+           category = IF(category = '', ?, category), summary = IF(summary = '', ?, summary),
+           cover_alt = IF(cover_media_id IS NULL, ?, cover_alt), cover_media_id = COALESCE(cover_media_id, ?)
+         WHERE id = ?`,
+        [p.liveUrl, p.category, p.summary, p.shots[0][1], media[0], id],
+        conn,
+      );
+    } else {
+      const sort = Number((await queryOne('SELECT COALESCE(MAX(sort_order), 0) + 10 AS n FROM projects', [], conn)).n);
+      const result = await query(
+        "INSERT INTO projects (name, slug, category, summary, live_url, live_url_verified, cover_media_id, cover_alt, featured, sort_order, status, noindex) VALUES (?,?,?,?,?,1,?,?,1,?, 'published', 0)",
+        [p.name, p.slug, p.category, p.summary, p.liveUrl, media[0], p.shots[0][1], sort],
+        conn,
+      );
+      id = result.insertId;
+    }
+    if (await isEmpty('project_tags', id, conn)) {
+      for (const [i, tag] of p.tags.entries()) await query('INSERT INTO project_tags (project_id, tag, sort_order) VALUES (?,?,?)', [id, tag, i], conn);
+    }
+    if (await isEmpty('project_images', id, conn)) {
+      for (const [i, [, alt, caption]] of p.shots.entries()) {
+        await query('INSERT INTO project_images (project_id, media_id, alt_text, caption, sort_order) VALUES (?,?,?,?,?)', [id, media[i], alt, caption, i], conn);
+      }
+    }
+    if (await isEmpty('project_sections', id, conn)) {
+      for (const [i, [heading, text]] of (stories.find((x) => x.slug === p.slug)?.sections ?? []).entries()) {
+        await query('INSERT INTO project_sections (project_id, heading, body_html, sort_order) VALUES (?,?,?,?)', [id, heading, `<p>${text}</p>`, (i + 1) * 10], conn);
+      }
+    }
   }
 }
 

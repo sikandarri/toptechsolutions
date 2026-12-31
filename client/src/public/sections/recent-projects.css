@@ -60,15 +60,20 @@
 }
 
 .rp2-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
-  gap: 1.25rem;
+  /* Up to three per row; a last row with fewer cards is centred. */
+  --cols: var(--n, 3);
+  --gap: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.5rem var(--gap);
   margin: 2rem 0 0;
   padding: 0;
   list-style: none;
 }
 .rp2-card {
   display: flex;
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
   flex-direction: column;
   min-width: 0;
 }
@@ -211,7 +216,8 @@
 
 @media (max-width: 64rem) {
   .rp2-grid {
-    gap: 0.85rem;
+    --gap: 0.85rem;
+    row-gap: 1.75rem;
   }
   .rp2-frame {
     padding: 0.4rem;
@@ -232,7 +238,7 @@
 }
 @media (max-width: 40rem) {
   .rp2-grid {
-    grid-template-columns: 1fr;
+    --cols: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
