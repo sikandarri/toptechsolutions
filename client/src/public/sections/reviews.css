@@ -126,6 +126,7 @@ a.rvw-card:focus-visible {
   overflow: hidden;
   font-size: 0.95rem;
   line-height: 1.55;
+  white-space: pre-line;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }

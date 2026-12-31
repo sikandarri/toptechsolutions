@@ -820,7 +820,7 @@ const heading3 = [text("eyebrow", "Eyebrow (small label)", 60), text("heading", 
         label: "Reviews",
         type: "list",
         itemLabel: "Review",
-        max: 60,
+        max: 120,
         fields: [
           {
             key: "platform",

@@ -119,7 +119,7 @@ export const SECTION_TYPES = {
         label: 'Reviews',
         type: 'list',
         itemLabel: 'Review',
-        max: 60,
+        max: 120,
         fields: [
           {
             key: 'platform',

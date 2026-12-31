@@ -17,6 +17,7 @@ import { plainCopy } from './plain-copy.js';
 import { hideRedundantHomePreview } from './home-preview-cleanup.js';
 import { publicationTime } from '../../../shared/publicVisibility.js';
 import { upgradeLongArticles } from './long-articles.js';
+import { withFiverrReviews } from '../../../database/seeds/fiverr-reviews.js';
 import { applyHomeCopy, updateServiceSummaries, addProjectScreenshots, removeFirstScreenshots, addNewProjects } from './home-copy-and-screenshots.js';
 
 async function loadSeed(file) {
@@ -1273,6 +1274,13 @@ const UPGRADES = [
     name: '2026-12-project-iqra-signature-salon-v1',
     async run(conn) {
       await addNewProjects(conn);
+    },
+  },
+  {
+    // Review bars: the owner's Fiverr reviews (without those about books and writing).
+    name: '2026-12-fiverr-reviews-v1',
+    async run(conn) {
+      await updatePage(conn, 'home', (sections) => sections.map((s) => (s.type === 'reviews' ? { ...s, data: withFiverrReviews(s.data) } : s)), 'Home: Fiverr reviews');
     },
   },
 ];
