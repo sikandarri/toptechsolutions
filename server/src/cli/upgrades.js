@@ -41,7 +41,7 @@ async function updateSetting(conn, key, patch) {
 }
 
 // Applies `transform(sections, slug)` to a page's draft and its published version (as a new revision).
-async function updatePage(conn, slug, transform, note) {
+export async function updatePage(conn, slug, transform, note) {
   const page = await queryOne('SELECT * FROM pages WHERE slug = ? FOR UPDATE', [slug], conn);
   if (!page) return false;
   let changed = false;

@@ -32,6 +32,8 @@ async function main() {
     await runUpgrades({ log: (message) => logger.info('upgrade', { message }) });
     const { placeArticleCovers } = await import('./src/cli/article-covers.js');
     await placeArticleCovers({ log: (message) => logger.info('upgrade', { message }) });
+    const { placeAboutPhotos } = await import('./src/cli/about-photos.js');
+    await placeAboutPhotos({ log: (message) => logger.info('upgrade', { message }) });
     await ensureInitialAdmin();
     (await import('./src/lib/cache.js')).cache.invalidate();
     logger.info('startup_complete');

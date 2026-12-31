@@ -890,7 +890,13 @@ const heading3 = [text("eyebrow", "Eyebrow (small label)", 60), text("heading", 
     ]
   },
   differentiators: {
-    fields: [...heading3, iconItems("items", "Differentiators", "Differentiator", 6)]
+    fields: [
+      ...heading3,
+      (() => {
+        const list = iconItems("items", "Differentiators", "Differentiator", 6);
+        return { ...list, fields: [...list.fields, image("image", "Image (optional)", "A photo for the card; without one, an illustration is shown.")] };
+      })()
+    ]
   },
   process: {
     fields: [
