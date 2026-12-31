@@ -17,6 +17,7 @@ import { plainCopy } from './plain-copy.js';
 import { hideRedundantHomePreview } from './home-preview-cleanup.js';
 import { publicationTime } from '../../../shared/publicVisibility.js';
 import { upgradeLongArticles } from './long-articles.js';
+import { writeSeoTexts } from './seo-texts.js';
 import { withFiverrReviews } from '../../../database/seeds/fiverr-reviews.js';
 import { applyHomeCopy, updateServiceSummaries, addProjectScreenshots, removeFirstScreenshots, addNewProjects } from './home-copy-and-screenshots.js';
 
@@ -1281,6 +1282,13 @@ const UPGRADES = [
     name: '2026-12-fiverr-reviews-v1',
     async run(conn) {
       await updatePage(conn, 'home', (sections) => sections.map((s) => (s.type === 'reviews' ? { ...s, data: withFiverrReviews(s.data) } : s)), 'Home: Fiverr reviews');
+    },
+  },
+  {
+    // Search titles, descriptions and picture texts for every service, page and project.
+    name: '2026-12-seo-texts-v1',
+    async run(conn) {
+      await writeSeoTexts(conn);
     },
   },
 ];

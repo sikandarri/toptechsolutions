@@ -38,7 +38,13 @@ export default function TitaniumHub({ reduced, paused, onToggle }) {
   return (
     <>
       <div className="tt-hub" aria-hidden="true">
-        <img alt="" src={chip} width="720" height="565" draggable="false" />
+        <img
+          alt="TopTechSolutions logo on a hub that connects web development, custom solutions, marketing and SEO services"
+          src={chip}
+          width="720"
+          height="565"
+          draggable="false"
+        />
         <svg viewBox="0 0 720 565" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <defs>
             <path d={keyOutline} id={key} />

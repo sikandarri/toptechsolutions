@@ -1,5 +1,7 @@
 import { pageBreadcrumbs } from '../../../../shared/technicalSeo.js';
+import { Fragment } from 'react';
 import { useSite } from '../site.jsx';
+import { RelatedContent, closesWithBanner } from '../ui/RelatedContent.jsx';
 import { PageDesignContext, pageDesign } from '../ui/PageDesign.jsx';
 import { ArchitectureDiagram, ProcessRoadmap } from '../ui/JourneyDiagrams.jsx';
 import { SolutionGrid } from '../ui/SolutionGrid.jsx';
@@ -55,6 +57,7 @@ export function PageSections({ page, preview = false }) {
   const design = pageDesign(page, site);
   const sections = (page.sections ?? []).filter((s) => s.visible !== false && COMPONENTS[s.type]);
   const h1Index = sections.findIndex((s) => H1_TYPES.has(s.type));
+  const relatedAboveBanner = closesWithBanner({ sections });
   const crumbs =
     page.slug === 'home' ? null : [{ label: 'Home', to: '/' }, ...pageBreadcrumbs(page, site).map((c, i, a) => ({ label: c.name, ...(i < a.length - 1 ? { to: c.path } : {}) }))];
   return (
@@ -69,14 +72,10 @@ export function PageSections({ page, preview = false }) {
         {sections.map((section, index) => {
           const Component = COMPONENTS[section.type];
           return (
-            <Component
-              key={section.id}
-              id={section.id}
-              data={section.data}
-              headingTag={index === h1Index ? 'h1' : 'h2'}
-              crumbs={index === h1Index ? crumbs : null}
-              preview={preview}
-            />
+            <Fragment key={section.id}>
+              {index === sections.length - 1 && relatedAboveBanner ? <RelatedContent path={`/${page.slug}`} /> : null}
+              <Component id={section.id} data={section.data} headingTag={index === h1Index ? 'h1' : 'h2'} crumbs={index === h1Index ? crumbs : null} preview={preview} />
+            </Fragment>
           );
         })}
       </div>

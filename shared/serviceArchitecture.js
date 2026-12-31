@@ -152,7 +152,8 @@ export function planServiceRedirects(rows, baseUrl) {
   return changes;
 }
 
-export function buildRelatedContent(liveServices, relatedTargets, publicRedirects = {}) {
+// `plan` is the site's own link plan (shared/internalLinks.js): { pages, labels, limit }.
+export function buildRelatedContent(liveServices, relatedTargets, publicRedirects = {}, plan = {}) {
   const relatedContent = {};
   const addRelated = (from, to, title, kind) => {
     const list = (relatedContent[from] ??= []);
@@ -173,6 +174,23 @@ export function buildRelatedContent(liveServices, relatedTargets, publicRedirect
       addRelated(from, to, parent.title, 'Parent service');
       addRelated(to, from, service.title, 'Specialist service');
     }
+  }
+
+  // Then the site's own link plan. On service pages the paths chosen in the admin come first.
+  const kinds = (path, target) =>
+    /-website-design$|-website-development$|-software-development$|personal-brand-website$/.test(path) && target.kind === 'Related page' ? 'Industry' : target.kind;
+  for (const [from, paths] of Object.entries(plan.pages ?? {})) {
+    if (!Object.hasOwn(relatedTargets, from)) continue;
+    const planned = paths
+      .map((path) => [publicDestination(path, publicRedirects), path])
+      .filter(([to]) => to !== from && Object.hasOwn(relatedTargets, to))
+      .map(([to]) => ({ path: to, title: plan.labels?.[to] ?? relatedTargets[to].title, kind: relatedTargets[to].kind }));
+    const own = relatedContent[from] ?? [];
+    const all = from.startsWith('/services/') ? [...own, ...planned] : [...planned, ...own];
+    relatedContent[from] = all
+      .filter((item, i) => all.findIndex((x) => x.path === item.path) === i)
+      .slice(0, plan.limit)
+      .map((item) => ({ ...item, kind: kinds(item.path, item) }));
   }
 
   return relatedContent;

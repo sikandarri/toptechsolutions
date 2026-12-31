@@ -60,6 +60,9 @@ export function buildHead({ site, route, path }) {
   let ogImage = seo.defaultOgImage || '/og-default.jpg';
   let ogType = 'website';
   let modified = null;
+  let keywords = [];
+  let ogImageAlt = '';
+  let article = null;
   const jsonLd = [];
   const crumbs = [];
   const withTemplate = (t) => (seo.titleTemplate && seo.titleTemplate.includes('%s') ? seo.titleTemplate.replace('%s', t) : `${t} | ${siteName}`);
@@ -72,11 +75,14 @@ export function buildHead({ site, route, path }) {
     canonical = page.canonicalUrl ? absolute(baseUrl, page.canonicalUrl) : absolute(baseUrl, pagePath(page.slug));
     noindex = noindex || Boolean(page.noindex);
     ogImage = page.ogImage || ogImage;
+    ogImageAlt = page.ogImageAlt || '';
+    keywords = page.metaKeywords ?? [];
+    if (!isHome && page.category) article = { section: page.category, published: page.publishedAt };
     modified = page.updatedAt || page.publishedAt || null;
     // Blog posts and guides (pages with a category) are articles.
     if (!isHome && page.category) {
       ogType = 'article';
-      const article = {
+      const posting = {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
         headline: truncate(page.title, 110),
@@ -88,9 +94,10 @@ export function buildHead({ site, route, path }) {
         publisher: { '@id': orgId },
         image: absolute(baseUrl, ogImage),
       };
-      if (page.publishedAt) article.datePublished = page.publishedAt;
-      if (page.updatedAt || page.publishedAt) article.dateModified = page.updatedAt || page.publishedAt;
-      jsonLd.push(article);
+      if (keywords.length) posting.keywords = keywords.join(', ');
+      if (page.publishedAt) posting.datePublished = page.publishedAt;
+      if (page.updatedAt || page.publishedAt) posting.dateModified = page.updatedAt || page.publishedAt;
+      jsonLd.push(posting);
     }
     if (isHome) {
       jsonLd.push({
@@ -128,6 +135,8 @@ export function buildHead({ site, route, path }) {
     description = p.metaDescription || p.summary || `${p.name}${p.category ? ` — ${p.category}` : ''}. A portfolio project by ${siteName}.`;
     noindex = noindex || Boolean(p.noindex);
     ogImage = p.cover?.url || ogImage;
+    ogImageAlt = p.cover ? p.coverAlt || p.cover.alt || '' : '';
+    keywords = [p.name, p.category, ...(p.tags ?? [])].filter(Boolean);
     ogType = 'article';
     modified = p.updatedAt || null;
     crumbs.push({ name: 'Portfolio', path: '/portfolio' }, { name: p.name, path: `/portfolio/${p.slug}` });
@@ -157,6 +166,8 @@ export function buildHead({ site, route, path }) {
     noindex = noindex || Boolean(s.noindex);
     crumbs.push(...serviceBreadcrumbs(s, site));
     ogImage = s.image?.url || ogImage;
+    ogImageAlt = s.image ? s.imageAlt || s.image.alt || '' : '';
+    keywords = s.metaKeywords ?? [];
     modified = s.updatedAt || null;
     const serviceSchema = {
       '@context': 'https://schema.org',
@@ -216,6 +227,9 @@ export function buildHead({ site, route, path }) {
     robots: noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
     ogType,
     ogImage: ogImage ? absolute(baseUrl, ogImage) : '',
+    ogImageAlt,
+    keywords: noindex ? '' : [...new Set(keywords)].slice(0, 8).join(', '),
+    article: noindex ? null : article,
     siteName,
     modified,
     jsonLd: baseUrl && !noindex ? jsonLd : [],
@@ -234,9 +248,11 @@ const esc = (s) =>
 export function headTags(head) {
   const tags = [
     { tag: 'meta', attrs: { name: 'description', content: head.description } },
+    { tag: 'meta', attrs: { name: 'keywords', content: head.keywords } },
     { tag: 'meta', attrs: { name: 'robots', content: head.robots } },
     { tag: 'meta', attrs: { property: 'og:type', content: head.ogType } },
     { tag: 'meta', attrs: { property: 'og:site_name', content: head.siteName } },
+    { tag: 'meta', attrs: { property: 'og:locale', content: 'en_US' } },
     { tag: 'meta', attrs: { property: 'og:title', content: head.title } },
     { tag: 'meta', attrs: { property: 'og:description', content: head.description } },
     { tag: 'meta', attrs: { name: 'twitter:card', content: head.ogImage ? 'summary_large_image' : 'summary' } },
@@ -250,6 +266,12 @@ export function headTags(head) {
   if (head.ogImage) {
     tags.push({ tag: 'meta', attrs: { property: 'og:image', content: head.ogImage } });
     tags.push({ tag: 'meta', attrs: { name: 'twitter:image', content: head.ogImage } });
+    tags.push({ tag: 'meta', attrs: { property: 'og:image:alt', content: head.ogImageAlt } });
+    tags.push({ tag: 'meta', attrs: { name: 'twitter:image:alt', content: head.ogImageAlt } });
+  }
+  if (head.article) {
+    tags.push({ tag: 'meta', attrs: { property: 'article:section', content: head.article.section } });
+    tags.push({ tag: 'meta', attrs: { property: 'article:published_time', content: head.article.published } });
   }
   if (head.modified) tags.push({ tag: 'meta', attrs: { property: 'og:updated_time', content: head.modified } });
   return tags.filter((t) => Object.values(t.attrs).every((v) => v !== '' && v !== undefined && v !== null));

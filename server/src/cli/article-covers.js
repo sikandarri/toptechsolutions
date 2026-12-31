@@ -8,6 +8,7 @@ import { config } from '../config.js';
 import { query, queryOne } from '../db.js';
 import { createAsset } from '../services/media.js';
 import { IMAGE_SLOT_CATALOG } from '../../../shared/imageSlotCatalog.js';
+import { MEDIA_ALTS } from '../../../database/seeds/seo-content.js';
 
 const SETTING = 'bundled_article_covers';
 const DIR = () => path.join(config.paths.seeds, 'assets', 'articles');
@@ -31,7 +32,9 @@ export async function placeArticleCovers({ log = () => {} } = {}) {
     if (!page) continue;
     const title = `Article cover: ${slug}`;
     const existing = await queryOne('SELECT id FROM media_assets WHERE title = ? AND deleted_at IS NULL ORDER BY id LIMIT 1', [title]);
-    const mediaId = existing ? Number(existing.id) : await createAsset(await fs.readFile(path.join(DIR(), file)), { originalName: file, title, altText: slot?.card || page.title });
+    const mediaId = existing
+      ? Number(existing.id)
+      : await createAsset(await fs.readFile(path.join(DIR(), file)), { originalName: file, title, altText: MEDIA_ALTS[key] || slot?.card || page.title });
     await query('UPDATE pages SET og_media_id = ? WHERE id = ?', [mediaId, page.id]);
     done[key] = file;
     await query('INSERT INTO settings (setting_key, value_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE value_json = VALUES(value_json)', [SETTING, JSON.stringify(done)]);

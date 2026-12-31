@@ -68,13 +68,18 @@ export function publicRichText(html, site) {
       a: (tagName, attribs) => {
         const original = sameOriginPath(safeUrl(attribs.href), site?.seo?.baseUrl);
         const href = publicDestination(original, site?.publicRedirects, site?.seo?.baseUrl);
-        // Suppress unavailable managed service targets; retain unrelated download,
-        // anchor and static-asset links exactly as they were authored.
-        if (!href || (/^\/services\//.test(href) && !site?.publicPaths?.includes(href.split(/[?#]/)[0].replace(/\/+$/, '') || '/'))) return { tagName: 'a', attribs: {} };
+        // A link to one of our own pages that is not public (for example an article that is
+        // scheduled for later) stays plain text until the page is there. Downloads, anchors and
+        // static files are kept exactly as they were authored.
+        const own = /^\/(?!\/)[^.]*$/.test(String(href).split(/[?#]/)[0]) && !/^\/(?:media|assets|admin|api)(?:\/|$)/.test(href);
+        if (!href || (own && Array.isArray(site?.publicPaths) && !site.publicPaths.includes(href.split(/[?#]/)[0].replace(/\/+$/, '') || '/')))
+          return { tagName: 'a', attribs: {} };
         return RICH_OPTIONS.transformTags.a(tagName, { ...attribs, href });
       },
     },
-  }).trim();
+  })
+    .replace(/<a>([\s\S]*?)<\/a>/g, '$1')
+    .trim();
 }
 
 export function plainText(value, max = 500) {

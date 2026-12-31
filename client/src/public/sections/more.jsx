@@ -23,7 +23,15 @@ import quoteWide from '../../assets/contact/banner-1586.webp';
 import quoteMedium from '../../assets/contact/banner-1100.webp';
 import quotePhone from '../../assets/contact/banner-phone.webp';
 
-const QUOTE_PHOTO = { wide: quoteWide, wideWidth: 1586, wideHeight: 780, medium: quoteMedium, mediumWidth: 1100, phone: quotePhone };
+const QUOTE_PHOTO = {
+  alt: 'Developer explaining a business dashboard to a client in an office in the evening',
+  wide: quoteWide,
+  wideWidth: 1586,
+  wideHeight: 780,
+  medium: quoteMedium,
+  mediumWidth: 1100,
+  phone: quotePhone,
+};
 
 /* 10 — Get a Free Quote */
 
@@ -284,7 +292,15 @@ export function LinkGrid({ id, data }) {
           galleries[i] ? (
             <ImageCard key={`${item.url}-${item.title}`} to={item.url} title={item.title} text={item.text} gallery={galleries[i]} />
           ) : item.image?.media ? (
-            <ImageCard key={`${item.url}-${item.title}`} to={item.url} media={item.image.media} alt={item.image.alt || ''} title={item.title} text={item.text} icon={item.icon} />
+            <ImageCard
+              key={`${item.url}-${item.title}`}
+              to={item.url}
+              media={item.image.media}
+              alt={item.image.alt || item.image.media.alt || `${item.title} website design and software`}
+              title={item.title}
+              text={item.text}
+              icon={item.icon}
+            />
           ) : (
             <li key={`${item.url}-${item.title}`}>
               <SmartLink to={item.url} className={`tts-preview-tile tts-inner-tile tts-tile-${i % 4}`}>

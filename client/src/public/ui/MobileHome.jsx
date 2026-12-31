@@ -180,7 +180,7 @@ function Industries({ data }) {
           const own =
             !photos && it.image?.media ? (
               <span className="mh-wall-photo">
-                <Picture media={it.image.media} alt={it.image.alt || ''} sizes="45vw" imgClassName="mh-wall-img" />
+                <Picture media={it.image.media} alt={it.image.alt || it.image.media.alt || it.title} sizes="45vw" imgClassName="mh-wall-img" />
               </span>
             ) : null;
           const inner = photos ? (
@@ -242,7 +242,14 @@ function CaseSlides({ project, active }) {
     <div className="mh-case-media mh-case-slides">
       {slides.map((s, i) =>
         i <= seen + 1 ? (
-          <Picture key={i} media={s.media} alt={i === idx ? s.alt || `${project.name} website screenshot ${i + 1}` : ''} sizes="92vw" className={i === idx ? 'is-on' : undefined} />
+          <Picture
+            key={i}
+            media={s.media}
+            alt={s.alt || `${project.name} website screenshot ${i + 1}`}
+            hidden={i !== idx}
+            sizes="92vw"
+            className={i === idx ? 'is-on' : undefined}
+          />
         ) : null,
       )}
     </div>
@@ -375,7 +382,7 @@ function Process({ data }) {
         {steps.map((s, i) => (
           <div key={s.title} className="mh-mini mh-step">
             {s.image?.media ? (
-              <Picture media={s.image.media} alt="" sizes="32vw" imgClassName="mh-step-img" />
+              <Picture media={s.image.media} alt={s.image.alt || s.image.media.alt || s.title || ''} sizes="32vw" imgClassName="mh-step-img" />
             ) : (
               <span className="mh-mini-ic">
                 <Icon name={s.icon} size={24} />

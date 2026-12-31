@@ -55,7 +55,12 @@ function ServiceCard({ service, parent, index, reduce, ref }) {
           {photos ? (
             <CardGallery images={photos} alt={service.title} host=".tgc" />
           ) : service.image ? (
-            <Picture media={service.image} alt={service.imageAlt || ''} sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 45vw, 92vw" imgClassName="spc-img" />
+            <Picture
+              media={service.image}
+              alt={service.imageAlt || `${service.title} by TopTechSolutions`}
+              sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 45vw, 92vw"
+              imgClassName="spc-img"
+            />
           ) : (
             <span className="spc-fallback">
               <Icon name={service.icon} size={40} />

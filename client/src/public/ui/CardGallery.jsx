@@ -83,6 +83,13 @@ const FIRST = 900;
   a sideways swipe on the photo shows the next or previous one. Reduced motion: no autoplay.
   `host` is the selector of the card element that the hover is read from.
 */
+// What the photo shows, and which service, solution or industry of ours it stands for.
+const describe = (text, name) => {
+  if (!text) return name;
+  if (!name || text.toLowerCase().includes(name.toLowerCase())) return text;
+  return `${text.replace(/[.\s]+$/, '')}. ${name} for customers and businesses by TopTechSolutions.`;
+};
+
 export function CardGallery({ images, alt = '', host = 'li', className = '' }) {
   const ref = useRef(null);
   const [at, setAt] = useState(0);
@@ -177,7 +184,7 @@ export function CardGallery({ images, alt = '', host = 'li', className = '' }) {
                 src={img.small || img.src}
                 srcSet={img.small ? `${img.small} 400w, ${img.src} 800w` : undefined}
                 sizes={img.small ? '(min-width: 64rem) 360px, (min-width: 40rem) 45vw, 50vw' : undefined}
-                alt={img.alt || (i === 0 ? alt : '')}
+                alt={describe(img.alt, alt)}
                 aria-hidden={i === 0 ? undefined : 'true'}
                 className={i === at ? 'is-on' : ''}
                 itemProp="contentUrl"

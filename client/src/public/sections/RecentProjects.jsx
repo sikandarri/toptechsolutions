@@ -48,7 +48,8 @@ function ProjectSlides({ project, playing, offset }) {
               <Picture
                 key={i}
                 media={s.media}
-                alt={i === idx ? alt(s, i) : ''}
+                alt={alt(s, i)}
+                hidden={i !== idx}
                 className={`rp2-slide${i === idx ? ' is-on' : ''}`}
                 sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 92vw"
               />

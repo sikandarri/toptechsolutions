@@ -10,7 +10,15 @@ import bannerMedium from '../../assets/who-we-are/banner-1280.webp';
 import bannerPhone from '../../assets/who-we-are/banner-phone.webp';
 import './who-we-are.css';
 
-const TEAM_PHOTO = { wide: banner, wideWidth: 1930, wideHeight: 815, medium: bannerMedium, mediumWidth: 1280, phone: bannerPhone };
+const TEAM_PHOTO = {
+  alt: 'Two web developers at a desk, one coding on a laptop and one sketching app screens for a customized solution',
+  wide: banner,
+  wideWidth: 1930,
+  wideHeight: 815,
+  medium: bannerMedium,
+  mediumWidth: 1280,
+  phone: bannerPhone,
+};
 
 // Mission statement block (top of the Who Are We page).
 export function Mission({ id, data = {}, headingTag = 'h2', crumbs = null }) {

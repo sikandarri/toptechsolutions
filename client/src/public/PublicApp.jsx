@@ -14,7 +14,7 @@ import { HomePreview } from './pages/HomePreview.jsx';
 import { AnalyticsConsent } from './ui/AnalyticsConsent.jsx';
 import { themeVariables } from '../../../shared/contrast.js';
 import { isPublicLink } from '../../../shared/publicVisibility.js';
-import { RelatedContent } from './ui/RelatedContent.jsx';
+import { RelatedContent, closesWithBanner } from './ui/RelatedContent.jsx';
 import { publicDestination } from '../../../shared/serviceArchitecture.js';
 import { apiPathForRoute, normalizePath, resolveRoute, legacyHomeDestination } from '../../../shared/routes.js';
 
@@ -224,7 +224,9 @@ export function PublicApp({ initialData }) {
       ) : (
         <>
           <RouteContent key={state.path} route={state.route} />
-          {state.route.kind !== 'notfound' && <RelatedContent path={state.path} />}
+          {state.route.kind !== 'notfound' && !(state.route.kind === 'page' && state.route.page.slug !== 'home' && closesWithBanner(state.route.page)) && (
+            <RelatedContent path={state.path} />
+          )}
         </>
       )}
       <AnalyticsConsent />

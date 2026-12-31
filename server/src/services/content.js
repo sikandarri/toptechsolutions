@@ -13,6 +13,9 @@ import { getMediaMap, assertMediaExists } from './media.js';
 import { collectMediaIds } from '../../../shared/sections.js';
 import { publicCardImages } from './imageSlots.js';
 import { resolveRoute, pagePath, normalizePath, legacyHomeDestination } from '../../../shared/routes.js';
+import { autoLink } from '../lib/autolink.js';
+import { LINK_LABELS, RELATED_LIMIT, RELATED_PAGES } from '../../../shared/internalLinks.js';
+import { PAGE_SEO, SERVICE_SEO } from '../../../database/seeds/seo-content.js';
 
 const iso = (d) => (d ? new Date(d).toISOString() : null);
 
@@ -131,8 +134,9 @@ async function buildSite() {
       .filter((p) => p.live && publicPaths.includes(pagePath(p.slug)))
       .map((p) => [pagePath(p.slug), { title: p.title, kind: p.category ? 'Guide / article' : 'Related page' }]),
     ...liveProjects.map((p) => [`/portfolio/${p.slug}`, { title: p.name, kind: 'Portfolio project' }]),
+    ...liveServices.map((s) => [`/services/${s.slug}`, { title: s.title, kind: 'Service' }]),
   ]);
-  const relatedContent = buildRelatedContent(liveServices, relatedTargets, publicRedirects);
+  const relatedContent = buildRelatedContent(liveServices, relatedTargets, publicRedirects, { pages: RELATED_PAGES, labels: LINK_LABELS, limit: RELATED_LIMIT });
 
   const contact = {};
   for (const [k, v] of Object.entries(settings.contact)) if (v) contact[k] = v;
@@ -217,13 +221,18 @@ async function buildSite() {
   };
 }
 
-function normalizePublicHtml(value, site) {
-  if (Array.isArray(value)) return value.map((v) => normalizePublicHtml(v, site));
+// `links` ({ path, max, used }) also turns fitting words in running text into links to our own pages.
+function normalizePublicHtml(value, site, links = null) {
+  if (Array.isArray(value)) return value.map((v) => normalizePublicHtml(v, site, links));
   if (value && typeof value === 'object')
     return Object.fromEntries(
       Object.entries(value).map(([k, v]) => [
         k,
-        ['html', 'detailsHtml', 'bodyHtml', 'answerHtml'].includes(k) && typeof v === 'string' ? publicRichText(v, site) : normalizePublicHtml(v, site),
+        ['html', 'detailsHtml', 'bodyHtml', 'answerHtml'].includes(k) && typeof v === 'string'
+          ? links && k !== 'answerHtml'
+            ? autoLink(publicRichText(v, site), { site, ...links })
+            : publicRichText(v, site)
+          : normalizePublicHtml(v, site, links),
       ]),
     );
   return value;
@@ -258,6 +267,8 @@ export function getPublishedPage(slug) {
       canonicalUrl: row.canonical_url,
       noindex: Boolean(row.noindex),
       ogImage: og?.url ?? '',
+      ogImageAlt: og?.alt ?? '',
+      metaKeywords: PAGE_SEO[row.slug]?.[2] ?? (row.category ? [row.title, row.category, 'web development guide'] : []),
       publishedAt: iso(row.published_at),
       updatedAt: latestDate(row.published_at, row.seo_updated_at, row.revision_created_at),
       sections: await resolveSections(content),
@@ -307,6 +318,7 @@ export function getPublishedService(slug) {
       detailsHtml: s.details_html,
       metaTitle: s.meta_title,
       metaDescription: s.meta_description,
+      metaKeywords: SERVICE_SEO[s.slug]?.[3] ?? [s.title],
       updatedAt: iso(s.public_updated_at || s.updated_at),
       ...serviceCardFields(s),
       ...serviceEditorial(s),
@@ -336,14 +348,14 @@ export async function resolveRouteData(pathname, site = null) {
   const route = resolveRoute(redirect?.to || source);
   if (route.kind === 'page') {
     const page = await getPublishedPage(route.slug);
-    if (page) return { kind: 'page', page: normalizePublicHtml(page, site || (await getSite())) };
+    if (page) return { kind: 'page', page: normalizePublicHtml(page, site || (await getSite()), { path: pagePath(page.slug), max: page.category ? 8 : 4, used: new Set() }) };
   } else if (route.kind === 'project') {
     const project = !redirects.has('/portfolio') && (await getPublishedPage('portfolio')) ? await getPublishedProject(route.slug) : null;
-    if (project) return { kind: 'project', project: normalizePublicHtml(project, site || (await getSite())) };
+    if (project) return { kind: 'project', project: normalizePublicHtml(project, site || (await getSite()), { path: `/portfolio/${project.slug}`, max: 3, used: new Set() }) };
   } else if (route.kind === 'service') {
     const listed = (!redirects.has('/services') && (await getPublishedPage('services'))) || (!redirects.has('/solutions') && (await getPublishedPage('solutions')));
     const service = listed ? await getPublishedService(route.slug) : null;
-    if (service) return { kind: 'service', service: normalizePublicHtml(service, site || (await getSite())) };
+    if (service) return { kind: 'service', service: normalizePublicHtml(service, site || (await getSite()), { path: `/services/${service.slug}`, max: 4, used: new Set() }) };
   }
   return { kind: 'notfound' };
 }

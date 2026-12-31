@@ -292,7 +292,13 @@ export function PortfolioHeroVisual() {
                   <i />
                   <span>{p.name}</span>
                 </div>
-                <Picture media={p.cover} alt="" priority={i === covers.length - 1} sizes="(min-width: 64rem) 22vw, 60vw" imgClassName="pwh-shot-img" />
+                <Picture
+                  media={p.cover}
+                  alt={p.coverAlt || p.cover.alt || `${p.name} website`}
+                  priority={i === covers.length - 1}
+                  sizes="(min-width: 64rem) 22vw, 60vw"
+                  imgClassName="pwh-shot-img"
+                />
               </m.div>
             );
           })}
@@ -322,7 +328,9 @@ export function PortfolioHeroList() {
         {projects.map((p, i) => (
           <m.li key={p.id} {...anim(0.5 + i * 0.08)}>
             <SmartLink to={`/portfolio/${p.slug}`} className="pwl-item">
-              <span className="pwl-thumb">{p.cover ? <Picture media={p.cover} alt="" sizes="64px" imgClassName="pwl-img" /> : <b>{p.name.slice(0, 1)}</b>}</span>
+              <span className="pwl-thumb">
+                {p.cover ? <Picture media={p.cover} alt={`${p.name} website preview`} sizes="64px" imgClassName="pwl-img" /> : <b>{p.name.slice(0, 1)}</b>}
+              </span>
               <span className="pwl-text">
                 <strong>{p.name}</strong>
                 <small>{p.category || 'Website'}</small>

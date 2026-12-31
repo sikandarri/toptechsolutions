@@ -85,7 +85,7 @@ export function ProjectView({ project }) {
                 <figure>
                   <Picture
                     media={img.media}
-                    alt={img.alt || img.media?.alt || ''}
+                    alt={img.alt || img.media?.alt || `${project.name} website screenshot`}
                     sizes="(min-width: 48rem) 38rem, 92vw"
                     imgClassName="w-full rounded-2xl border border-line shadow-[var(--shadow-card)]"
                   />
@@ -144,7 +144,7 @@ export function ServiceView({ service }) {
               {service.image ? (
                 <Picture
                   media={service.image}
-                  alt={service.imageAlt || service.image.alt || ''}
+                  alt={service.imageAlt || service.image.alt || `${service.title} by TopTechSolutions`}
                   priority
                   sizes="(min-width: 64rem) 38vw, 90vw"
                   imgClassName="tts-article-hero-image"

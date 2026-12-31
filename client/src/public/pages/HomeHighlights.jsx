@@ -39,7 +39,12 @@ export function CompanyHighlights({ id, data }) {
           </div>
           {hasPhoto && (
             <figure className="abx-visual">
-              <Picture media={data.image.media} alt={data.image.alt || ''} sizes="(min-width: 64rem) 46vw, 92vw" imgClassName="abx-photo" />
+              <Picture
+                media={data.image.media}
+                alt={data.image.alt || data.image.media.alt || 'Customized business software on a desktop and a laptop'}
+                sizes="(min-width: 64rem) 46vw, 92vw"
+                imgClassName="abx-photo"
+              />
               <figcaption className="abx-card" aria-hidden="true">
                 <span className="abx-card-icon">
                   <Layers size={18} />

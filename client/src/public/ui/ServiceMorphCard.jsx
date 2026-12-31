@@ -167,7 +167,7 @@ export function ServiceHelpCard({ index = 0, tone, photo = true }) {
         <SmartLink to="/contact" className="tgc tgc-help">
           <span className="tgc-media">
             {image ? (
-              <Picture media={image} alt="" sizes="400px" />
+              <Picture media={image} alt={image.alt || 'Help with choosing the right web, software or marketing service'} sizes="400px" />
             ) : (
               <span className="tgc-help-art" aria-hidden="true">
                 <MessageCircle size={56} strokeWidth={1.5} />
@@ -188,7 +188,7 @@ export function ServiceHelpCard({ index = 0, tone, photo = true }) {
     <MorphShell to="/contact" tone={tone || (index % 3 === 1 ? 'blue' : 'navy')} className={`tsm-help${image ? ' has-image' : ''}`}>
       <span className="tsm-frame">
         <MessageCircle className="tsm-icon tsm-icon-lucide" strokeWidth={1.6} aria-hidden="true" />
-        {image && <MorphPhoto media={image} alt="" layerKey={HELP_CARD_SLOT} />}
+        {image && <MorphPhoto media={image} alt={image.alt || 'Help with choosing the right web, software or marketing service'} layerKey={HELP_CARD_SLOT} />}
       </span>
       <span className="tsm-body">
         <span className="tsm-tag">Not sure?</span>
