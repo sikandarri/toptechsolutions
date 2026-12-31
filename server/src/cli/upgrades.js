@@ -1300,6 +1300,33 @@ const UPGRADES = [
     },
   },
   {
+    // Homepage hero: a longer, customer-focused headline. Only replaces the earlier default copy,
+    // so a headline edited in Admin → Pages → Home → Hero is kept.
+    name: '2026-12-hero-headline-v2',
+    async run(conn) {
+      await updatePage(
+        conn,
+        'home',
+        (sections) =>
+          sections.map((s) =>
+            s.type !== 'hero' || (s.data?.titleLine && s.data.titleLine !== 'Get online. / Get noticed.')
+              ? s
+              : {
+                  ...s,
+                  data: {
+                    ...s.data,
+                    titleLine: 'Your next customer is searching right now. / Make sure they find you.',
+                    titleAccent: 'Make sure they find you.',
+                    paragraph:
+                      'We build custom websites and web apps that load fast and look professional, then put your business in front of the people already looking for it on Google and social media.',
+                  },
+                },
+          ),
+        'Hero headline v2',
+      );
+    },
+  },
+  {
     // The owner's Fiverr and Upwork profiles: the Top Rated logos and badges link to them.
     // An address already entered in Admin → Social links is kept.
     name: '2026-12-fiverr-upwork-profile-links-v1',

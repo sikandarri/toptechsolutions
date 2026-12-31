@@ -70,7 +70,7 @@ export function TopTechHero({ id, data = {} }) {
                 </i>
                 {eyebrow}
               </motion.div>
-              <motion.h1 {...enter(0.06)} id={titleId}>
+              <motion.h1 {...enter(0.06)} id={titleId} className={lines.some((l) => l.text.length > 16) ? 'is-long' : undefined}>
                 {lines.map((l, i) => (l.accent ? <span key={i}>{l.text}</span> : <Fragment key={i}>{l.text} </Fragment>))}
               </motion.h1>
               <motion.p {...enter(0.11)}>{paragraph}</motion.p>

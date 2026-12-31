@@ -8219,7 +8219,7 @@ function TopTechHero({ id, data = {} }) {
         ] }),
         eyebrow
       ] }),
-      /* @__PURE__ */ jsx(motion.h1, { ...enter(0.06), id: titleId, children: lines.map((l, i) => l.accent ? /* @__PURE__ */ jsx("span", { children: l.text }, i) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
+      /* @__PURE__ */ jsx(motion.h1, { ...enter(0.06), id: titleId, className: lines.some((l) => l.text.length > 16) ? "is-long" : void 0, children: lines.map((l, i) => l.accent ? /* @__PURE__ */ jsx("span", { children: l.text }, i) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
         l.text,
         " "
       ] }, i)) }),
