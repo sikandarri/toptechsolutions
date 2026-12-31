@@ -1356,6 +1356,21 @@ const UPGRADES = [
     },
   },
   {
+    // Project order: HS Industry, then Vekzors, then Iqra Signature Salon, then the others.
+    name: '2026-12-project-order-v2',
+    async run(conn) {
+      const first = await queryOne(
+        "SELECT COALESCE(MIN(sort_order), 0) AS n FROM projects WHERE slug <> 'hs-industry' AND slug NOT LIKE 'vekzors%' AND slug <> 'iqra-signature-salon'",
+        [],
+        conn,
+      );
+      const n = Number(first.n);
+      await query("UPDATE projects SET sort_order = ? WHERE slug = 'hs-industry'", [n - 30], conn);
+      await query("UPDATE projects SET sort_order = ? WHERE slug LIKE 'vekzors%'", [n - 20], conn);
+      await query("UPDATE projects SET sort_order = ? WHERE slug = 'iqra-signature-salon'", [n - 10], conn);
+    },
+  },
+  {
     // The owner's Fiverr and Upwork profiles: the Top Rated logos and badges link to them.
     // An address already entered in Admin → Social links is kept.
     name: '2026-12-fiverr-upwork-profile-links-v1',
