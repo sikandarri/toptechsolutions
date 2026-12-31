@@ -42,9 +42,9 @@ export async function writeSeoTexts(conn) {
   for (const [slug, [title, description, alt]] of Object.entries(PROJECT_SEO)) {
     const result = await query(
       `UPDATE projects SET noindex = 0, meta_title = IF(meta_title = '', ?, meta_title), meta_description = IF(meta_description = '', ?, meta_description),
-         summary = IF(summary = '' OR summary = category, ?, summary), cover_alt = IF(CHAR_LENGTH(cover_alt) < 10 AND ? <> '', ?, cover_alt)
+         summary = IF(summary = '' OR summary = category, ?, summary), cover_alt = IF(CHAR_LENGTH(cover_alt) < ?, ?, cover_alt)
        WHERE slug = ? AND status = 'published'`,
-      [title, description, description.replace(/^Case study: (.)/, (_, c) => c.toUpperCase()), alt, alt, slug],
+      [title, description, description.replace(/^Case study: (.)/, (_, c) => c.toUpperCase()), alt ? 10 : 0, alt, slug],
       conn,
     );
     done.projects += result.affectedRows;
