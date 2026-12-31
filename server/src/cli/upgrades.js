@@ -1340,6 +1340,22 @@ const UPGRADES = [
     },
   },
   {
+    // "About Us" goes last in the header menu, after "Contact Us".
+    name: '2026-12-about-us-nav-last-v1',
+    async run(conn) {
+      const last = await queryOne("SELECT COALESCE(MAX(sort_order), 0) AS n FROM navigation_items WHERE location = 'header' AND url <> '/about'", [], conn);
+      await query("UPDATE navigation_items SET sort_order = ? WHERE location = 'header' AND url = '/about'", [Number(last.n) + 10], conn);
+    },
+  },
+  {
+    // HS Industry becomes the first project: the large showcase at the top of Our Work.
+    name: '2026-12-hs-industry-first-v1',
+    async run(conn) {
+      const first = await queryOne("SELECT COALESCE(MIN(sort_order), 0) AS n FROM projects WHERE slug <> 'hs-industry'", [], conn);
+      await query("UPDATE projects SET sort_order = ? WHERE slug = 'hs-industry'", [Number(first.n) - 10], conn);
+    },
+  },
+  {
     // The owner's Fiverr and Upwork profiles: the Top Rated logos and badges link to them.
     // An address already entered in Admin → Social links is kept.
     name: '2026-12-fiverr-upwork-profile-links-v1',

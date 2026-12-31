@@ -4141,3 +4141,11 @@ html body .tts-public .site-header .brand-logo > span > span:first-child {
 .tts-hero-note + .tts-inner-intro {
   margin-top: 1.1rem;
 }
+
+/* v138: more space between the header menu links (less on mid-size screens so they still fit). */
+.tts-public .site-header .tts-desktop-nav > ul {
+  gap: clamp(2px, 0.7vw, 14px);
+}
+.tts-public .site-header .nav-link {
+  padding-inline: clamp(4px, 0.55vw, 11px);
+}
