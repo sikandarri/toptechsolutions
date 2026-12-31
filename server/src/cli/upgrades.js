@@ -971,6 +971,28 @@ const UPGRADES = [
       }
     },
   },
+  {
+    // Who Are We: one short about text under the mission line instead of three long paragraphs
+    // (only if those paragraphs are unedited).
+    name: '2026-12-who-we-are-brief-v1',
+    async run(conn) {
+      const LONG = ['We have expertise in both traditional programming', 'From the first conversation to launch, you work directly', 'Between us we bring more than 25 years'];
+      const BRIEF =
+        'We are TopTechSolutions, a team with more than 25 years of combined experience in software development, business and IT. We build websites, web apps and automation around the way your business works, using solid programming and modern AI tools, and we review and test every line of code we deliver. You work directly with the people who build your project, from the first conversation to support after launch.';
+      await updatePage(
+        conn,
+        'who-we-are',
+        (sections) =>
+          sections.map((s) => {
+            if (s.type !== 'mission' || typeof s.data?.statement !== 'string') return s;
+            const [lead, ...rest] = s.data.statement.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+            if (rest.length !== LONG.length || !rest.every((para, i) => para.startsWith(LONG[i]))) return s;
+            return { ...s, data: { ...s.data, statement: `${lead}\n\n${BRIEF}` } };
+          }),
+        'Who Are We: short about text',
+      );
+    },
+  },
 ];
 
 export async function runUpgrades({ log = console.log } = {}) {
